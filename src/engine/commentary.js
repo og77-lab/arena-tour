@@ -1440,7 +1440,11 @@ var POST_CLOSERS = [
 
 export function buildPostMatch(ctx, result) {
   ctx = ctx || {}; result = result || {};
-  var won = !!result.won, setsWon = result.setsWon || 0, setsLost = result.setsLost || 0;
+  /* PowerBar's result object uses the shorter `w` key for the win flag; fall back to `won` in case other
+     callers pass the long form. The win/loss branches below depend on this being correct — before the fix,
+     `result.won` was always undefined, so the booth always read the post-match loss bank even after a win. */
+  var won = !!(result.w != null ? result.w : result.won);
+  var setsWon = result.setsWon || 0, setsLost = result.setsLost || 0;
   var sets = result.sets || [];
   /* Was it tight or a blowout? Tight = decider or margin of 1 */
   var tight = Math.abs(setsWon - setsLost) <= 1;
