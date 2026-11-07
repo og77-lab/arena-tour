@@ -289,6 +289,7 @@ export default function Arena(props) {
   function toggleAds() { var n = !adsOn; setAdsOn(n); setAdsOnState(n); }
   var _confetti = useState(false), confetti = _confetti[0], setConfetti = _confetti[1];
   var _showBracket = useState(false), showBracket = _showBracket[0], setShowBracket = _showBracket[1];
+  var _showGroups = useState(false), showGroups = _showGroups[0], setShowGroups = _showGroups[1];
   var _fam = useState(false), showFamily = _fam[0], setShowFamily = _fam[1]; /* the family wall and the Hall of Fame */
   var _weekView = useState(null), weekView = _weekView[0], setWeekView = _weekView[1]; /* { s, c }: every event of a past week */
   var _treeView = useState(null), treeView = _treeView[0], setTreeView = _treeView[1]; /* { s, c, idx, focus }: one past draw */
@@ -1504,10 +1505,40 @@ export default function Arena(props) {
       <motion.div key="finals" {...screenAnim} style={W}>
         {gala && (<SeasonGala S={S} champ={gala.champ} runnerUp={gala.runnerUp} champRank={gala.champRank} awards={gala.awards} you={gala.you} hall={gala.hall} goal={gala.goal} farewell={gala.farewell} retire={gala.retire} pName={S.pName} onDone={finishGala} />)}
         <style dangerouslySetInnerHTML={{__html:CSS}} />
-        <div style={{textAlign:"center",marginBottom:8}}>
+        <div style={{textAlign:"center",marginBottom:8,position:"relative"}}>
           <div style={{fontSize:15,fontWeight:900,letterSpacing:3,background:"linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>SEASON {S.sNum} FINALS</div>
           <div style={{fontSize:14,color:"#475569",marginTop:2}}>{fs.champ?"Champion Crowned":fs.phase==="groups"?"Group Stage":fs.phase==="semis"?"Semifinals":"World Championship"}</div>
+          {!fs.champ && fpm && (<button onClick={function(){ setShowGroups(true); }} style={{position:"absolute",top:0,right:6,background:"#ffffff",border:"1.5px solid "+C.line,borderRadius:16,padding:"4px 10px",fontSize:11,fontWeight:900,color:C.text,letterSpacing:0.5,cursor:"pointer",boxShadow:"0 1px 2px rgba(0,0,0,0.06)"}}>📊 Standings</button>)}
         </div>
+        {showGroups && (
+          <div onClick={function(){ setShowGroups(false); }} style={{position:"fixed",inset:0,zIndex:1500,background:"rgba(15,23,42,0.68)",display:"flex",alignItems:"center",justifyContent:"center",padding:14}}>
+            <div onClick={function(e){ e.stopPropagation(); }} style={{background:"#fff",borderRadius:12,padding:16,maxWidth:560,width:"100%",maxHeight:"88vh",overflow:"auto",boxShadow:"0 24px 60px rgba(0,0,0,0.4)"}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
+                <div style={{fontSize:16,fontWeight:900,color:C.text,letterSpacing:1}}>GROUP STANDINGS</div>
+                <button onClick={function(){ setShowGroups(false); }} style={{border:"none",background:"transparent",fontSize:22,fontWeight:700,color:C.textSoft,cursor:"pointer",padding:"0 6px",lineHeight:1}}>×</button>
+              </div>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+                {fs.houses.map(function(h,hi){
+                  return (<div key={hi} style={{background:"#f8fafc",borderRadius:8,padding:10,border:"1.5px solid "+HC[hi]+"55"}}>
+                    <div style={{fontSize:14,fontWeight:900,color:HC[hi],marginBottom:6,letterSpacing:0.5}}>{HI[hi]} {HN[hi]}</div>
+                    {h.slice().sort(function(a,b){ return (b.gP||0)-(a.gP||0); }).map(function(p){
+                      return (<div key={p.id} style={{display:"flex",justifyContent:"space-between",fontSize:13,padding:"3px 4px",background:p.isP?"rgba(250,204,21,0.15)":"transparent",borderRadius:4,color:p.isP?"#b45309":"#334155",fontWeight:p.isP?700:400,marginBottom:2}}>
+                        <span style={{maxWidth:90,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.isP?"You":sh(p.name)}</span>
+                        <span style={{fontWeight:700}}>{(p.gW||0)}W-{(p.gL||0)}L</span>
+                      </div>);
+                    })}
+                  </div>);
+                })}
+              </div>
+              {fs.semis && fs.semis.length>0 && (
+                <div style={{marginTop:14,background:"#fff7ed",borderRadius:8,padding:10,border:"1.5px solid #fed7aa"}}>
+                  <div style={{fontSize:13,fontWeight:900,color:"#b45309",marginBottom:6,letterSpacing:0.5}}>SEMIFINALS</div>
+                  {fs.semis.map(function(m,i){ return (<div key={i} style={{fontSize:13,color:"#334155",padding:"3px 0",display:"flex",justifyContent:"space-between"}}><span>{m.a.isP?"You":sh(m.a.name)} vs {m.b.isP?"You":sh(m.b.name)}</span><span style={{color:m.w?"#16a34a":"#94a3b8",fontWeight:700}}>{m.w?(m.w.isP?"You!":sh(m.w.name)):"—"}</span></div>); })}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
         {fs.champ&&(<div style={{textAlign:"center",padding:16}}><div style={{fontSize:48}}>👑</div><div style={{fontSize:20,fontWeight:900,color:"#b45309",letterSpacing:3,animation:"cg 2s ease infinite"}}>{fs.champ.isP?"YOU ARE WORLD CHAMPION!":"WORLD CHAMPION"}</div>{!fs.champ.isP&&(<div style={{fontSize:15,color:"#475569",marginTop:4}}>{fs.champ.emoji} {fs.champ.name}</div>)}<button onClick={openGala} style={Object.assign({},bs("linear-gradient(135deg,#facc15,#f59e0b)","#000"),{marginTop:14})}>🎩 To the Season Gala</button></div>)}
         {fpm&&fopp&&!fs.champ&&(function(){
           var fRank = 0; for (var fri = 0; fri < ranked.length; fri++) if (ranked[fri].id === fopp.id) { fRank = fri + 1; break; }
