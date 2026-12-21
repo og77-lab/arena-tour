@@ -1,5 +1,5 @@
-/* ═══ API / Enumerate ═══ Returns the full list of finite booth sentences the engine can ever say, so the
-   /admin/warm.html page can iterate them and warm /api/tts for each. One response, no auth, no mutation. */
+/* ═══ API / Enumerate ═══ Returns the booth lines that are the same for every player (those without names), so
+   the /admin/warm.html page can have each one recorded through /api/tts. One response, no auth, no mutation. */
 
 import { enumerateAllFinals } from "../src/engine/commentary.js";
 import { enumerateAllAds } from "../src/engine/ads.js";

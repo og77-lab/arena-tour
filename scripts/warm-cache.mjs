@@ -1,9 +1,8 @@
 #!/usr/bin/env node
-/* ═══ scripts/warm-cache.mjs ═══ One-time batch generation of every booth sentence.
-   Enumerates every possible final text (across every bank × every placeholder combination), posts each one
-   to the deployed /api/tts endpoint (which calls ElevenLabs and uploads to Vercel Blob), and tracks progress
-   so the run resumes if it stops. After this script completes, every line the booth can ever say is cached
-   in Vercel Blob — zero ElevenLabs calls from runtime matches for any player, forever.
+/* ═══ scripts/warm-cache.mjs ═══ One-time batch recording of the booth.
+   Takes every line that is the same for all players, posts each one to the deployed /api/tts endpoint (which calls
+   ElevenLabs and stores the mp3 in Vercel Blob), and tracks progress so the run resumes if it stops. Lines with a
+   rider's or a town's name in them are not here: those are recorded the first time someone hears them, then kept.
 
    Prerequisites:
      1. Deploy the latest main to Vercel (so /api/tts is live).

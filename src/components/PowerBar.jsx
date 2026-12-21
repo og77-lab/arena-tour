@@ -196,8 +196,6 @@ export default function PowerBar(props) {
   }, studioDevOverride);
   var fresh = !initRes && (init.sets || []).length === 0 && (init.my || []).length === 0;
   var _p = useState(initRes ? "done" : (fresh && studioPlan.pre ? "studio" : "intro")), ph = _p[0], setPh = _p[1];
-  /* Which sets we've already covered on-air: index of the latest set that's had its between-sets commentary. */
-  var _studioSet = useState(-1), studioCommentedSet = _studioSet[0], setStudioCommentedSet = _studioSet[1];
   var _postDone = useState(false), postStudioDone = _postDone[0], setPostStudioDone = _postDone[1];
   var _sets = useState(init.sets), sets = _sets[0], setSets = _sets[1];
   var _my = useState(init.my), myH = _my[0], setMyH = _my[1];
@@ -498,53 +496,34 @@ export default function PowerBar(props) {
   var redAlert = deciding || !!banner;
   var lastSet = sets[sets.length - 1];
 
-  /* The context the commentary engine reads from — rebuilt per render so it reflects the latest sets. */
-  var studioCtx = (studioPlan.pre || studioPlan.post) ? {
-    playerName: props.playerName, oppName: props.oppName,
-    playerRank: props.myRank, oppRank: props.oppRank,
-    playerTr: tr, oppTr: otr,
-    playerTalent: props.myTalent, oppTalent: props.oppSkill,
-    playerFit: props.fit, oppFit: props.oppFit,
-    condKey: props.cond, condW: COND.w || {}, condName: COND.name || "classic",
-    tierName: props.tierName, tierIdx: props.tier, roundLabel: props.roundLabel,
-    bestOf: bestOf,
-    venue: (props.eventName || props.tierName || "the ground").split(" ")[0],
-    firstMeeting: !props.h2h, h2hWins: (props.h2h && props.h2h.w) || 0, h2hLosses: (props.h2h && props.h2h.l) || 0,
-    oppCareer: props.oppCareer || {}, playerCareer: props.playerCareer || {},
-    oppSeasons: props.oppSeasons || 1, playerSeasons: props.playerSeasons || 1,
-    oppRooster: props.oppId ? roosterName(props.oppId) : null,
-    oppTrait: props.oppId ? trait(props.oppId) : null,
-    oppLance: (props.oppGear && props.oppGear.lance) || null,
-    oppSaddle: (props.oppGear && props.oppGear.saddle) || null,
-    playerLance: (props.gear && props.gear.lance) || null,
-    playerSaddle: (props.gear && props.gear.saddle) || null,
-    isFinal: !!props.isFinal, isSlam: (props.tier || 0) >= 5, isMasters: props.tier === 4,
-    round: 0
-  } : null;
-
-  /* Between-sets studio: dormant for now. The engine still builds the lines, but a full overlay between
-     every set is a hard pause the player didn't want. Later this will be a background audio quip from the
-     booth (half a sentence) with no visible overlay. */
-  var showBetweenStudio = false;
+  /* What the booth knows about this match (engine/commentary). Each broadcast is written once and kept: building it
+     again on a re-render would change the words mid-sentence and use up jokes nobody heard. */
+  var preShow = useRef(null), postShow = useRef(null);
+  function boothCtx() {
+    var h = props.h2h || {}, og = props.oppGear || {}, mg = props.gear || {};
+    return {
+      eventKey: props.eventKey || props.tierName, tierName: props.tierName, tierIdx: props.tier || 0, roundLabel: props.roundLabel, isFinal: !!props.isFinal, condKey: props.cond,
+      playerName: props.playerName, playerRank: props.myRank, playerTr: tr, playerFit: props.fit, playerCareer: props.playerCareer, playerSeasons: props.playerSeasons,
+      playerLook: playerArt(PLAYER_LOOK), playerRooster: props.playerRooster, playerLance: mg.lance, playerSaddle: mg.saddle, playerHurt: !!props.hurt, fans: props.fans,
+      oppName: props.oppName, oppRank: props.oppRank, oppTr: otr, oppFit: props.oppFit, oppCareer: props.oppCareer, oppSeasons: props.oppSeasons,
+      oppLook: rivalArt(props.oppId).replace("rival-", ""), oppRooster: roosterName(props.oppId), oppTrait: trait(props.oppId), oppLance: og.lance, oppSaddle: og.saddle,
+      h2hWins: h.w || 0, h2hLosses: h.l || 0, lastWon: h.last, rival: !!(props.scout && props.scout.rival), road: props.road
+    };
+  }
   /* Post-match studio: after done, before the MatchOutro. */
   var showPostStudio = studioPlan.post && ph === "done" && res && !postStudioDone;
-
-  /* For a "short" post-match segment (the medium-importance bucket), keep only the opener line and one
-     reaction line — about 8 seconds of audio. The full post-match reads 4–6 lines and runs 25 seconds. */
-  function trimForShort(commentary) {
-    if (!studioPlan.short || !commentary || !commentary.lines) return commentary;
-    var keep = commentary.lines.slice(0, 2);
-    return { lines: keep, totalMs: keep.reduce(function (a, l) { return a + (l.ms || 2500); }, 0) };
-  }
+  if (ph === "studio" && !preShow.current) preShow.current = buildPreMatch(boothCtx());
+  if (showPostStudio && !postShow.current) postShow.current = buildPostMatch(Object.assign(boothCtx(), { over: !!props.isFinal || (!res.w && props.eliminated !== false) }), res, studioPlan.short);
+  var boothMatch = { event: props.tierName, round: props.roundLabel, you: props.playerName, foe: props.oppName };
 
   return (
     <div style={{ position: "relative", padding: "4px 0" }}>
       {ph === "studio" && (
-        <StudioOverlay phase="pre" onDone={function () { setPh("intro"); }} commentary={buildPreMatch(studioCtx)} />
+        <StudioOverlay phase="pre" match={boothMatch} onDone={function () { setPh("intro"); }} commentary={preShow.current} />
       )}
       {showPostStudio && (
-        <StudioOverlay phase="post" onDone={function () { setPostStudioDone(true); }}
-          commentary={trimForShort(buildPostMatch(studioCtx, res))} />
+        <StudioOverlay phase="post" match={Object.assign({ score: res.setsWon + "–" + res.setsLost }, boothMatch)} mood={props.isFinal && res.w ? "triumph" : !res.w && props.eliminated !== false ? "mournful" : null}
+          onDone={function () { setPostStudioDone(true); }} commentary={postShow.current} />
       )}
       {ph === "intro" && (
         <MatchIntro
@@ -555,7 +534,7 @@ export default function PowerBar(props) {
           skipSignal={skip}
           onDone={function () { setPh(sets.length > 0 && myH.length === 0 ? "setintro" : "go"); if (sets.length > 0 && myH.length === 0) setTimeout(function () { setPh("go"); }, 1100); }} />
       )}
-      {ph === "setbreak" && lastSet && !showBetweenStudio && (
+      {ph === "setbreak" && lastSet && (
         <SetBreak set={lastSet} setNum={sets.length} need={need} setsWon={setsWon} setsLost={setsLost}
           youName={youName} foeName={oppName} eliminated={props.eliminated !== false}
           continueSignal={cont} onContinue={startNextSet} />

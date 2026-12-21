@@ -1,14 +1,16 @@
 /* ═══ API / TTS ═══ Vercel serverless function that turns a line of booth dialogue into an audio URL.
-   Flow: hash(text + voiceId) → check Vercel Blob for a cached mp3 → return its URL if present;
-   otherwise call ElevenLabs TTS, store the mp3 in Blob under the hash, return the fresh URL.
-   First render of a line costs one ElevenLabs call; every repeat for every player, forever, is free.
+   POST {text, voice}: hash(text + voiceId) → is the mp3 already in Vercel Blob? If not, ElevenLabs reads it once and it
+   is stored. The answer is { url } pointing back here.
+   GET ?key=studio/…: streams the stored mp3. The Blob store of this project is private, so the browser can't fetch from
+   it directly; the recording never changes, so the CDN and the browser may keep it for a year.
+   The first playback of a line costs one ElevenLabs call; every repeat, for every player, is free.
 
    Required Vercel env vars:
      ELEVENLABS_API_KEY   — your ElevenLabs API key (Vercel → Project → Settings → Environment Variables)
      BLOB_READ_WRITE_TOKEN — auto-set when a Vercel Blob store is attached to the project
 */
 
-import { put, head } from "@vercel/blob";
+import { put, head, get } from "@vercel/blob";
 import crypto from "node:crypto";
 
 /* The two voices we saved in ElevenLabs earlier. These IDs are fixed to the "Sir Barry Pecksworth" and
@@ -33,9 +35,37 @@ function hashKey(text, voiceId) {
   return crypto.createHash("sha256").update(voiceId + "|" + text).digest("hex").slice(0, 24);
 }
 
+const KEY_RE = /^studio\/(barry|reggie|nigel)\/[0-9a-f]{24}\.mp3$/;
+function urlOf(key) { return "/api/tts?key=" + encodeURIComponent(key); }
+
+async function serve(req, res) {
+  const key = String((req.query && req.query.key) || "");
+  if (!KEY_RE.test(key)) return res.status(400).json({ error: "bad key" });
+  let buf;
+  try {
+    const r = await get(key, { access: "private" });
+    if (!r || r.statusCode !== 200) return res.status(404).json({ error: "not recorded" });
+    buf = Buffer.from(await new Response(r.stream).arrayBuffer());
+  } catch (e) {
+    return res.status(502).json({ error: "blob", detail: String(e).slice(0, 200) });
+  }
+  res.setHeader("Content-Type", "audio/mpeg");
+  res.setHeader("Accept-Ranges", "bytes");
+  res.setHeader("Cache-Control", "public, max-age=31536000, s-maxage=31536000, immutable");
+  /* Safari only plays audio from a server that answers byte ranges */
+  const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || "");
+  if (m && Number(m[1]) < buf.length) {
+    const from = Number(m[1]), to = Math.min(m[2] ? Number(m[2]) : buf.length - 1, buf.length - 1);
+    res.setHeader("Content-Range", "bytes " + from + "-" + to + "/" + buf.length);
+    return res.status(206).send(buf.subarray(from, to + 1));
+  }
+  return res.status(200).send(buf);
+}
+
 export default async function handler(req, res) {
+  if (req.method === "GET") return serve(req, res);
   if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
+    res.setHeader("Allow", "GET, POST");
     return res.status(405).json({ error: "method not allowed" });
   }
   const { text, voice } = (req.body && typeof req.body === "object") ? req.body : {};
@@ -46,10 +76,10 @@ export default async function handler(req, res) {
 
   const key = "studio/" + voice + "/" + hashKey(text, voiceId) + ".mp3";
 
-  /* Cache hit — return the existing URL immediately. */
+  /* Already recorded */
   try {
     const meta = await head(key);
-    if (meta && meta.url) return res.status(200).json({ url: meta.url, cached: true });
+    if (meta && meta.url) return res.status(200).json({ url: urlOf(key), cached: true });
   } catch (e) { /* 404 = not cached yet, fall through */ }
 
   /* Cache miss — generate via ElevenLabs. */
@@ -65,7 +95,7 @@ export default async function handler(req, res) {
         "Content-Type": "application/json",
         "Accept": "audio/mpeg"
       },
-      body: JSON.stringify({ text: text, model_id: MODEL_ID, voice_settings: { stability: 0.5, similarity_boost: 0.75 } })
+      body: JSON.stringify({ text: text, model_id: MODEL_ID, voice_settings: { stability: 0.4, similarity_boost: 0.75 } })
     });
     if (!r.ok) {
       const body = await r.text().catch(() => "");
@@ -79,8 +109,8 @@ export default async function handler(req, res) {
   /* Store in Blob under the key — later requests from any player, any device, any browser hit the cache. If Blob
      storage is unconfigured or down, fall back to a data: URL so the audio still plays this time (not cached). */
   try {
-    const blob = await put(key, audioBuf, { access: "public", contentType: "audio/mpeg", addRandomSuffix: false });
-    return res.status(200).json({ url: blob.url, cached: false });
+    await put(key, audioBuf, { access: "private", contentType: "audio/mpeg", addRandomSuffix: false, allowOverwrite: true });
+    return res.status(200).json({ url: urlOf(key), cached: false });
   } catch (e) {
     const dataUrl = "data:audio/mpeg;base64," + audioBuf.toString("base64");
     return res.status(200).json({ url: dataUrl, cached: false, blobError: String(e).slice(0, 300) });
