@@ -1,12 +1,12 @@
-/* ═══ API / Enumerate ═══ Returns the booth lines that are the same for every player (those without names), so
+/* ═══ API / Enumerate ═══ Returns the closed list of everything the booth can ever need recorded, so
    the /admin/warm.html page can have each one recorded through /api/tts. One response, no auth, no mutation. */
 
-import { enumerateAllFinals } from "../src/engine/commentary.js";
+import { allRecordings } from "../src/engine/commentary.js";
 import { enumerateAllAds } from "../src/engine/ads.js";
 
 export default async function handler(req, res) {
   try {
-    const all = enumerateAllFinals().concat(enumerateAllAds());
+    const all = allRecordings().concat(enumerateAllAds());
     res.setHeader("Cache-Control", "no-store");
     return res.status(200).json({
       count: all.length,

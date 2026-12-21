@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /* ═══ scripts/warm-cache.mjs ═══ One-time batch recording of the booth.
-   Takes every line that is the same for all players, posts each one to the deployed /api/tts endpoint (which calls
-   ElevenLabs and stores the mp3 in Vercel Blob), and tracks progress so the run resumes if it stops. Lines with a
-   rider's or a town's name in them are not here: those are recorded the first time someone hears them, then kept.
+   Takes the closed list (every line, every name a rival can have, the ads), posts each one to the deployed /api/tts endpoint (which calls
+   ElevenLabs and stores the mp3 in Vercel Blob), and tracks progress so the run resumes if it stops. What is
+   not recorded in advance is recorded the first time someone hears it, then kept.
 
    Prerequisites:
      1. Deploy the latest main to Vercel (so /api/tts is live).
@@ -18,7 +18,7 @@
    The script is idempotent: Vercel Blob hits are instant for already-cached sentences, so re-running after
    a partial failure costs nothing extra. */
 
-import { enumerateAllFinals } from "../src/engine/commentary.js";
+import { allRecordings } from "../src/engine/commentary.js";
 import { enumerateAllAds } from "../src/engine/ads.js";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -32,7 +32,7 @@ const DELAY_MS = 400;  /* serialize ElevenLabs calls to stay well under tier con
 
 async function main() {
   /* The 12 Nigel-voice ads come first — tiny set, one line each, generates in seconds. Then the booth corpus. */
-  const all = enumerateAllAds().concat(enumerateAllFinals());
+  const all = enumerateAllAds().concat(allRecordings());
   /* Preserve the enumeration's tier order — allBanks() returns banks in priority order (common first). */
   const todo = LIMIT ? all.slice(0, LIMIT) : all;
 

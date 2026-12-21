@@ -3,8 +3,8 @@
 function h(id, salt) { var x = Math.imul((id || 7) * 131 + salt * 7919, 2654435761) >>> 0; x ^= x >>> 16; return Math.imul(x, 2246822519) >>> 0; }
 function pick(arr, id, salt) { return arr[h(id, salt) % arr.length]; }
 
-var R_FIRST = ["Sir", "Captain", "Lord", "Big", "Little", "Mister", "Count", "Duke", "Señor", "Professor", "Admiral", "Baron"];
-var R_LAST = ["Peckington", "Drumstick", "Nugget", "Thunderbeak", "Wattles", "Scramble", "Gizzard", "Crowsby", "Featherbottom", "Kernel", "Doodle", "Fluffington", "Clucksworth", "Eggbert"];
+export var R_FIRST = ["Sir", "Captain", "Lord", "Big", "Little", "Mister", "Count", "Duke", "Señor", "Professor", "Admiral", "Baron"];
+export var R_LAST = ["Peckington", "Drumstick", "Nugget", "Thunderbeak", "Wattles", "Scramble", "Gizzard", "Crowsby", "Featherbottom", "Kernel", "Doodle", "Fluffington", "Clucksworth", "Eggbert"];
 
 var TRAITS = [
   "Knits between rounds", "Never misses bingo night", "Former roller-derby queen", "Bakes for the whole tour",
@@ -40,7 +40,7 @@ export function standing(rank) {
   return null;
 }
 
-import { FIRST_NAMES } from "./names";
+import { FIRST_NAMES } from "./names.js"; /* with its extension: the voice endpoint loads this file too */
 
 /* Granny names for newly generated tours (existing saves keep their riders) */
 export var GRANNY_NAMES = ["Ethel", "Mabel", "Gladys", "Doris", "Edna", "Agnes", "Bertha", "Dolores", "Mildred", "Phyllis", "Beryl", "Hilda", "Irma", "Rosa", "Wilma", "Muriel", "Florence", "Ida", "Gertrude", "Myrtle", "Peggy", "Shirley", "Vera", "Nora", "Ruth", "Esther", "Lorraine", "Marge", "Thelma", "Constance", "Winifred", "Bea", "Opal", "Hazel", "Maud", "Pearl", "Ingrid", "Greta", "Carmen", "Lupe", "Fumiko", "Mei", "Olga", "Babushka Ana", "Nonna Lucia", "Oma Heidi", "Savta Rina", "Abuela Inés", "Yaya Eleni", "Granny Rose",

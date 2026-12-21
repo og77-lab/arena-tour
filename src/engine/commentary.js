@@ -8,6 +8,9 @@
    subject (her stats, her hat, her rooster …) rests for a few broadcasts after it has been used. */
 
 import * as SCRIPT from "./boothScript.js";
+import { FIRST_NAMES } from "../models/names.js";
+import { GRANNY_NAMES, R_FIRST, R_LAST } from "../models/persona.js";
+import { PLACES, SUFFIX } from "../models/eventNames.js";
 
 /* ── Studio mode: three levels, stored as a single string under localStorage.studioMode.
      "off"    — never show the studio overlay, before or after any match.
@@ -202,13 +205,27 @@ export function spokenName(name, fallback) {
   var n = String(name || "").replace(/[^\p{L}\p{M}' .-]/gu, "").replace(/\s+/g, " ").trim();
   return n && n.length <= 24 && /^[\p{Script=Latin}\p{M}' .-]+$/u.test(n) && /\p{L}/u.test(n) ? n : fallback;
 }
-function fill(text, c) {
-  var last = (c.road || [])[(c.road || []).length - 1];
-  var t = text.replace(/\{(\w+)\}/g, function (_, k) {
-    return k === "P" ? spokenName(c.playerName, "our girl") : k === "O" ? spokenName(c.oppName, "her rival") : k === "T" ? spokenEvent(c)
-      : k === "L" ? spokenName(last && last.name, "the last one") : k === "HR" ? (c.oppRooster || "her rooster") : k === "PR" ? spokenName(c.playerRooster, "the rooster") : "";
-  });
-  return t.charAt(0).toUpperCase() + t.slice(1);
+/* The name as it is spoken. A rider who took over a retired one's name is "Olga II" on the screen and "Olga" on the air */
+function valueOf(k, c, aloud) {
+  if (k === "T") return spokenEvent(c);
+  if (k === "HR") return c.oppRooster || "Her rooster";
+  var n = k === "P" ? spokenName(c.playerName, "our girl") : spokenName(c.oppName, "her rival");
+  return aloud ? n.replace(/ [IVX]+$/, "") : n;
+}
+function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+function fill(text, c) { return cap(text.replace(/\{(\w+)\}/, function (_, k) { return valueOf(k, c); })); }
+
+/* ── Recordings ── a line without a name is one recording. A line with a name is put together from up to three: what
+   comes before the name, the name, and what comes after it. So every sentence and every name is recorded once, not
+   every sentence with every name. A name has two readings: "Olga," inside a sentence and "Olga." at the end of one. */
+function split(text) {
+  var m = text.match(/^(.*?)\s*\{(\w+)\}\s*([,.!?]*)\s*(.*)$/);
+  return m ? { before: m[1], key: m[2], ends: /[.!?]/.test(m[3]), after: m[4] } : null;
+}
+function reading(name, ends) { return cap(name) + (ends ? "." : ","); }
+function partsOf(text, c) {
+  var p = split(text); if (!p) return [text];
+  return [p.before, reading(valueOf(p.key, c, true), p.ends), p.after].filter(Boolean);
 }
 function estimateMs(text) { return Math.max(1500, text.split(/\s+/).filter(Boolean).length * 320 + 500); }
 /* "R~: text" → who, the portrait he wears, and the words. react = the punchline, where the other man's face changes too; last = the subject ends here */
@@ -217,7 +234,7 @@ function toCommentary(beats, c) {
   var lines = [], acc = 0;
   beats.filter(Boolean).forEach(function (b) {
     b.forEach(function (raw, i) {
-      var l = parse(raw); l.text = fill(l.text, c); l.last = i === b.length - 1; l.react = l.last && b.length > 1;
+      var l = parse(raw); l.parts = partsOf(l.text, c); l.text = fill(l.text, c); l.last = i === b.length - 1; l.react = l.last && b.length > 1;
       l.durMs = estimateMs(l.text); l.startMs = acc; acc += l.durMs; lines.push(l);
     });
   });
@@ -317,25 +334,26 @@ export function tickerItems() {
   return SCRIPT.TICKER.map(function (t) { return { t: t, r: Math.random() }; }).sort(function (a, b) { return a.r - b.r; }).slice(0, 8).map(function (x) { return x.t; });
 }
 
-/* ── For the voice cache ── every line that is the same for all players, for public/admin/warm.html. Lines with a
-   name in them are recorded the first time they are needed. */
-export function enumerateAllFinals() {
-  var out = [], seen = {};
-  var events = Object.keys(SCRIPT.ARENA).map(function (a) { return a === "Season Finals" ? { tierIdx: 6 } : { tierIdx: 5, tierName: a }; });
-  function add(bank, raw) {
-    var l = parse(raw), tokens = l.text.match(/\{\w+\}/g) || [];
-    if (tokens.length && !tokens.every(function (t) { return t === "{T}"; })) return;
-    (tokens.length ? events : [{}]).forEach(function (c) {
-      var text = fill(l.text, c), key = l.speaker + "|" + text;
-      if (seen[key]) return; seen[key] = 1;
-      out.push({ voice: l.speaker, text: text, bank: bank });
-    });
-  }
+/* ── The closed list ── everything the booth can ever need recorded: every line, every name in both readings. api/tts.js
+   records what is on this list, once each, and refuses anything else (a player's own name has a rule of its own there). */
+export function allRecordings() {
+  var out = [], seen = {}, names = { T: [], HR: [], O: [] }, used = {};
+  function add(bank, voice, text) { var k = voice + "|" + text; if (text && !seen[k]) { seen[k] = 1; out.push({ voice: voice, text: text, bank: bank }); } }
   function walk(bank, x) {
-    if (Array.isArray(x)) { if (typeof x[0] === "string") x.forEach(function (raw) { add(bank, raw); }); else x.forEach(function (y) { walk(bank, y); }); }
+    if (Array.isArray(x)) x.forEach(function (y) {
+      if (typeof y !== "string") return walk(bank, y);
+      var l = parse(y), p = split(l.text);
+      if (!p) return add(bank, l.speaker, l.text);
+      add(bank, l.speaker, p.before); add(bank, l.speaker, p.after);
+      used[(p.key === "P" ? "O" : p.key) + "|" + l.speaker + "|" + (p.ends ? 1 : "")] = 1;
+    });
     else if (x && typeof x === "object") Object.keys(x).forEach(function (k) { if (k !== "id") walk(bank, x[k]); });
   }
-  ["OPEN", "OUT", "SAGAS", "BOOTH", "VERDICT", "MEANS_WIN", "MEANS_LOSS", "AFTER", "POST_OUT", "US", "FOE", "FOE_LOOK", "FOE_TRAIT", "FOE_GEAR", "US_LOOK", "US_GEAR", "ARENA", "WEATHER", "TIER_TALK", "PLACE"]
-    .forEach(function (b) { walk(b, SCRIPT[b]); });
+  Object.keys(SCRIPT).forEach(function (b) { if (b !== "TICKER") walk(b, SCRIPT[b]); });
+  names.T = Object.keys(SCRIPT.ARENA).map(function (a) { return spokenEvent(a === "Season Finals" ? { tierIdx: 6 } : { tierIdx: 5, tierName: a }); });
+  [4, 3, 2].forEach(function (t) { SUFFIX[t].forEach(function (x) { PLACES.forEach(function (p) { names.T.push(spokenEvent({ tierIdx: t, tierName: p + " " + x })); }); }); });
+  R_FIRST.forEach(function (a) { R_LAST.forEach(function (b) { names.HR.push(a + " " + b); }); });
+  names.O = ["our girl", "her rival"].concat(FIRST_NAMES, GRANNY_NAMES);
+  Object.keys(used).sort().forEach(function (u) { var q = u.split("|"); names[q[0]].forEach(function (n) { add("NAMES." + q[0], q[1], reading(n, !!q[2])); }); });
   return out;
 }

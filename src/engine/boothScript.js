@@ -4,8 +4,8 @@
    a conversation. "B:" is Barry, "R:" is Reggie; "B~:" / "R~:" is the same man enjoying himself (his other portrait).
 
    Placeholders — at most ONE per line, so a recorded line is reused as often as possible:
-     {P} the player's granny · {O} her opponent · {T} the tournament ("the Gale Cup") · {L} the last rider she beat here
-     {HR} the opponent's rooster · {PR} the player's rooster
+     {P} the player's granny · {O} her opponent · {T} the tournament ("the Gale Cup")
+     {HR} the opponent's rooster (Reggie says it, always as his first words)
    Never write "the home rider" or "the opponent": say the name, or "she" once the name has been said.
 
    The two men. Sir Barry Pecksworth: dry, BBC, knighted, widowed, confused, vain about his memory.
@@ -417,7 +417,7 @@ export var FOE = {
     ["B: These two have never met. Here comes {O}.", "R: They met at breakfast. Neither of them remembers."]],
   rival: [
     ["B: And here is her old enemy, {O}.", "R: You need one at our age. It's a reason to get up. I've got the milkman."],
-    ["B: It's {O} again. These two cannot stand each other.", "R: I was married like that. It's very good for the posture."],
+    ["B: {O} again. These two cannot stand each other.", "R: I was married like that. It's very good for the posture."],
     ["B: We all know the history with {O}.", "R: There's a restraining order. It's between the roosters, but still."]],
   sheleads: [
     ["B: {O} usually wins this fixture.", "R: She's got her number. She's had it since the bingo."],
@@ -429,10 +429,10 @@ export var FOE = {
     ["B: The last time they met, {O} won.", "R: I remember it well. I had a pork pie."],
     ["B: {O} beat her the last time.", "R: A woman never forgets, Barry. Well. Not that. Everything else, yes."]],
   rooster: [
-    ["B: Across the lane, {O}.", "R: On {HR}. I knew his father, Barry. Delicious."],
-    ["B: And opposite her, {O}.", "R: That's {HR} underneath. He's bitten two vets and a bishop."],
+    ["B: Across the lane, {O}.", "R: {HR} is under her. I knew his father, Barry. Delicious."],
+    ["B: And opposite her, {O}.", "R: {HR} is underneath. He's bitten two vets and a bishop."],
     ["B: {O} is out, and that is a very fine rooster.", "R: {HR}. Magnificent bird. With a bit of stuffing.", "B: Reggie!", "R~: I'm only saying what row D's thinking."],
-    ["B: The rooster under {O} is staring straight at us.", "R: That's {HR}. He looks at me like he's read my chart."],
+    ["B: The rooster under {O} is staring straight at us.", "R: {HR}. He looks at me like he's read my chart."],
     ["B: {O} has a rooster with a fearsome reputation.", "R: {HR}. He's got two families, that bird. Neither knows."]],
   strong_r: [
     ["B: {O} has lightning reflexes.", "R: I threw her a biscuit once. She caught it, ate it and sued me."]],
@@ -456,7 +456,7 @@ export var FOE = {
     ["B: One bad miss can upset {O}.", "R: I saw her cry at a scone once. In fairness, it was the last one."]],
   any: [
     ["B: Her opponent today is {O}.", "R: I shook her hand earlier. I'd like it back."],
-    ["B: And {O} is stretching.", "R: That's not stretching. She's dropped something and she's committed."],
+    ["B: {O} is stretching.", "R: That's not stretching. She's dropped something and she's committed."],
     ["B: {O} is having a word with her rooster.", "R: He's heard it all before. Look at him. He's a married man."],
     ["B: {O} told me she is in the shape of her life.", "R: She is, Barry. It's just not a shape I recognise."],
     ["B: {O} is glaring across the lane.", "R: She's not glaring. She's waiting for her eyes to join in."],
@@ -496,10 +496,10 @@ export var US_GEAR = {
 /* … and by how her week and her career stand. */
 export var US = {
   road: [
-    ["B: {P} has earned her place today.", "R: She put out {L} in the last round. Poor woman's still in the car park, doing circles."],
-    ["B: {P} sent somebody home in the last round.", "R: That was {L}. She left without her slippers."],
-    ["B: {P} comes in on a winning run.", "R: Tell that to {L}. They've given her a blanket and a quiet room."],
-    ["B: {P} is through, and one rider is not.", "R: I saw {L} at breakfast. She was buttering her hand."]],
+    ["B: {P} has earned her place today.", "R: The one she beat last time is still in the car park, doing circles."],
+    ["B: {P} sent somebody home in the last round.", "R: Poor woman. She left without her slippers."],
+    ["B: {P} comes in on a winning run.", "R: Tell that to the last one. They've given her a blanket and a quiet room."],
+    ["B: {P} is through, and one rider is not.", "R: I saw the other one at breakfast. She was buttering her hand."]],
   easyroad: [
     ["B: {P} did not drop a single set last time.", "R: She didn't drop anything. At her age, that's the headline."],
     ["B: {P} won in straight sets the other day.", "R: I missed it. I went to the toilet, and that's a whole afternoon."]],
@@ -508,7 +508,7 @@ export var US = {
     ["B: {P} only just survived the last round.", "R: Only just surviving's still surviving. I've got it on a cushion."]],
   number1: [
     ["B: {P} is the best in the world.", "R: She nodded at me in the corridor once. I've not washed the corridor."],
-    ["B: They're all chasing {P} now.", "R: It's a slow chase. Bring a book."]],
+    ["B: They're all chasing {P}.", "R: It's a slow chase. Bring a book."]],
   underdog: [
     ["B: Nobody gives {P} much of a chance.", "R: Nobody gave me past Christmas, and I've had three puddings since."],
     ["B: On paper, {P} loses this one.", "R: On paper I'm a widower. She rang this morning."],
@@ -537,7 +537,7 @@ export var US = {
     ["B: {P} is carrying an injury.", "R: At her age it's not an injury, Barry. It's a collection."],
     ["B: {P} has some strapping on today.", "R: Take that off and I wouldn't like to say which bits stay."]],
   loved: [
-    ["B: They adore {P} here.", "R: A fella in row C's just proposed. She said she'd let him know after lunch. He might not have till after lunch."],
+    ["B: {P} is adored here.", "R: A fella in row C's just proposed. She said she'd let him know after lunch. He might not have till after lunch."],
     ["B: Listen to them cheer for {P}.", "R: I had a fan once. She moved. She said it was me or the postcode."]],
   strong_r: [["B: The reflexes on {P} are remarkable.", "R: She slapped a wasp off my head last week. There was no wasp."]],
   strong_p: [["B: {P} has such a steady ride.", "R: I've been less steady on a commode."]],
@@ -545,8 +545,8 @@ export var US = {
   strong_s: [["B: {P} can go all day.", "R: I go all night, Barry. Every forty minutes."]],
   strong_g: [["B: {P} simply does not know when she's beaten.", "R: Nobody's told her. Her hearing aid's off."]],
   rooster: [
-    ["B: {P} is mounted and ready.", "R: On {PR}. I asked what he'd fetch by the pound. She hit me."],
-    ["B: {P} is whispering to her rooster.", "R: {PR}'s not listening. He's seen a chip."]],
+    ["B: {P} is mounted and ready.", "R: Lovely bird. I asked what he'd fetch by the pound. She hit me."],
+    ["B: {P} is whispering to her rooster.", "R: He's not listening. He's seen a chip."]],
   any: [
     ["B: {P} is putting on her gloves.", "R: Both on the same hand. Nobody tell her."],
     ["B: {P} is waving to the crowd.", "R: That's not a wave, Barry. That's cramp."],

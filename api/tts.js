@@ -3,15 +3,28 @@
    is stored. The answer is { url } pointing back here.
    GET ?key=studio/…: streams the stored mp3. The Blob store of this project is private, so the browser can't fetch from
    it directly; the recording never changes, so the CDN and the browser may keep it for a year.
-   The first playback of a line costs one ElevenLabs call; every repeat, for every player, is free.
+   A CLOSED LIST: ElevenLabs is asked only for what is on the list (every booth line, every name a rival can have, the
+   ads), and once for each. Playing the game never records the same thing twice, and no other text is accepted.
+   The one exception is the name a player makes up for herself: it is recorded once, in two short readings, at most
+   NAMES_PER_DAY recordings a day for the whole game.
 
    Required Vercel env vars:
      ELEVENLABS_API_KEY   — your ElevenLabs API key (Vercel → Project → Settings → Environment Variables)
      BLOB_READ_WRITE_TOKEN — auto-set when a Vercel Blob store is attached to the project
 */
 
-import { put, head, get } from "@vercel/blob";
+import { put, head, get, list, BlobNotFoundError } from "@vercel/blob";
 import crypto from "node:crypto";
+import { allRecordings, spokenName } from "../src/engine/commentary.js";
+import { enumerateAllAds } from "../src/engine/ads.js";
+
+const LIST = new Set(allRecordings().concat(enumerateAllAds()).map(x => x.voice + "|" + x.text));
+const NAMES_PER_DAY = 200;
+/* A name on its own, as commentary.js asks for it: "Zelmira," or "Zelmira." */
+function isName(text, voice) { const n = text.slice(0, -1); return voice === "barry" && /[,.]$/.test(text) && n.length <= 24 && spokenName(n, "") === n; }
+/* After a failed save, stop recording for a while: a recording that can't be kept is paid for on every playback */
+let storeBrokenUntil = 0;
+const today = () => "studio/names/" + new Date().toISOString().slice(0, 10) + "/";
 
 /* The two voices we saved in ElevenLabs earlier. These IDs are fixed to the "Sir Barry Pecksworth" and
    "Reggie Clutter" voices in this workspace. */
@@ -80,9 +93,23 @@ export default async function handler(req, res) {
   try {
     const meta = await head(key);
     if (meta && meta.url) return res.status(200).json({ url: urlOf(key), cached: true });
-  } catch (e) { /* 404 = not cached yet, fall through */ }
+  } catch (e) {
+    /* Record only when the store says "not here". If it doesn't answer, recording again would pay twice. */
+    if (!(e instanceof BlobNotFoundError)) return res.status(503).json({ error: "voice store unavailable", detail: String(e).slice(0, 200) });
+  }
+  if (Date.now() < storeBrokenUntil) return res.status(503).json({ error: "voice store can't save" });
 
-  /* Cache miss — generate via ElevenLabs. */
+  /* Not recorded yet: only what is on the list, or a player's own name */
+  const own = !LIST.has(voice + "|" + text);
+  if (own) {
+    if (!isName(text, voice)) return res.status(403).json({ error: "not on the list" });
+    try {
+      const { blobs } = await list({ prefix: today(), limit: NAMES_PER_DAY });
+      if (blobs.length >= NAMES_PER_DAY) return res.status(429).json({ error: "enough new names for today" });
+      await put(today() + hashKey(text, voiceId), "1", { access: "private", contentType: "text/plain", addRandomSuffix: false, allowOverwrite: true });
+    } catch (e) { return res.status(503).json({ error: "can't count today's names", detail: String(e).slice(0, 200) }); }
+  }
+
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), TTS_TIMEOUT_MS);
   let audioBuf;
@@ -106,12 +133,13 @@ export default async function handler(req, res) {
     return res.status(504).json({ error: "tts timeout or network", detail: String(e).slice(0, 200) });
   } finally { clearTimeout(timer); }
 
-  /* Store in Blob under the key — later requests from any player, any device, any browser hit the cache. If Blob
-     storage is unconfigured or down, fall back to a data: URL so the audio still plays this time (not cached). */
+  /* Store in Blob under the key: every later request, from any player, gets this recording. If saving fails, this one
+     still plays (as a data: URL) and recording stops for ten minutes. */
   try {
     await put(key, audioBuf, { access: "private", contentType: "audio/mpeg", addRandomSuffix: false, allowOverwrite: true });
     return res.status(200).json({ url: urlOf(key), cached: false });
   } catch (e) {
+    storeBrokenUntil = Date.now() + 600000;
     const dataUrl = "data:audio/mpeg;base64," + audioBuf.toString("base64");
     return res.status(200).json({ url: dataUrl, cached: false, blobError: String(e).slice(0, 300) });
   }

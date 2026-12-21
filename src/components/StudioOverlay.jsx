@@ -3,13 +3,14 @@
    engine from the real match data; this component puts it on air as live television: a stand-by slate until the first
    voice is ready, camera cuts between the two of them, faces that react to the punchline, a match bar and a news strip.
 
-   Audio flow: each line's text + voice is sent to /api/tts, which returns an mp3 URL. The lines are fetched in order
-   while the first ones already play. If a line has no voice in time, its subtitle stays up for as long as it takes to
-   read, so the broadcast always moves on. Skip, Space, Enter and Escape end it. */
+   The voices come from src/voice.js. The lines are loaded in order while the first ones already play. If a line has no
+   voice in time, its subtitle stays up for as long as it takes to read, so the broadcast always moves on. Skip, Space,
+   Enter and Escape end it. */
 
 import * as React from "react";
 import { REDUCED_MOTION } from "./fx";
 import { tickerItems } from "../engine/commentary";
+import { loadLine, playLine } from "../voice";
 
 var ART = "/art/studio/", SND = "/sounds/studio/";
 /* The room and the music under the voices: energetic before a match, neutral after it, and dressed up or down for a
@@ -18,7 +19,6 @@ var ROOM = { triumph: ART + "studio-booth-triumph.png", mournful: ART + "studio-
 var BED = { pre: SND + "bed-energetic.mp3", post: SND + "bed-neutral.mp3", triumph: SND + "bed-triumph.mp3", mournful: SND + "bed-mournful.mp3" };
 var BED_VOLUME = 0.18;
 var STANDBY_MS = 3500;   /* the longest we wait for the first voice before going on air without it */
-var FETCH_MS = 8000;
 var CSS = "@keyframes studioWide{from{transform:scale(1)}to{transform:scale(1.04)}}" +
   "@keyframes studioReggie{from{transform:scale(1.42)}to{transform:scale(1.5)}}" +
   "@keyframes studioBarry{from{transform:scale(1.42)}to{transform:scale(1.5)}}" +
@@ -59,28 +59,6 @@ function shotOf(lines, i) {
   return l.react && !second ? "wide" : l.speaker;
 }
 
-/* Fire /api/tts for one line. Returns {url} on success, {error} otherwise. Errors are console.warn-ed so a
-   broken ElevenLabs key or missing Blob store shows up in DevTools instead of silently swallowing. */
-function fetchTts(text, voice) {
-  var ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, FETCH_MS);
-  return fetch("/api/tts", {
-    method: "POST", signal: ac.signal, headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text: text, voice: voice })
-  }).then(function (r) {
-    return r.text().then(function (body) {
-      var j; try { j = JSON.parse(body); } catch (e) { j = { error: "not json", detail: body.slice(0, 200) }; }
-      if (!r.ok || !j.url) {
-        console.warn("[studio/tts]", r.status, j && (j.error || j.detail), "·", voice, "·", text.slice(0, 60));
-        return { error: (j && j.error) || ("http " + r.status) };
-      }
-      return j;
-    });
-  }).catch(function (e) {
-    console.warn("[studio/tts] fetch failed:", String(e));
-    return { error: String(e) };
-  }).finally(function () { clearTimeout(t); });
-}
-
 function NewsStrip() {
   var _items = React.useState(tickerItems), items = _items[0];
   var _n = React.useState(0), n = _n[0], setN = _n[1];
@@ -107,8 +85,8 @@ export default function StudioOverlay(props) {
   var _idx = React.useState(0), idx = _idx[0], setIdx = _idx[1];
   var _mouth = React.useState(false), mouth = _mouth[0], setMouth = _mouth[1];
   var _sway = React.useState({ barry: 0, reggie: 0 }), sway = _sway[0], setSway = _sway[1];
-  var _urls = React.useState([]), urls = _urls[0], setUrls = _urls[1];
-  var audioRef = React.useRef(null);
+  var _voices = React.useState([]), voices = _voices[0], setVoices = _voices[1];   /* per line: undefined = on its way, null = none */
+  var stopVoice = React.useRef(null), speaking = React.useRef(false);
   var bedRef = React.useRef(null);
   var finished = React.useRef(false);
   var said = React.useRef(-1);   /* the last line that has been said to its end */
@@ -119,11 +97,11 @@ export default function StudioOverlay(props) {
     return function () { clearTimeout(t); };
   }, []);
   React.useEffect(function () {
-    if (urls[0] === undefined) return;
+    if (voices[0] === undefined) return;
     /* A failed first voice still gets a second of slate, so the picture doesn't jump */
-    var t = setTimeout(function () { setOnAir(true); }, urls[0] ? 250 : 900);
+    var t = setTimeout(function () { setOnAir(true); }, voices[0] ? 250 : 900);
     return function () { clearTimeout(t); };
-  }, [urls[0]]);
+  }, [voices[0]]);
   function finish() { if (finished.current) return; finished.current = true; props.onDone && props.onDone(); }
 
   /* Bed music: a short tune loops under the dialogue, ducked low so voices stay forward. The player kicks off
@@ -138,27 +116,19 @@ export default function StudioOverlay(props) {
     return function () { try { bed.pause(); } catch (e) {} bedRef.current = null; };
   }, []);
 
-  /* On mount: fetch TTS one line at a time so free/Creator ElevenLabs tiers don't 429 on concurrent calls.
-     Each URL lands in state as it resolves; the player starts the first line as soon as its URL is in. */
+  /* Load the lines in order, one line at a time */
   React.useEffect(function () {
     if (lines.length === 0) { finish(); return; }
-    var cancelled = false;
-    setUrls(new Array(lines.length).fill(undefined));
-    var failed = 0;   /* two in a row: the voices are down today, so stop asking and run on subtitles */
+    var cancelled = false, failed = 0;   /* two in a row: the voices are down today, so stop asking and run on subtitles */
     (async function () {
-      for (var i = 0; i < lines.length; i++) {
+      for (var i = 0; i < lines.length && !cancelled; i++) {
+        var v = failed >= 2 ? null : await loadLine(lines[i].parts, lines[i].speaker);
+        failed = v ? 0 : failed + 1;
         if (cancelled) return;
-        var r = failed >= 2 ? null : await fetchTts(lines[i].text, lines[i].speaker);
-        if (cancelled) return;
-        var url = r && r.url ? r.url : null;
-        failed = url ? 0 : failed + 1;
-        if (url) { var warm = new Audio(); warm.preload = "auto"; warm.src = url; }   /* in the browser's cache before its turn */
-        (function (slot, v) {
-          setUrls(function (prev) { var next = prev.slice(); next[slot] = v; return next; });
-        })(i, url);
+        (function (slot, clip) { setVoices(function (prev) { var next = prev.slice(); next[slot] = clip; return next; }); })(i, v);
       }
     })();
-    return function () { cancelled = true; if (audioRef.current) { try { audioRef.current.pause(); } catch (e) {} audioRef.current = null; } };
+    return function () { cancelled = true; };
   }, []);
 
   /* Whenever idx changes OR its voice arrives, start the current line. */
@@ -168,35 +138,24 @@ export default function StudioOverlay(props) {
       var done = setTimeout(finish, 400);
       return function () { clearTimeout(done); };
     }
-    var line = lines[idx], url = urls[idx], timer = null, over = false, a = null;
+    var line = lines[idx], voice = voices[idx], timer = null, over = false, stop = null;
     /* They answer each other quickly, and take a breath before a new subject */
-    function advance() { if (over) return; over = true; said.current = idx; setMouth(false); timer = setTimeout(function () { setIdx(idx + 1); }, line.last ? 420 : 80); }
-    function readInstead() { if (!over) { clearTimeout(timer); timer = setTimeout(advance, line.durMs); } }
+    function advance() { if (over) return; over = true; said.current = idx; speaking.current = false; setMouth(false); timer = setTimeout(function () { setIdx(idx + 1); }, line.last ? 420 : 80); }
+    function readInstead() { if (!over) { speaking.current = true; clearTimeout(timer); timer = setTimeout(advance, line.durMs); } }
     if (said.current === idx) { over = true; timer = setTimeout(function () { setIdx(idx + 1); }, 80); }   /* its voice came just too late */
-    else if (url) {
-      a = new Audio(url);
-      audioRef.current = a;
-      a.addEventListener("ended", advance, { once: true });
-      a.addEventListener("error", readInstead, { once: true });
-      a.play().catch(readInstead);
-    } else readInstead();   /* no voice, or not yet: if it arrives while the subtitle is up, this effect runs again and plays it */
-    return function () { over = true; clearTimeout(timer); if (a) { try { a.pause(); } catch (e) {} } };
-  }, [idx, urls[idx], onAir]);
+    else if (voice) { speaking.current = true; stop = playLine(voice, advance, readInstead); stopVoice.current = stop; }
+    else readInstead();   /* no voice, or not yet: if it arrives while the subtitle is up, this effect runs again and plays it */
+    return function () { over = true; speaking.current = false; clearTimeout(timer); if (stop) stop(); };
+  }, [idx, voices[idx], onAir]);
 
-  /* Fake lip sync — oscillate every ~140ms whenever we're mid-line: audio playing, audio still loading,
-     or audio failed and we're reading the subtitle instead. */
+  /* Fake lip sync: the mouth moves while a line is spoken, or read from the subtitle when it has no voice */
   React.useEffect(function () {
     if (REDUCED_MOTION) return;
     var id = setInterval(function () {
-      if (!onAir || idx >= lines.length) { setMouth(false); return; }
-      var a = audioRef.current;
-      if (a && a.ended) { setMouth(false); return; }
-      if (a && !a.paused) { setMouth(Math.random() > 0.3); return; }
-      /* No live audio for this line (not loaded yet, or TTS failed): mime anyway. */
-      setMouth(Math.random() > 0.4);
+      setMouth(speaking.current && Math.random() > 0.3);
     }, 140);
     return function () { clearInterval(id); };
-  }, [idx, lines.length, onAir]);
+  }, []);
 
   React.useEffect(function () {
     if (REDUCED_MOTION) return;
@@ -213,7 +172,7 @@ export default function StudioOverlay(props) {
     return current.react ? "alt" : "neutral";
   }
 
-  function skip() { if (audioRef.current) { try { audioRef.current.pause(); } catch (e) {} } finish(); }
+  function skip() { if (stopVoice.current) stopVoice.current(); finish(); }
   React.useEffect(function () {
     function onKey(e) { if (e.code === "Space" || e.code === "Enter" || e.code === "Escape") { e.preventDefault(); skip(); } }
     window.addEventListener("keydown", onKey); return function () { window.removeEventListener("keydown", onKey); };
