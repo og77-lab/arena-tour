@@ -50,9 +50,10 @@ import { ACHIEVEMENTS } from "./engine/achievements";
 import AchievementsSheet, { AchToast, achCount } from "./components/Achievements";
 import { CoachCard } from "./components/Coach";
 import TrainStage from "./components/TrainingAnim";
+import PracticeLane from "./components/PracticeLane";
 import Leaderboard from "./Leaderboard";
 import GameGuide from "./components/GameGuide";
-import { coachTP, coachPrice, entryFee, nextPedigree, statCap, weekInvestment, stampInvestment, paidEntryTier } from "./engine/investments";
+import { coachTP, coachPrice, entryFee, nextPedigree, pedigreeStats, statCap, weekInvestment, stampInvestment, paidEntryTier } from "./engine/investments";
 import { fansOf, clampFans, weeklyDrift, performanceDelta, sponsorTP, hasTierWildcard, hasSlamWildcard } from "./engine/fans";
 import { makeInterview, resolvePromise } from "./engine/interview";
 import Interview from "./components/Interview";
@@ -301,6 +302,7 @@ export default function Arena(props) {
   var _gala = useState(null), gala = _gala[0], setGala = _gala[1];
   var _trainFx = useState(null), trainFx = _trainFx[0], setTrainFx = _trainFx[1];
   var _showLb = useState(false), showLb = _showLb[0], setShowLb = _showLb[1];
+  var _practice = useState(false), practice = _practice[0], setPractice = _practice[1];
   var _showGuide = useState(false), showGuide = _showGuide[0], setShowGuide = _showGuide[1];
   var _achQ = useState([]), achQ = _achQ[0], setAchQ = _achQ[1];
   var _showAch = useState(false), showAch = _showAch[0], setShowAch = _showAch[1];
@@ -1003,7 +1005,7 @@ export default function Arena(props) {
     if (spend(entryFee(ti), function () { return { invest: stampInvestment(S, "entry", { tier: ti }) }; })) playTitle();
   }
   function buyPedigree() {
-    var nx = nextPedigree(S.player); if (!nx || weekInvestment(S)) return;
+    var nx = nextPedigree(S.player); if (!nx || weekInvestment(S) || !pedigreeStats(S.player).length) return;
     if (spend(nx.price, function (p) { return { pedigree: (p.pedigree || 0) + 1, invest: stampInvestment(S, "pedigree") }; })) { playTitle(); setConfetti(true); setTimeout(function(){ setConfetti(false); }, 2600); }
   }
 
@@ -1117,6 +1119,7 @@ export default function Arena(props) {
         {achQ.length > 0 && (<AchToast queue={achQ} onShown={function(){ setAchQ(function(q){ return q.slice(1); }); }} onOpen={function(){ setAchQ([]); setShowAch(true); }} />)}
         {showAch && (<AchievementsSheet S={S} onClose={function(){ setShowAch(false); }} />)}
         {showFamily && (<FamilyWall S={S} myMasters={playerTitles(S)[4] || 0} candidates={hofCandidates(S)} onClose={function(){ setShowFamily(false); }} />)}
+        {practice && (<PracticeLane tr={effTr(S.player)} diff={roundDiff(bestOpenTier(), 0)} tierName={TIERS[bestOpenTier()].name} hm={S.player.hm} onClose={function(){ setPractice(false); }} />)}
         {showGuide && (<GameGuide onClose={function(){ setShowGuide(false); }} />)}
         {showLb && createPortal(
           <div style={{position:"fixed",inset:0,zIndex:960,background:"#f8fafc",overflowY:"auto"}}>
@@ -1154,6 +1157,14 @@ export default function Arena(props) {
                 <div style={label()}>Training points</div>
                 <div style={display(30, C.goldInk)}>{tpNow} TP</div>
               </div>
+              <div style={card({display:"flex",alignItems:"center",gap:10,marginBottom:10,padding:"10px 12px"})}>
+                <IconTile name="target" tint="#fef3c7" size={40} />
+                <div style={{flex:1,minWidth:0}}>
+                  <div style={{fontFamily:"'Fredoka','Nunito',sans-serif",fontSize:15,fontWeight:600,color:C.text}}>Practice lane</div>
+                  <div style={{fontSize:12,color:C.textSoft,lineHeight:1.35}}>Free strikes on your own bar. Shows if you tap early or late. No points, no tiredness.</div>
+                </div>
+                <button onClick={function(){ setPractice(true); }} style={button("gold",{padding:"7px 14px",fontSize:13,flexShrink:0})}>Practise</button>
+              </div>
               {(function(){
                 /* This week's investment: pick one */
                 var used = weekInvestment(S), cash = S.player.money || 0, cp = coachPrice(bestOpenTier()), ped = nextPedigree(S.player);
@@ -1182,8 +1193,18 @@ export default function Arena(props) {
                     </div>
                     {row("whistle", "Private session with Coach Hettie", "+" + coachTP(bestOpenTier()) + " training points. Price and lesson grow with your level.", cp, bookCoach, "+" + coachTP(bestOpenTier()) + " TP", "coach")}
                     {STAFF.map(function(st){ var f = fitOf(S.player); return row(st.id === "nurse" ? "cross" : st.id === "doctor" ? "bone" : "tub", st.name, st.sub + " " + [st.g ? "granny +" + st.g + "%" : "", st.r ? "rooster +" + st.r + "%" : ""].filter(Boolean).join(", ") + " fitness now (you're at " + f.g + "% / " + f.r + "%).", staffPrice(st), function(){ bookStaff(st.id); }, "Book", st.id); })}
-                    {ped && (function(){ var pc = statCap(Object.assign({}, S.player, { pedigree: (S.player.pedigree || 0) + 1 }), "s"); /* the age cap applies under the pedigree too */
-                      return row("scroll", "Rooster pedigree certificate", "Lifts Stamina (less speed-up) and Steady Stride (bigger gold)'s cap to level " + pc + " (+" + (ped.cap - 20) + " over your age cap). Everything you've trained stays.", ped.price, buyPedigree, "Lv " + pc, "ped"); })()}
+                    {ped && (function(){
+                      /* sold only once it does something: a rooster stat has started to age (or sits at its cap) */
+                      var on = pedigreeStats(S.player), next = Object.assign({}, S.player, { pedigree: (S.player.pedigree || 0) + 1 });
+                      var lifts = on.map(function(k){ return STATS.filter(function(x){ return x.k === k; })[0].label + " " + statCap(S.player, k) + " → " + statCap(next, k); }).join(", ");
+                      return on.length ? row("scroll", "Rooster pedigree certificate", "Raises the highest level you can train to: " + lifts + ". The levels themselves still cost training points.", ped.price, buyPedigree, "Buy", "ped")
+                        : (<div key="ped" style={{display:"flex",alignItems:"center",gap:10,padding:"8px 0",borderTop:"1px dashed "+C.line}}>
+                            <IconTile name="scroll" tint="#fef3c7" size={40} />
+                            <div style={{flex:1,minWidth:0}}>
+                              <div style={{fontFamily:"'Fredoka','Nunito',sans-serif",fontSize:15,fontWeight:600,color:C.text}}>Rooster pedigree certificate · {money(ped.price)}</div>
+                              <div style={{fontSize:12,color:C.textSoft,lineHeight:1.35}}>On sale once your rooster's Stamina or Steady Stride starts to age. Until then it would change nothing.</div>
+                            </div>
+                          </div>); })()}
                   </div>
                 );
               })()}

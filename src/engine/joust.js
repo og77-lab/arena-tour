@@ -44,7 +44,7 @@ export var GOLD = { exp: 0.75 };
 export function goldBase(rel) { return 100 - 15 * Math.pow(Math.max(0, Math.min(1, rel)), GOLD.exp); }
 export function landScore(d, bar, jitter) {
   var half = bar.zone / 2, inZ = d <= half;
-  var base = inZ ? goldBase(d / half) : Math.max(bar.floor, 80 - (d - half) * (bar.slope || 1.6));
+  var base = inZ ? goldBase(d / half) : Math.max(bar.floor, 70 - (d - half) * (bar.slope || 1.6));
   base = Math.max(0, Math.min(100, base + (jitter || 0)));
   var bonus = bar.aim + (inZ ? bar.gold : bar.miss);
   return { inZ: inZ, base: base, bonus: bonus, total: Math.max(0, base + bonus) };

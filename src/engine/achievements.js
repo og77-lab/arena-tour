@@ -18,6 +18,10 @@ export var ACH_GROUPS = [
 function st(S) { return S.player.stats || {}; }
 function tierTitles(S) { return st(S).tierTitles || {}; }
 function trTotal(tr) { tr = tr || {}; return (tr.r || 0) + (tr.p || 0) + (tr.f || 0) + (tr.s || 0) + (tr.g || 0); }
+/* Levels in the gym cost almost double each time after 10, so 14 is already a long career's work and 20 is out of reach */
+export var GYM_PEAK = 14, GYM_ALL = 12, GYM_KEYS = ["r", "p", "f", "s", "g"];
+/* Levels that count towards all five match stats at GYM_ALL (levels above it don't make up for a weak stat) */
+export function gymAllRound(tr) { tr = tr || {}; return GYM_KEYS.reduce(function (n, k) { return n + Math.min(GYM_ALL, tr[k] || 0); }, 0); }
 function rankOf(S) { var r = 0; getRanked(S).forEach(function (p, i) { if (p.isP) r = i + 1; }); return r; }
 
 /* g = group, t = title, d = how to earn it (shown on locked badges too), ok(S, rank) = earned? */
@@ -61,8 +65,8 @@ export var ACHIEVEMENTS = [
   { id: "promise", g: "crowd", icon: "🤞", t: "Woman of Her Word", d: "Keep a bold promise to the press", ok: function (S) { return (st(S).promises || 0) >= 1; } },
 
   { id: "gym_25", g: "gym", icon: "🏋️", t: "Gym Bunny", d: "Train 25 levels in total", ok: function (S) { return trTotal(S.player.tr) >= 25; } },
-  { id: "gym_max", g: "gym", icon: "💪", t: "Maxed Out", d: "Take any stat to level 20", ok: function (S) { var t = S.player.tr || {}; return ["r", "p", "f", "s", "g"].some(function (k) { return (t[k] || 0) >= 20; }); } },
-  { id: "gym_100", g: "gym", icon: "🦾", t: "Bionic Granny", d: "Train every stat to the max", ok: function (S) { return trTotal(S.player.tr) >= 100; } }
+  { id: "gym_max", g: "gym", icon: "💪", t: "Peak Granny", d: "Take any match stat to level " + GYM_PEAK, ok: function (S) { var t = S.player.tr || {}; return GYM_KEYS.some(function (k) { return (t[k] || 0) >= GYM_PEAK; }); } },
+  { id: "gym_100", g: "gym", icon: "🦾", t: "Bionic Granny", d: "Take all five match stats to level " + GYM_ALL, ok: function (S) { return gymAllRound(S.player.tr) >= GYM_ALL * GYM_KEYS.length; } }
 ];
 
 export function achievementById(id) { return ACHIEVEMENTS.filter(function (a) { return a.id === id; })[0]; }

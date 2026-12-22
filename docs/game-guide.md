@@ -26,7 +26,7 @@ Every one of the 999 other grannies is a full rider too: she plays her own tourn
 | Tab | What's there |
 |---|---|
 | 🏠 **Home** | Your granny card (tap it for your profile), the next event and its button, your **fitness** (both meters, injuries, what tiredness is doing), your rival, achievements, the latest newspaper, **Tour results** (every draw of every week) and your ranking chart. At the start of a season, the off-season's **farewells**. |
-| 🏋️ **Train** | Spend training points on six stats, this week's investment (private coach, physio, pedigree), and how you compare with the riders near your rank. A red badge shows how many stats you can afford. |
+| 🏋️ **Train** | The practice lane, spending training points on six stats, this week's investment (private coach, physio, pedigree), and how you compare with the riders near your rank. A red badge shows how many stats you can afford. |
 | 📅 **Season** | The season road map: progress through the four blocks, what's up next, what you're chasing (Grand Slam entry, the Finals), and every week's result. |
 | 📰 **News** | The Daily Cluck — a fresh issue after every tournament, plus the archive. A **!** badge means an unread issue. |
 | 🏆 **Ranks** | The world rankings, opening on your own row. Toggle *Around me* / *Top 50*, and tap any granny for her profile. |
@@ -266,6 +266,16 @@ Each level costs more than the last: 15 TP for level 1, 30 for level 2, 45 for l
 - The dark tick on each bar, and the "Vs rivals" line, show the average level of the riders ranked near you — ahead, behind or level.
 - Every level you buy plays a quick gag: a swatted fly, a bullseye, a bounced pillow, a treadmill, a balance beam.
 
+**The practice lane** (Train tab → **Practise**)
+1. Free strikes on your own bar: your training levels, at the level of the best tier you can enter, on classic lanes, fresh and with the plain broom.
+2. Three strikes to a round, each a little faster, as in the first set of a match. Then it starts over.
+3. After each strike you see the landing score (0–100, before any bonuses) and your timing, such as *0.03 s late*. **Early** means you tapped before the line, **late** after it.
+4. The card below shows your last 10 strikes: how many were in the gold, the average, your usual timing, and how many were early or late.
+5. After 30 strikes it shows your accuracy here, next to your accuracy in matches.
+6. Nothing counts: no points, no tiredness, no wear on your kit, and your match accuracy doesn't change.
+
+> 🧠 **Why it works this way.** Your finger decides matches, so there should be somewhere to train it. The lane gives you no levels or bonuses; it only shows you what your hand does.
+
 ## 10. Lances & saddles
 
 After you pick a tournament you land on **Get ready**. Choose a lance and a saddle from **your locker**, or buy new ones at **Mavis's shop**. Nothing is paid or used up until you press **Confirm & ride**, so change your mind as often as you like; ✕ goes back to the tournament list.
@@ -334,7 +344,7 @@ Prize money buys **one investment per tournament week**. After you make one, the
 | 📣 Private session | +10 TP at Futures and Challenger level, 15 at the 250s, 27 at the 500s, 52 at the Masters (Train tab) | 20% of a champion's prize at your top open tier — about $900 at Futures, $90K at Masters |
 | 🎟️ Paid entry | The tier above your range, this week only (tournament list) | 35% of that tier's champion's prize — about $5.7K for Challenger |
 | 🩺 Physio | Nurse Nellie, Dr. Featherby or a spa weekend: fitness back now, injuries heal sooner (Train tab) | 12–18% of a champion's prize at your top open tier |
-| 🧬 Pedigree certificate | Raises the cap on Stamina (less speed-up) and Steady Stride (bigger gold): 20 → 22 → 24 → 26 | $250K, $1M, $3M |
+| 🧬 Pedigree certificate | On sale once the rooster's Stamina (less speed-up) or Steady Stride (bigger gold) starts to age. Each certificate raises the highest level you can train both to by 2 (+2, +4, +6), on top of their age ceilings | $250K, $1M, $3M |
 
 Lances and saddles from Mavis's shop are bought on the Get ready screen and don't use the weekly investment. The world leaderboard counts everything you've ever earned, so spending never costs you places there.
 
@@ -404,7 +414,7 @@ Tap your own card on Home for your profile. The ✏️ buttons rename your grann
 
 ## 17. Achievements
 
-**35 achievements** in six groups — on the tour, with the lance, the ladder, feuds, crowd & press, and the gym. A badge slides down from the top when you earn one; Home and More show your collection, with progress bars on the counted ones and how to earn the ones you're missing.
+**35 achievements** in six groups — on the tour, with the lance, the ladder, feuds, crowd & press, and the gym. A badge slides down from the top when you earn one; Home and More show your collection, with progress bars on the counted ones and how to earn the ones you're missing. The two hardest in the gym are **Peak Granny** (any match stat to level 14) and **Bionic Granny** (all five match stats to level 12).
 
 ## 18. End of season
 
@@ -419,7 +429,7 @@ Grannies get older, and every rider ages by the same rules — you included. Age
 **Each stat ages on its own**
 1. Each stat has its own first season of decline, somewhere after season 9 to 13, and its own pace (slow, average or fast). Both are fixed for each granny when she starts, and nobody knows them in advance.
 2. When a stat starts to age, it gets a ceiling: the level it holds then (at least 12). From then on the ceiling drops every season, about a quarter of a level at first and a little faster each year, with a dice roll on top. It never goes back up.
-3. Levels above a ceiling are lost at the start of a season. The rooster pedigree still adds its levels on top.
+3. Levels above a ceiling are lost at the start of a season. The rooster pedigree adds its levels on top of the ceiling, whenever you bought it.
 4. So one granny's Reflexes fade early while her Aim holds for years, and the next one the other way round. The Train tab shows each stat's ceiling once it has one.
 
 A top rider's five stats together (out of 100), typically:

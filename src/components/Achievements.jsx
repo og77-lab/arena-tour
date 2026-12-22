@@ -5,7 +5,7 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { C, FONT, display, label, card } from "../ui/theme";
-import { ACHIEVEMENTS, ACH_GROUPS, achievementById } from "../engine/achievements";
+import { ACHIEVEMENTS, ACH_GROUPS, achievementById, gymAllRound, GYM_ALL, GYM_KEYS, GYM_PEAK } from "../engine/achievements";
 import { playRankUp } from "../sounds";
 import { vibrate } from "./fx";
 import Icon from "./Icons";
@@ -20,7 +20,8 @@ function progress(id, S) {
   var m = {
     wins_25: [s.wins, 25], wins_100: [s.wins, 100], titles_5: [b.titles, 5], gold_50: [s.gold, 50], gold_250: [s.gold, 250],
     decider_5: [s.deciders, 5], legends_3: [s.legendWins, 3], giant: [s.bestScalp, 100], fans_80: [S.player.fans, 80],
-    gym_25: [trTotal(S.player.tr), 25], gym_100: [trTotal(S.player.tr), 100]
+    gym_25: [trTotal(S.player.tr), 25], gym_100: [gymAllRound(S.player.tr), GYM_ALL * GYM_KEYS.length],
+    gym_max: [Math.max.apply(null, GYM_KEYS.map(function (k) { return (S.player.tr || {})[k] || 0; })), GYM_PEAK]
   }[id];
   return m ? [Math.max(0, Math.min(m[1], m[0] || 0)), m[1]] : null;
 }

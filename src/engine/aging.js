@@ -42,7 +42,8 @@ export function ageStats(p, y, rnd, extra) {
   SK.forEach(function (k, i) {
     var a = ageShape(seed, k);
     if (y > a.from) {
-      if (ac[i] == null) ac[i] = Math.max(AGE.start, (tr[k] || 0) - (extra[k] || 0)) + 0.99;
+      /* the level she holds, never less for owning a pedigree: its levels come on top, whenever it was bought */
+      if (ac[i] == null) ac[i] = Math.max(AGE.start, Math.min(20, tr[k] || 0)) + 0.99;
       ac[i] = Math.max(1, Math.round((ac[i] - AGE.base * a.pace * (1 + AGE.grow * (y - a.from)) * (0.4 + rnd() * 1.2)) * 10) / 10);
       var c = Math.floor(ac[i]) + (extra[k] || 0);
       if ((tr[k] || 0) > c) { drops[k] = tr[k] - c; lost += tr[k] - c; tr[k] = c; }

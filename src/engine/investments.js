@@ -27,6 +27,9 @@ export function nextPedigree(player) { return PEDIGREE[pedigreeLevel(player)] ||
 /* Highest level a stat can be trained to: its own age ceiling (engine/aging: 20 until that stat starts to age, then lower), plus the pedigree's lift on the rooster's stats */
 export function statCap(player, k) { var age = riderCap(player, k); /* each stat ages on its own (engine/aging) */ return ROOSTER_STATS[k] && pedigreeLevel(player) ? age + PEDIGREE[pedigreeLevel(player) - 1].cap - BASE_CAP : age; }
 
+/* A certificate is only sold once it does something: when a rooster stat has started to age, or is already at its cap */
+export function pedigreeStats(player) { return ["s", "p"].filter(function (k) { return riderCap(player, k) < BASE_CAP || (((player && player.tr) || {})[k] || 0) >= statCap(player, k); }); }
+
 /* This week's investment, if one has been made already */
 export function weekInvestment(S) {
   var iv = S.player.invest;

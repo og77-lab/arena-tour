@@ -122,7 +122,7 @@ function body(id) {
       <P>Six tabs live in the bar at the bottom of the screen:</P>
       <Table head={["Tab", "What's there"]} rows={[
         ["🏠 Home", "Your granny card (tap it for your profile), the next event and its button, your rival, achievements, the latest newspaper, Tour results (every draw of every week) and your ranking chart. At the start of a season, the off-season's farewells."],
-        ["🏋️ Train", "Spend training points on six stats, this week's investment (private coach, physio, pedigree), and how you compare with the riders near your rank. A red badge shows how many stats you can afford."],
+        ["🏋️ Train", "The practice lane, spending training points on six stats, this week's investment (private coach, physio, pedigree), and how you compare with the riders near your rank. A red badge shows how many stats you can afford."],
         ["📅 Season", "The season road map: progress through the four blocks, what's up next, what you're chasing (Grand Slam entry, the Finals), and every week's result."],
         ["📰 News", "The Daily Cluck — a fresh issue after every tournament, plus the archive. A ! badge means an unread issue."],
         ["🏆 Ranks", "The world rankings, opening on your own row. Toggle 'Around me' or 'Top 50', and tap any granny for her profile."],
@@ -258,6 +258,15 @@ function body(id) {
         <span key="b">The dark tick on each bar, and the "Vs rivals" line, show the average level of the riders ranked near you — ahead, behind or level.</span>,
         <span key="c">Every level you buy plays a quick gag: a swatted fly, a bullseye, a bounced pillow, a treadmill, a balance beam.</span>
       ]} />
+      <H>The practice lane</H>
+      <List items={[
+        <span key="a">Tap <B>Practise</B> on the Train tab for free strikes on your own bar: your training levels, at the level of the best tier you can enter, on classic lanes, fresh and with the plain broom.</span>,
+        <span key="b">Three strikes to a round, each a little faster, as in the first set of a match. Then it starts over.</span>,
+        <span key="c">After each strike you see the landing score (0–100, before any bonuses) and your timing. <B>Early</B> means you tapped before the line, <B>late</B> after it.</span>,
+        <span key="d">The card below shows your last 10 strikes: how many were in the gold, the average, your usual timing, and how many were early or late.</span>,
+        <span key="e">After 30 strikes it shows your accuracy here, next to your accuracy in matches.</span>,
+        <span key="f">Nothing counts: no points, no tiredness, no wear on your kit, and your match accuracy doesn't change.</span>
+      ]} />
     </>);
 
     case "gear": return (<>
@@ -295,7 +304,7 @@ function body(id) {
         ["📣 Private session", "+10 TP at Futures and Challenger level, 15 at the 250s, 27 at the 500s, 52 at the Masters (Train tab)", "20% of a champion's prize at your top open tier — about $900 at Futures, $90K at Masters"],
         ["🎟️ Paid entry", "The tier above your range, this week only (tournament list)", "35% of that tier's champion's prize — about $5.7K for Challenger"],
         ["🩺 Physio", "Fitness back now, injuries heal a tournament sooner (Train tab)", "12–18% of a champion's prize"],
-        ["🧬 Pedigree certificate", "Raises the cap on Stamina (less speed-up) and Steady Stride (bigger gold): 20 → 22 → 24 → 26", "$250K, $1M, $3M"]
+        ["🧬 Pedigree certificate", "On sale once the rooster's Stamina (less speed-up) or Steady Stride (bigger gold) starts to age. Each certificate raises the highest level you can train both to by 2 (+2, +4, +6), on top of their age ceilings", "$250K, $1M, $3M"]
       ]} />
       <P>The world leaderboard counts everything you've ever earned, so spending never costs you places there.</P>
     </>);
@@ -349,7 +358,7 @@ function body(id) {
     </>);
 
     case "ach": return (<>
-      <P><B>35 achievements</B> in six groups — on the tour, with the lance, the ladder, feuds, crowd & press, and the gym. A badge slides down from the top when you earn one; Home and More show your collection, with progress bars on the counted ones and how to earn the ones you're missing.</P>
+      <P><B>35 achievements</B> in six groups — on the tour, with the lance, the ladder, feuds, crowd & press, and the gym. A badge slides down from the top when you earn one; Home and More show your collection, with progress bars on the counted ones and how to earn the ones you're missing. The two hardest in the gym are <B>Peak Granny</B> (any match stat to level 14) and <B>Bionic Granny</B> (all five match stats to level 12).</P>
     </>);
 
     case "gala": return (<>
@@ -362,7 +371,7 @@ function body(id) {
       <List items={[
         <span key="a">Each stat has its own first season of decline, somewhere after season 9 to 13, and its own pace (slow, average or fast). Both are fixed for each granny when she starts, and nobody knows them in advance.</span>,
         <span key="b">When a stat starts to age, it gets a ceiling: the level it holds then (at least 12). From then on the ceiling drops every season, about a quarter of a level at first and a little faster each year, with a dice roll on top. It never goes back up.</span>,
-        <span key="c">Levels above a ceiling are lost at the start of a season. The rooster pedigree still adds its levels on top.</span>,
+        <span key="c">Levels above a ceiling are lost at the start of a season. The rooster pedigree adds its levels on top of the ceiling, whenever you bought it.</span>,
         <span key="d">So one granny's Reflexes fade early while her Aim holds for years, and the next one the other way round. The Train tab shows each stat's ceiling once it has one.</span>
       ]} />
       <P>A top rider's five stats together (out of 100), typically:</P>
