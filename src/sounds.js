@@ -261,3 +261,36 @@ export function playClick() {
   if (muted) return;
   tone({ freq: 600, duration: 0.04, volume: 0.08, type: "square" });
 }
+
+/* ── The big occasions ── a firework (whump, then crackle), a flame jet, a war drum, and a brass fanfare that grows with the event */
+export function playBoom(size) {
+  var s = Math.min(1.5, size || 1);
+  tone({ freq: 95, freqEnd: 32, duration: 0.55, volume: 0.17 * s, type: "sine" });
+  noise({ filter: "lowpass", freq: 900, freqEnd: 90, duration: 0.6, volume: 0.13 * s });
+  setTimeout(function () { noise({ filter: "highpass", freq: 3800, duration: 0.5, volume: 0.025 * s, attack: 0.05 }); }, 180);
+}
+export function playFlame(size) {
+  noise({ filter: "bandpass", freq: 240, freqEnd: 900, duration: 0.55, volume: 0.2 * Math.min(1.3, size || 1), q: 0.6, attack: 0.04 });
+}
+export function playDrum(hard) {
+  tone({ freq: hard ? 105 : 120, freqEnd: 44, duration: hard ? 0.5 : 0.28, volume: hard ? 0.34 : 0.2, type: "sine" });
+  noise({ filter: "lowpass", freq: 700, duration: 0.09, volume: hard ? 0.14 : 0.08 });
+}
+/* level 1 (Tour 500) to 4 (the Season Finals): more notes, more voices, a longer last chord */
+var CALLS = {
+  1: [[392, 0, 0.16], [523.25, 0.17, 0.5]],
+  2: [[392, 0, 0.14], [392, 0.15, 0.14], [523.25, 0.3, 0.2], [659.25, 0.52, 0.7]],
+  3: [[392, 0, 0.16], [523.25, 0.18, 0.16], [659.25, 0.36, 0.16], [783.99, 0.54, 0.42], [659.25, 0.98, 0.16], [783.99, 1.16, 1.3]],
+  4: [[261.63, 0, 0.3], [392, 0.32, 0.3], [523.25, 0.64, 0.55], [659.25, 1.22, 0.16], [622.25, 1.4, 0.5], [523.25, 1.95, 0.18], [659.25, 2.15, 0.18], [783.99, 2.35, 0.3], [1046.5, 2.68, 1.8]]
+};
+export function playFanfare(level) {
+  var L = Math.max(1, Math.min(4, level || 1));
+  CALLS[L].forEach(function (n) {
+    setTimeout(function () {
+      tone({ freq: n[0], duration: n[2] + 0.25, volume: 0.075, type: "sawtooth", attack: 0.03 });
+      tone({ freq: n[0] / 2, duration: n[2] + 0.25, volume: 0.06, type: "sawtooth", attack: 0.03 });
+      if (L >= 2) tone({ freq: n[0] * 0.75, duration: n[2] + 0.25, volume: 0.045, type: "triangle", attack: 0.03 });
+      if (L >= 3) tone({ freq: n[0] * 1.004, duration: n[2] + 0.3, volume: 0.05, type: "sawtooth", attack: 0.04 });
+    }, n[1] * 1000);
+  });
+}

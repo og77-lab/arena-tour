@@ -39,6 +39,7 @@ import BottomNav, { NAV_HEIGHT } from "./components/BottomNav";
 import MatchHeader from "./components/MatchHeader";
 import ScoutSheet from "./components/ScoutSheet";
 import { Rider, Face, PLAYER_PALETTE, paletteFor, setPlayerLook, LookPicker, lookPalette } from "./components/Rider";
+import { arenaName } from "./components/artSprites";
 import { roosterName, trait, standing } from "./models/persona";
 import { buildIssue, buildSpecialEdition, rankMap } from "./engine/news";
 import { tallyTournament, checkAchievements } from "./engine/achievements";
@@ -50,6 +51,8 @@ import { ACHIEVEMENTS } from "./engine/achievements";
 import AchievementsSheet, { AchToast, achCount } from "./components/Achievements";
 import { CoachCard } from "./components/Coach";
 import TrainStage from "./components/TrainingAnim";
+import TournamentOpening, { openingArt } from "./components/TournamentOpening";
+import { fetchArt } from "./components/introKit";
 import PracticeLane from "./components/PracticeLane";
 import Leaderboard from "./Leaderboard";
 import GameGuide from "./components/GameGuide";
@@ -223,6 +226,10 @@ export default function Arena(props) {
   var _picking = useState(false), picking = _picking[0], setPicking = _picking[1];
   /* The tournament picked, waiting in the locker/shop screen until the kit is confirmed */
   var _prep = useState(null), prep = _prep[0], setPrep = _prep[1];
+  var _op = useState(null), opening = _op[0], setOpening = _op[1]; /* the opening of a big tournament, while it plays */
+  useEffect(function () { if (prep && prep.tier >= 3 && prep.tier <= 5) fetchArt(arenaName(prep.tier, prep.ev ? prep.ev.cond : "classic", prep.ev ? prep.ev.name : TIERS[prep.tier].name), prep.tier, [], 0, openingArt(prep.tier)); }, [prep]);
+  var toFinals = !!(S && S.cal && S.calIdx >= S.cal.length);
+  useEffect(function () { if (toFinals && pRankOf(S) <= 16) fetchArt(arenaName(6), 6, [], 0, openingArt(6)); }, [toFinals]);
   var _help = useState(false), showHelp = _help[0], setHelp = _help[1];
   var fileRef = useRef(null);
 
@@ -467,7 +474,13 @@ export default function Arena(props) {
     var nS = Object.assign({}, S, { player: p });
     save(nS);
     var pr = prep; setPrep(null);
-    startTourney(pr.tier, pr.ev, p.kit, nS);
+    var made = startTourney(pr.tier, pr.ev, p.kit, nS);
+    /* from Tour 500 up the tournament opens on television, once (a reload goes straight to the match) */
+    if (made && pr.tier >= 3 && pr.tier <= 5) {
+      /* her first at this level: only when the history that is kept (120 events) reaches back to the start and shows none */
+      var past = nS.tHist || [], first = past.length < 119 && !past.some(function(h){ return h.tier === pr.tier; }) && !(pr.tier === 5 && ((nS.player.best || {}).gsTitles || (nS.player.stats || {}).slams));
+      setOpening({ tier: pr.tier, cond: made.cond || "classic", eventName: made.eventName || TIERS[pr.tier].name, size: made.bracket[0].reduce(function(n, m){ return n + (m.a ? 1 : 0) + (m.b ? 1 : 0); }, 0), first: first, climb: climbOf(nS) });
+    }
   }
 
   function startTourney(tierIdx, ev, kit, Snow) {
@@ -881,10 +894,20 @@ export default function Arena(props) {
     }
   }
 
+  /* Her road so far, in her own numbers (every career starts at #1000) */
+  function climbOf(S) { return { rank: pRankOf(S), seasons: S.player.y || S.sNum || 1, wins: (S.player.stats || {}).wins || 0, titles: (S.player.best || {}).titles || 0 }; }
+  var openingShow = opening && (<TournamentOpening tier={opening.tier} arena={arenaName(opening.tier, opening.cond, opening.eventName)} eventName={opening.eventName} size={opening.size} first={opening.first} climb={opening.climb} groups={opening.groups} you={{ name: S.pName, rank: opening.climb.rank }} onDone={function(){ setOpening(null); }} />);
+
   /* ─── Finals ─── */
   function startFinals() {
     if (!S) return;
     var st = mkFinals(S); setFS(st); setScr("finals");
+    /* the biggest opening of the year, for the sixteen who made it */
+    if (pRankOf(S) <= 16) {
+      var place = rankMap(S), groups = st.houses.map(function(h){ return h.map(function(p){ return p.isP ? { id: 1, name: S.pName, rank: pRankOf(S), you: true, palette: lookPalette(S.player.look || 0) } : { id: p.id, name: sh(p.name), rank: place[p.id] }; }); });
+      setOpening({ tier: 6, groups: groups, eventName: "Season " + S.sNum + " Finals", size: 16, climb: climbOf(S),
+        first: !((S.player.stats || {}).finals) && !(S.champs || []).some(function(c){ return c.isP; }) });
+    }
     if (pRankOf(S) <= 16) { var fst = Object.assign({}, S.player.stats || {}); fst.finals = (fst.finals || 0) + 1; save(Object.assign({}, S, { player: Object.assign({}, S.player, { stats: fst }) })); }
   }
   function mkFinals(S) {
@@ -1486,7 +1509,8 @@ export default function Arena(props) {
           onBracket={function(){ setShowBracket(true); }} onHelp={function(){ setHelp(true); }} />
         {S.player.newInj && (S.player.inj || []).some(function(x){ return x.id === S.player.newInj; }) && (<div style={{ margin: "0 0 8px", padding: "7px 10px", borderRadius: 12, background: "#fef2f2", border: "2px solid #fca5a5", fontSize: 12.5, fontWeight: 900, color: C.redInk, fontFamily: FONT }}>🩹 Ouch! {injuryText((S.player.inj || []).filter(function(x){ return x.id === S.player.newInj; })[0])}</div>)}
 
-        {pm && ts.alive && opp && (
+        {openingShow}
+        {pm && ts.alive && opp && !opening && (
           <div>
             <PowerBar key={"t-"+ts.round} tier={ts.tierIdx} cond={ts.cond} crowd={crowdFill(ts.tierIdx, ts.round, tier.rounds)} gear={ts.gear || null} fit={fitOf(S.player)} oppFit={afterMatches(fitOf(opp), ts.round, tier.bo)} oppGear={kitOfNpc(S, opp, ts.cond, ts.tierIdx, rankMap(S)[opp.id])} eventName={ts.eventName} road={ts.log.filter(function(m){ return m.won; }).map(function(m){ return { name: sh(m.opp), id: m.oppId, round: m.round, rank: m.oppRank || null, sc: m.sc || null }; })} coach={tipOn("match")} scout={scoutT} onDone={onTR} oppSkill={opp.skill||50} myTalent={handsTalent(S.player.hm) || 50} diff={roundDiff(ts.tierIdx, ts.round)} tr={effTr(S.player)} otr={effTr(opp)} playerName={S.pName} playerEmoji="⚔️" oppName={sh(opp.name)} oppEmoji={opp.emoji||"👤"} oppId={opp.id} oppRank={oppRank} myRank={pRank} fans={fansOf(S.player)} oppFans={crowdLove(opp, oppRank)} tierColor={tier.col} roundLabel={rNames[ts.round]}
               h2h={(function(){ var m = (S.player.h2h && S.player.h2h[opp.id]) || []; return { w: m.filter(function(x){return x.w;}).length, l: m.filter(function(x){return !x.w;}).length, last: m.length ? !!m[m.length-1].w : null }; })()}
@@ -1561,7 +1585,8 @@ export default function Arena(props) {
           </div>
         )}
         {fs.champ&&(<div style={{textAlign:"center",padding:16}}><div style={{fontSize:48}}>👑</div><div style={{fontSize:20,fontWeight:900,color:"#b45309",letterSpacing:3,animation:"cg 2s ease infinite"}}>{fs.champ.isP?"YOU ARE WORLD CHAMPION!":"WORLD CHAMPION"}</div>{!fs.champ.isP&&(<div style={{fontSize:15,color:"#475569",marginTop:4}}>{fs.champ.emoji} {fs.champ.name}</div>)}<button onClick={openGala} style={Object.assign({},bs("linear-gradient(135deg,#facc15,#f59e0b)","#000"),{marginTop:14})}>🎩 To the Season Gala</button></div>)}
-        {fpm&&fopp&&!fs.champ&&(function(){
+        {openingShow}
+        {fpm&&fopp&&!fs.champ&&!opening&&(function(){
           var fRank = 0; for (var fri = 0; fri < ranked.length; fri++) if (ranked[fri].id === fopp.id) { fRank = fri + 1; break; }
           var scoutF = buildScout(S, fopp, fRank, fs.phase==="final"?5:fs.phase==="semis"?4:3);
           return (<div style={{maxWidth:520,margin:"0 auto 6px",textAlign:"left"}}>

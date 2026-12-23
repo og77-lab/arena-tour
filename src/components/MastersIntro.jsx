@@ -4,7 +4,8 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
-import { Face } from "./Rider";
+import { GroundShot, LiveRider, useScreen, fitType, TITLE } from "./introKit";
+import Pyro, { flames } from "./Pyro";
 import { Sparks, REDUCED_MOTION, vibrate } from "./fx";
 import { playCrowdRoar, playImpact, playWhoosh } from "../sounds";
 
@@ -16,12 +17,12 @@ function NameCard(props) {
   var left = props.side === "left", who = props.who;
   return (
     <motion.div initial={{ x: left ? "-110%" : "110%" }} animate={{ x: 0 }} transition={{ delay: props.delay, type: "spring", stiffness: 240, damping: 26 }}
-      style={{ position: "absolute", [left ? "left" : "right"]: 0, bottom: left ? "27%" : "13%", width: "min(86%, 360px)", display: "flex", flexDirection: left ? "row" : "row-reverse", alignItems: "stretch" }}>
+      style={{ position: "absolute", [left ? "left" : "right"]: 0, bottom: left ? "30%" : "9%", width: "min(94%, 420px)", display: "flex", flexDirection: left ? "row" : "row-reverse", alignItems: "stretch" }}>
       <div style={{ width: 8, background: left ? "#fbbf24" : "#ef4444" }} />
       <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: left ? "row" : "row-reverse", alignItems: "center", gap: 10, padding: "8px 14px", background: "linear-gradient(" + (left ? "90deg" : "270deg") + ",rgba(15,23,42,0.96),rgba(80,7,36,0.92))", borderTop: "2px solid " + PINK, boxShadow: "0 8px 22px rgba(0,0,0,0.5)" }}>
-        <div style={{ flexShrink: 0, borderRadius: "50%", boxShadow: "0 0 0 2px #e2e8f0, 0 0 14px " + PINK }}><Face palette={who.palette} size={46} /></div>
+        <div style={{ flexShrink: 0, width: 150, height: 62, position: "relative" }}><div style={{ position: "absolute", left: left ? -14 : -16, bottom: -4 }}><LiveRider palette={who.palette} width={180} flip={!left} phase="return" /></div></div>
         <div style={{ minWidth: 0, textAlign: left ? "left" : "right" }}>
-          <div style={{ fontSize: 20, fontWeight: 900, textTransform: "uppercase", color: "#fff", letterSpacing: 0.5, lineHeight: 1.05, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{(!left && who.emoji ? who.emoji + " " : "") + who.name}</div>
+          <div style={{ fontFamily: TITLE, fontSize: fitType(who.name, 165, 26), fontWeight: 700, textTransform: "uppercase", color: "#fff", letterSpacing: 0.5, lineHeight: 1.05, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{(!left && who.emoji ? who.emoji + " " : "") + who.name}</div>
           {who.sub && (<div style={{ fontSize: 12, fontWeight: 800, color: "#fbcfe8", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{who.sub}</div>)}
         </div>
       </div>
@@ -31,7 +32,7 @@ function NameCard(props) {
 
 export default function MastersIntro(props) {
   var _st = useState("dark"), st = _st[0], setSt = _st[1];
-  var timers = useRef([]);
+  var timers = useRef([]), scr = useScreen();
   var doneRef = useRef(props.onDone); doneRef.current = props.onDone;
   function later(fn, ms) { timers.current.push(setTimeout(fn, ms)); }
   useEffect(function () {
@@ -47,10 +48,9 @@ export default function MastersIntro(props) {
 
   return (
     <div style={{ position: "absolute", inset: 0, zIndex: 8, overflow: "hidden", background: "radial-gradient(circle at 50% 75%,#4a0f33 0%,#1a0b24 55%,#07060f 100%)", color: "#fff", textAlign: "center" }}>
-      {/* Stands, with camera flashes going off once the lights are up */}
-      <div aria-hidden style={{ position: "absolute", left: 0, right: 0, bottom: "30%", height: "24%", background: "linear-gradient(180deg,#2e1065,#4a0f33)", clipPath: "polygon(0 40%,20% 22%,50% 14%,80% 22%,100% 40%,100% 100%,0 100%)", opacity: st === "dark" ? 0.35 : 0.95, transition: "opacity 0.5s" }}>
-        <div style={{ position: "absolute", inset: 0, backgroundImage: "radial-gradient(circle at 7px 6px,rgba(251,207,232,0.22) 3.5px,transparent 4.5px)", backgroundSize: "14px 11px" }} />
-      </div>
+      {/* The event's own ground at night, and a full house once the lights are up */}
+      <GroundShot arena={props.arena} tier={props.tier} dark={st === "dark" ? 0.88 : 0.2} zoom={1.12} pan={4.6} cheer={st === "dark" ? null : "party"} />
+      <div aria-hidden style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(80,7,60,0.42),rgba(236,72,153,0.04) 45%,rgba(26,11,36,0.6))" }} />
       <div aria-hidden style={{ position: "absolute", left: "15%", right: "15%", bottom: "38%", height: "30%", borderRadius: "50%", background: "radial-gradient(ellipse,rgba(236,72,153,0.35),transparent 70%)", opacity: st === "dark" ? 0 : 1, transition: "opacity 0.6s" }} />
       {st !== "dark" && !REDUCED_MOTION && Array.from({ length: 14 }).map(function (_, i) {
         return (<div key={i} aria-hidden style={{ position: "absolute", left: (5 + (i * 41) % 90) + "%", bottom: (32 + (i * 11) % 17) + "%", width: 4, height: 4, borderRadius: "50%", background: "#fff", opacity: 0,
@@ -58,11 +58,13 @@ export default function MastersIntro(props) {
       })}
       {/* Two searchlights crossing over the arena */}
       {[0, 1].map(function (i) {
-        return (<div key={i} aria-hidden style={{ position: "absolute", bottom: "-6%", [i ? "right" : "left"]: "8%", width: 120, height: "105%", transformOrigin: "50% 100%",
+        return (<div key={i} aria-hidden style={{ position: "absolute", bottom: "55%", [i ? "right" : "left"]: "4%", width: 130, height: "62%", transformOrigin: "50% 100%",
           background: "linear-gradient(0deg,rgba(251,207,232,0.5),rgba(251,207,232,0))", clipPath: "polygon(0 0,100% 0,56% 100%,44% 100%)",
           opacity: st === "dark" ? 0 : 1, transition: "opacity 0.35s", transform: "rotate(" + (i ? -18 : 18) + "deg)",
           animation: REDUCED_MOTION ? "none" : "searchCross " + (3.2 + i * 0.6) + "s ease-in-out " + (-i * 1.3) + "s infinite" + (i ? " reverse" : "") }} />);
       })}
+      {/* columns of fire: when the shield lands, and one for each rider */}
+      <Pyro zIndex={2} cues={flames(1.05, [0.06, 0.28, 0.72, 0.94], { d: 0.55 }).concat(flames(2.85, [0.06, 0.28], { d: 0.4 }), flames(3.3, [0.72, 0.94], { d: 0.4 }))} />
       {/* The LIVE bug, as on the telly */}
       <div style={{ position: "absolute", top: 14, right: 14, display: "flex", alignItems: "center", gap: 6, padding: "4px 9px", background: "rgba(15,23,42,0.85)", border: "1px solid rgba(255,255,255,0.25)", borderRadius: 4, fontSize: 12, fontWeight: 900, letterSpacing: 2 }}>
         <span style={{ width: 8, height: 8, borderRadius: "50%", background: "#ef4444", animation: REDUCED_MOTION ? "none" : "screenGlow 1s steps(2) infinite" }} />LIVE
@@ -80,7 +82,7 @@ export default function MastersIntro(props) {
           style={{ position: "absolute", left: 0, right: 0, top: "30%", display: "flex", flexDirection: "column", alignItems: "center", zIndex: 5 }}>
           <div style={{ position: "relative", padding: "12px 28px 20px", background: "linear-gradient(180deg,#f8fafc,#cbd5e1 50%,#64748b)", border: "3px solid " + PINK, clipPath: "polygon(0 0,100% 0,100% 72%,50% 100%,0 72%)", boxShadow: "0 0 30px rgba(236,72,153,0.6)", overflow: "hidden", minWidth: 190 }}>
             <div style={{ fontSize: 11, fontWeight: 900, letterSpacing: 5, color: "#9d174d" }}>★ MASTERS ★</div>
-            <div style={{ fontSize: label.length > 14 ? 24 : 32, fontWeight: 900, fontStyle: "italic", lineHeight: 1.05, color: "#1e293b", textShadow: "0 2px 0 #fff, 0 3px 0 rgba(236,72,153,0.55)", whiteSpace: "nowrap", marginTop: 2 }}>{label}</div>
+            <div style={{ fontFamily: TITLE, fontSize: fitType(label, Math.min(scr.w - 84, 480), 38), fontWeight: 700, lineHeight: 1.05, color: "#1e293b", textShadow: "0 2px 0 #fff, 0 3px 0 rgba(236,72,153,0.55)", whiteSpace: "nowrap", marginTop: 2 }}>{label}</div>
             {!REDUCED_MOTION && (<motion.div aria-hidden initial={{ x: "-150%" }} animate={{ x: "150%" }} transition={{ delay: 0.25, duration: 0.8, ease: "easeInOut" }}
               style={{ position: "absolute", inset: 0, background: "linear-gradient(105deg,transparent 30%,rgba(255,255,255,0.9) 48%,transparent 66%)" }} />)}
           </div>

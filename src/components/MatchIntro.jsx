@@ -8,31 +8,55 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { playWhoosh, playImpact, playBeep, playFight, playFightVoice, preloadFightVoice } from "../sounds";
 import { Sparks, vibrate, REDUCED_MOTION } from "./fx";
-import { Rider, Face } from "./Rider";
+import { Face } from "./Rider";
+import { GroundShot, LiveRider, useScreen, fitType, fetchArt, TITLE } from "./introKit";
+import { foeLine, yourLine } from "../engine/entrance";
 import FinalReveal from "./FinalReveal";
 import SlamIntro from "./SlamIntro";
 import MastersIntro from "./MastersIntro";
 
 const { useState, useEffect, useRef } = React;
 
+/* One rider on the VS screen. She gallops in, meets the other's lance in the middle (the VS is born from that clash), is
+   thrown back to her own corner and stands there breathing; on FIGHT she charges in again. */
+var CLASH_AT = 0.42, PLATE_H = 96;
+function vsLayout(scr) {
+  /* a wide screen: the two of them face to face, big, with the VS between */
+  if (scr.w > scr.h) { var big = Math.min(scr.h * 0.42, scr.w * 0.3), y = scr.h * 0.24; return { wide: true, rh: big, top: y, low: y, mid: scr.h * 0.47 }; }
+  var rh = Math.min(scr.h * (scr.h < 740 ? 0.25 : 0.27), scr.w * 0.62, 330), top = Math.max(100, scr.h * 0.135), low = scr.h - 14 - PLATE_H - rh * 0.97;
+  return { rh: rh, top: top, low: low, mid: (top + rh * 0.97 + PLATE_H + low + rh * 0.14) / 2 };
+}
 function FighterBlock(props) {
-  var left = props.side === "left";
-  var _run = useState(true), running = _run[0], setRunning = _run[1];
-  useEffect(function () { var t = setTimeout(function () { setRunning(false); }, 650); return function () { clearTimeout(t); }; }, []);
+  var left = props.side === "left", scr = props.screen, W = scr.w, H = scr.h;
+  var L = vsLayout(scr), rh = L.rh, rw = rh / 0.8, plateW = Math.min(W * 0.8, 430);
+  var _ph = useState("charge"), ph = _ph[0], setPh = _ph[1];
+  useEffect(function () {
+    var a = setTimeout(function () { setPh("impact"); }, CLASH_AT * 1000), b = setTimeout(function () { setPh(null); }, 950);
+    return function () { clearTimeout(a); clearTimeout(b); };
+  }, []);
+  /* her corner, and how far it is to the middle, where the gloves meet */
+  var edge = L.wide ? Math.max(6, W * 0.24 - rw / 2) : Math.max(6, W * 0.02);
+  var x0 = left ? edge : W - rw - edge, y0 = left ? L.top : L.low;
+  var cx = (left ? W / 2 - rw * 0.86 : W / 2 - rw * 0.14) - x0, cy = L.wide ? 0 : H * 0.5 - rh * 0.5 - y0, off = left ? -W * 0.9 : W * 0.9;
+  var size = fitType(props.name, plateW - 34, 32);
   return (
-    <motion.div
-      initial={{ x: left ? -260 : 260, opacity: 0 }}
-      animate={{ x: 0, opacity: 1 }}
-      transition={{ type: "spring", stiffness: 260, damping: 22, delay: left ? 0.12 : 0.22 }}
-      style={{ position: "absolute", width: "52%", textAlign: left ? "left" : "right", top: left ? "15%" : undefined, bottom: left ? undefined : props.raised ? "25%" : "17%", left: left ? "6%" : undefined, right: left ? undefined : "6%", zIndex: 3 }}>
-      <div style={{ display: "inline-block", filter: left ? "drop-shadow(0 0 18px rgba(250,204,21,0.55))" : "drop-shadow(0 0 18px rgba(239,68,68,0.5))" }}>
-        <Rider palette={props.palette} width={128} flip={!left} pose={running ? "charge" : "idle"} running={running} />
-      </div>
-      <div style={{ fontSize: 26, fontWeight: 900, color: "#fff", textTransform: "uppercase", letterSpacing: 1, marginTop: 4, lineHeight: 1.05, textShadow: "0 3px 0 rgba(0,0,0,0.35), 0 0 18px rgba(0,0,0,0.4)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-        {!left && props.emoji ? props.emoji + " " : ""}{props.name}
-      </div>
-      {props.sub && (<div style={{ fontSize: 13, fontWeight: 800, color: "rgba(255,255,255,0.85)", marginTop: 3, letterSpacing: 0.5 }}>{props.sub}</div>)}
-    </motion.div>
+    <div style={{ position: "absolute", inset: 0, zIndex: left ? 3 : 2, pointerEvents: "none" }}>
+      <motion.div initial={{ x: cx + off, y: cy }}
+        animate={props.go ? { x: cx, y: cy } : { x: [cx + off, cx, 0], y: [cy, cy, 0] }}
+        transition={props.go ? { duration: 0.34, ease: [0.6, 0, 0.9, 0.6] } : { duration: 0.95, times: [0, CLASH_AT / 0.95, 1], ease: [[0.5, 0, 0.9, 0.7], [0.15, 0.9, 0.3, 1]] }}
+        style={{ position: "absolute", left: x0, top: y0, width: rw, height: rh, filter: "drop-shadow(0 10px 12px rgba(0,0,0,0.45))" }}>
+        <LiveRider palette={props.palette} width={rw} flip={!left} phase={props.go ? "charge" : ph} />
+      </motion.div>
+      {/* her name plate, like a fight card: name, rank, and what the announcer knows about her */}
+      <motion.div initial={{ x: left ? -W : W }} animate={{ x: 0 }} transition={{ delay: 0.72, type: "spring", stiffness: 260, damping: 26 }}
+        style={{ position: "absolute", [left ? "left" : "right"]: -14, top: y0 + rh * 0.97, width: plateW, boxSizing: "border-box", padding: left ? "7px 20px 9px 26px" : "7px 26px 9px 20px", textAlign: left ? "left" : "right",
+          background: "linear-gradient(" + (left ? "90deg" : "270deg") + ",rgba(20,11,5,0.94) 0%,rgba(20,11,5,0.88) 70%,rgba(20,11,5,0.55) 100%)", borderTop: "3px solid " + (left ? "#fbbf24" : "#ef4444"), transform: "skewX(-8deg)", boxShadow: "0 8px 20px rgba(0,0,0,0.4)" }}>
+        <div style={{ fontFamily: TITLE, fontSize: size, fontWeight: 700, color: "#fffbeb", textTransform: "uppercase", letterSpacing: 0.5, lineHeight: 1.08, textShadow: "0 3px 0 rgba(0,0,0,0.6)", whiteSpace: "nowrap" }}>{props.name}</div>
+        {props.sub && (<div style={{ fontSize: 13, fontWeight: 800, color: left ? "#fde68a" : "#fecaca", marginTop: 2 }}>{props.sub}</div>)}
+        {props.line && (<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: left ? 1.05 : 1.3, duration: 0.3 }}
+          style={{ fontFamily: TITLE, fontSize: 15, fontWeight: 500, color: "#fff", marginTop: 3, lineHeight: 1.2, textWrap: "balance" }}>{props.line}</motion.div>)}
+      </motion.div>
+    </div>
   );
 }
 
@@ -121,8 +145,11 @@ function TaleOfTape(props) {
 export default function MatchIntro(props) {
   var _stage = useState(props.scout ? "scout" : "slam"), stage = _stage[0], setStage = _stage[1];
   /* Warm up the announcer clip while the scouting report is on screen */
-  useEffect(function () { preloadFightVoice(); }, []);
+  useEffect(function () { preloadFightVoice(); fetchArt(props.arena, props.tier, [props.you.palette, props.foe.palette]); }, []);
   var _n = useState(3), n = _n[0], setN = _n[1];
+  var screen = useScreen();
+  /* one line each, chosen once per match */
+  var _lines = useState(function () { return { foe: foeLine(props.oppId), you: yourLine(props.rooster) }; }), lines = _lines[0];
   var timers = useRef([]);
   var doneRef = useRef(props.onDone);
   doneRef.current = props.onDone;
@@ -210,18 +237,23 @@ export default function MatchIntro(props) {
         </div>
       )}
 
-      {stage === "slamIntro" && (<SlamIntro you={props.you} foe={props.foe} roundLabel={props.roundLabel} slamLabel={props.tierName} isSeasonFinals={props.tier >= 6} onDone={startCinematic} />)}
-      {stage === "mastersIntro" && (<MastersIntro you={props.you} foe={props.foe} roundLabel={props.roundLabel} eventLabel={props.tierName} onDone={startCinematic} />)}
-      {stage === "final" && (<FinalReveal you={props.you} foe={props.foe} scout={props.scout} road={props.road} tierName={props.tierName} tier={props.tier} oppId={props.oppId} onDone={startCinematic} />)}
+      {stage === "slamIntro" && (<SlamIntro arena={props.arena} tier={props.tier} you={props.you} foe={props.foe} roundLabel={props.roundLabel} slamLabel={props.tierName} isSeasonFinals={props.tier >= 6} onDone={startCinematic} />)}
+      {stage === "mastersIntro" && (<MastersIntro arena={props.arena} tier={props.tier} you={props.you} foe={props.foe} roundLabel={props.roundLabel} eventLabel={props.tierName} onDone={startCinematic} />)}
+      {stage === "final" && (<FinalReveal arena={props.arena} you={props.you} foe={props.foe} scout={props.scout} road={props.road} tierName={props.tierName} tier={props.tier} oppId={props.oppId} onDone={startCinematic} />)}
 
       {/* 2 · The cinematic, mounted fresh so every animation plays from the start */}
       {stage !== "scout" && stage !== "final" && stage !== "slamIntro" && stage !== "mastersIntro" && (
       <div style={{ position: "absolute", inset: 0, animation: REDUCED_MOTION ? "none" : "arenaShakeHard 0.45s ease 0.42s" }}>
+        {/* The event's own ground and crowd, seen through each rider's colours */}
+        <GroundShot arena={props.arena} tier={props.tier} crowd={props.crowd} zoom={1.12} cheer={stage === "slam" ? "cheer" : n === 0 ? "party" : null} />
         {/* Diagonal split halves */}
         <motion.div initial={{ x: "-100%" }} animate={{ x: 0 }} transition={{ type: "spring", stiffness: 200, damping: 26 }}
-          style={{ position: "absolute", inset: 0, clipPath: "polygon(0 0,62% 0,38% 100%,0 100%)", background: "linear-gradient(140deg,#451a03 0%,#92400e 35%,#d97706 75%,#fbbf24 100%)" }} />
+          style={{ position: "absolute", inset: 0, clipPath: "polygon(0 0,62% 0,38% 100%,0 100%)", background: "linear-gradient(140deg,rgba(120,53,15,0.74) 0%,rgba(217,119,6,0.5) 45%,rgba(251,191,36,0.42) 100%)" }} />
         <motion.div initial={{ x: "100%" }} animate={{ x: 0 }} transition={{ type: "spring", stiffness: 200, damping: 26 }}
-          style={{ position: "absolute", inset: 0, clipPath: "polygon(62% 0,100% 0,100% 100%,38% 100%)", background: "linear-gradient(220deg,#0f172a 0%,#1e293b 40%,#7f1d1d 100%)" }} />
+          style={{ position: "absolute", inset: 0, clipPath: "polygon(62% 0,100% 0,100% 100%,38% 100%)", background: "linear-gradient(220deg,rgba(23,20,60,0.8) 0%,rgba(127,29,49,0.6) 45%,rgba(200,30,30,0.52) 100%)" }} />
+        {/* the clash: a white flash on the beat the gloves meet, and again on FIGHT */}
+        {!REDUCED_MOTION && (<motion.div aria-hidden initial={{ opacity: 0 }} animate={{ opacity: [0, 0, 0.75, 0] }} transition={{ duration: 0.8, times: [0, 0.6, 0.63, 1] }} style={{ position: "absolute", inset: 0, background: "#fff", zIndex: 4, pointerEvents: "none" }} />)}
+        {!REDUCED_MOTION && n === 0 && (<motion.div key="fight-flash" aria-hidden initial={{ opacity: 0 }} animate={{ opacity: [0, 0, 0.85, 0] }} transition={{ duration: 0.8, times: [0, 0.42, 0.45, 1] }} style={{ position: "absolute", inset: 0, background: "#fff", zIndex: 6, pointerEvents: "none" }} />)}
         {/* Camera flashes in the dark from Tour 250 up */}
         {tier >= 2 && !REDUCED_MOTION && Array.from({ length: tier * 3 }).map(function (_, i) {
           return (<div key={"cf" + i} aria-hidden style={{ position: "absolute", left: (4 + (i * 37) % 92) + "%", top: (8 + (i * 23) % 80) + "%", width: 5, height: 5, borderRadius: "50%", background: "#fff", boxShadow: "0 0 8px #fff", opacity: 0, zIndex: 1,
@@ -240,7 +272,7 @@ export default function MatchIntro(props) {
         {/* Event title */}
         <motion.div initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3, type: "spring", stiffness: 300, damping: 24 }}
           style={{ position: "absolute", top: "4.5%", left: 0, right: 0, textAlign: "center", zIndex: 4 }}>
-          {props.tierName && (<div style={{ fontSize: 11, fontWeight: 900, letterSpacing: 5, color: "#fde68a", textTransform: "uppercase", textShadow: "0 2px 8px rgba(0,0,0,0.6)" }}>{props.tierName}</div>)}
+          {props.tierName && (<div style={{ fontFamily: TITLE, fontSize: 17, fontWeight: 700, letterSpacing: 1.5, color: "#fde68a", textTransform: "uppercase", textShadow: "0 2px 0 rgba(0,0,0,0.7), 0 2px 10px rgba(0,0,0,0.7)" }}>{props.tierName}</div>)}
           <div style={{ display: "inline-block", marginTop: 5, padding: "4px 16px", background: tierColor, color: "#fff", fontSize: 15, fontWeight: 900, letterSpacing: 3, textTransform: "uppercase", borderRadius: 4, transform: "skewX(-12deg)", boxShadow: "0 4px 16px rgba(0,0,0,0.5)" }}>
             <span style={{ display: "inline-block", transform: "skewX(12deg)" }}>{props.roundLabel || "Match"}</span>
           </div>
@@ -249,11 +281,11 @@ export default function MatchIntro(props) {
           </div>
         </motion.div>
 
-        <FighterBlock side="left" name={props.you.name} emoji={props.you.emoji} sub={props.you.sub} palette={props.you.palette} />
-        <FighterBlock side="right" name={props.foe.name} emoji={props.foe.emoji} sub={props.foe.sub} palette={props.foe.palette} />
+        <FighterBlock side="left" screen={screen} go={n === 0} name={props.you.name} sub={props.you.sub} line={lines.you} palette={props.you.palette} />
+        <FighterBlock side="right" screen={screen} go={n === 0} name={(props.foe.emoji ? props.foe.emoji + " " : "") + props.foe.name} sub={props.foe.sub} line={lines.foe} palette={props.foe.palette} />
 
         {/* VS slam */}
-        <div style={{ position: "absolute", left: "50%", top: "50%", zIndex: 5 }}>
+        <div style={{ position: "absolute", left: "50%", top: vsLayout(screen).mid, zIndex: 5 }}>
           <motion.div aria-hidden initial={{ scale: 0, opacity: 0.9 }} animate={{ scale: 9, opacity: 0 }} transition={{ delay: 0.42, duration: 0.6, ease: "easeOut" }}
             style={{ position: "absolute", width: 40, height: 40, marginLeft: -20, marginTop: -20, borderRadius: "50%", border: "4px solid #fff" }} />
           {tier >= 3 && (<motion.div aria-hidden initial={{ scale: 0, opacity: 0.9 }} animate={{ scale: 12, opacity: 0 }} transition={{ delay: 0.55, duration: 0.75, ease: "easeOut" }}
@@ -262,7 +294,7 @@ export default function MatchIntro(props) {
             animate={{ scale: 1, opacity: stage === "slam" ? 1 : 0.12, rotate: 0 }}
             transition={{ delay: stage === "slam" ? 0.4 : 0, type: "spring", stiffness: 420, damping: 16 }}
             style={{ position: "absolute", left: 0, top: 0, transformOrigin: "0 0" }}>
-            <div style={{ transform: "translate(-50%,-50%)", padding: "0 0.22em 0 0.08em", fontSize: 76, fontWeight: 900, fontStyle: "italic", letterSpacing: -2, lineHeight: 1.1, whiteSpace: "nowrap", color: "#fffbeb", textShadow: "0 2px 0 #fde68a, 0 4px 0 #f59e0b, 0 6px 0 #b45309, 0 8px 0 #7c2d12, 0 0 26px rgba(250,204,21,0.85)", position: "relative", overflow: "hidden" }}>VS
+            <div style={{ transform: "translate(-50%,-50%)", padding: "0 0.22em 0 0.08em", fontFamily: TITLE, fontSize: 88, fontWeight: 700, fontStyle: "italic", letterSpacing: -2, lineHeight: 1.1, whiteSpace: "nowrap", color: "#fffbeb", textShadow: "0 2px 0 #fde68a, 0 4px 0 #f59e0b, 0 6px 0 #b45309, 0 8px 0 #7c2d12, 0 0 26px rgba(250,204,21,0.85)", position: "relative", overflow: "hidden" }}>VS
               {tier >= 3 && !REDUCED_MOTION && (<motion.span aria-hidden initial={{ x: "-160%" }} animate={{ x: "160%" }} transition={{ delay: 0.9, duration: 0.7, ease: "easeInOut" }}
                 style={{ position: "absolute", inset: 0, background: "linear-gradient(105deg,transparent 30%,rgba(255,255,255,0.75) 48%,transparent 66%)", mixBlendMode: "overlay" }} />)}
             </div>
@@ -273,20 +305,20 @@ export default function MatchIntro(props) {
         <AnimatePresence>
           {(stage === "count" || stage === "out") && (
             <motion.div key="dim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-              style={{ position: "absolute", inset: 0, background: "radial-gradient(circle,rgba(0,0,0,0.25),rgba(0,0,0,0.7))", zIndex: 6 }} />
+              style={{ position: "absolute", inset: 0, background: "radial-gradient(circle,rgba(0,0,0,0.5) 0%,rgba(0,0,0,0.12) 55%)", zIndex: 5 }} />
           )}
         </AnimatePresence>
 
         {/* Countdown */}
         {(stage === "count" || stage === "out") && (
-          <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", zIndex: 7, pointerEvents: "none" }}>
+          <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: vsLayout(screen).mid * 2, display: "flex", alignItems: "center", justifyContent: "center", zIndex: 7, pointerEvents: "none" }}>
             <AnimatePresence mode="popLayout">
               <motion.div key={n}
                 initial={{ scale: 2.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }}
                 transition={{ type: "spring", stiffness: 500, damping: 22 }}
                 style={n === 0
-                  ? { fontSize: 82, lineHeight: 1.15, fontWeight: 900, fontStyle: "italic", letterSpacing: 2, color: "#fff1f2", textShadow: "0 2px 0 #fca5a5, 0 4px 0 #ef4444, 0 6px 0 #b91c1c, 0 8px 0 #450a0a, 0 0 34px rgba(239,68,68,0.95)", whiteSpace: "nowrap" }
-                  : { fontSize: 130, fontWeight: 900, color: "#fff", textShadow: "0 6px 0 #92400e, 0 0 40px rgba(250,204,21,0.9)", lineHeight: 1 }}>
+                  ? { fontFamily: TITLE, fontSize: Math.min(88, screen.w * 0.2), lineHeight: 1.15, fontWeight: 700, fontStyle: "italic", letterSpacing: 2, color: "#fff1f2", textShadow: "0 2px 0 #fca5a5, 0 4px 0 #ef4444, 0 6px 0 #b91c1c, 0 8px 0 #450a0a, 0 0 34px rgba(239,68,68,0.95)", whiteSpace: "nowrap" }
+                  : { fontFamily: TITLE, fontSize: 100, fontWeight: 700, color: "#fff", textShadow: "0 6px 0 #92400e, 0 0 40px rgba(250,204,21,0.9)", lineHeight: 1 }}>
                 {n === 0 ? (<div style={{ animation: REDUCED_MOTION ? "none" : "arenaShakeHard 0.4s ease" }}>FIGHT!</div>) : n}
               </motion.div>
             </AnimatePresence>

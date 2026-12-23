@@ -113,7 +113,7 @@ export default function ArtStands(props) {
       })}
       {/* television at the big events: the crane at the side, the cable camera over the lane, the press at the rail */}
       {big && (<img src="/art/grounds/prop-tv-crane.webp" alt="" style={Object.assign({}, img, { right: aw * 0.01, top: rail - aw * 0.15, width: aw * 0.2, height: aw * 0.2, transformOrigin: "70% 92%", animation: still ? "none" : "craneSwing 7s ease-in-out infinite" })} />)}
-      {big && (<img src="/art/grounds/prop-spidercam.webp" alt="" style={Object.assign({}, img, { left: aw * 0.46, top: ah * 0.12, width: aw * 0.07, height: aw * 0.07, animation: still ? "none" : "spiderHover 11s ease-in-out infinite" })} />)}
+      {big && !props.clear && (<img src="/art/grounds/prop-spidercam.webp" alt="" style={Object.assign({}, img, { left: aw * 0.46, top: ah * 0.12, width: aw * 0.07, height: aw * 0.07, animation: still ? "none" : "spiderHover 11s ease-in-out infinite" })} />)}
       {big && (<img key={"press" + (happy ? "f" : "")} src="/art/grounds/prop-photographers.webp" alt="" style={Object.assign({}, img, { left: aw * 0.04, top: ah * 0.5 - aw * 0.035, width: aw * 0.34, height: aw * 0.068, animation: happy && !still ? "pressFlash 0.9s ease-out 1" : "none" })} />)}
     </div>
   );

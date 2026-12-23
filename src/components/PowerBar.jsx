@@ -531,7 +531,7 @@ export default function PowerBar(props) {
           foe={{ name: oppName, emoji: oppEmoji, sub: props.foeSub, palette: foePal }}
           roundLabel={props.roundLabel} tierName={props.tierName} tierColor={tierColor}
           bestOf={bestOf} resumeSet={sets.length > 0 || myH.length > 0 ? setNum : null} scout={props.scout} coach={props.coach} isFinal={!!props.isFinal} isSlam={props.tier >= 5} isMasters={props.tier === 4} tier={props.tier} road={props.road} oppId={props.oppId} oppRank={props.oppRank}
-          skipSignal={skip}
+          skipSignal={skip} rooster={props.playerRooster} crowd={props.crowd} arena={arenaName(props.tier, props.cond, props.eventName || props.tierName)}
           onDone={function () { setPh(sets.length > 0 && myH.length === 0 ? "setintro" : "go"); if (sets.length > 0 && myH.length === 0) setTimeout(function () { setPh("go"); }, 1100); }} />
       )}
       {ph === "setbreak" && lastSet && (

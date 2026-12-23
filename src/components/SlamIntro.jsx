@@ -4,7 +4,9 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
-import { Rider } from "./Rider";
+import { GroundShot, LiveRider, useScreen, fitType, TITLE, OUTLINE } from "./introKit";
+import Pyro, { flames, salvo } from "./Pyro";
+import { SLAMS } from "./TournamentOpening";
 import { Sparks, REDUCED_MOTION, vibrate } from "./fx";
 import { playFloodlight, playCrowdRoar, playImpact, playWhoosh } from "../sounds";
 
@@ -12,10 +14,11 @@ const { useState, useEffect, useRef } = React;
 
 var TOWERS = [0.1, 0.32, 0.68, 0.9];
 
+var RAIL = [0.05, 0.16, 0.27, 0.73, 0.84, 0.95];
 export default function SlamIntro(props) {
   var _lit = useState(0), lit = _lit[0], setLit = _lit[1];
   var _st = useState("lights"), st = _st[0], setSt = _st[1];
-  var timers = useRef([]);
+  var timers = useRef([]), scr = useScreen(), rw = Math.min(scr.w * 0.56, scr.h * 0.3, 300);
   var doneRef = useRef(props.onDone); doneRef.current = props.onDone;
   function later(fn, ms) { timers.current.push(setTimeout(fn, ms)); }
   useEffect(function () {
@@ -28,13 +31,17 @@ export default function SlamIntro(props) {
   }, []);
 
   return (
-    <div style={{ position: "absolute", inset: 0, zIndex: 8, overflow: "hidden", background: "radial-gradient(circle at 50% 70%,#1e1b4b 0%,#0b0a1f 70%)", color: "#fef3c7", textAlign: "center" }}>
-      {/* Stands silhouette with a sea of camera flashes */}
-      <div aria-hidden style={{ position: "absolute", left: 0, right: 0, bottom: "28%", height: "26%", background: "linear-gradient(180deg,#1e1b4b,#312e81)", clipPath: "polygon(0 35%,15% 20%,35% 10%,50% 6%,65% 10%,85% 20%,100% 35%,100% 100%,0 100%)", opacity: lit ? 1 : 0.4, transition: "opacity 0.6s" }} />
+    <div style={{ position: "absolute", inset: 0, zIndex: 8, overflow: "hidden", background: "#080614", color: "#fef3c7", textAlign: "center" }}>
+      {/* The event's own ground: black until the towers come on, one by one, over a full house */}
+      <GroundShot arena={props.arena} tier={props.tier} dark={[0.93, 0.78, 0.62, 0.46, 0.2][lit]} zoom={1.1} pan={6.1} cheer={lit >= 4 ? "party" : null} />
       {lit >= 4 && !REDUCED_MOTION && Array.from({ length: 22 }).map(function (_, i) {
         return (<div key={i} aria-hidden style={{ position: "absolute", left: (4 + (i * 37) % 92) + "%", bottom: (30 + (i * 13) % 20) + "%", width: 5, height: 5, borderRadius: "50%", background: "#fff", opacity: 0,
           animation: "camFlash " + (1.6 + (i % 5) * 0.4).toFixed(1) + "s ease-out " + ((i % 7) * 0.23).toFixed(2) + "s infinite" }} />);
       })}
+      {/* fireworks in this event's own colours as the crest lands, and fire as the riders come out */}
+      <Pyro zIndex={2} cues={props.isSeasonFinals
+        ? salvo(2.1, 5.3, 13, ["#fbbf24", "#e879f9", "#38bdf8"]).concat(flames(2.05, RAIL, { s: 1.1, d: 0.7 }), flames(3.9, RAIL, { gap: 0.08 }), [{ t: 2.05, k: "rain", c: ["#fbbf24", "#fde68a", "#fff"], n: 90, d: 3 }])
+        : salvo(2.1, 4.9, 7, (SLAMS[props.arena && props.arena.key] || SLAMS["slam-coop"]).c).concat(flames(2.05, [RAIL[0], RAIL[1], RAIL[4], RAIL[5]], { c: (SLAMS[props.arena && props.arena.key] || {}).fire }))} />
       {/* Floodlight towers and their beams */}
       {TOWERS.map(function (x, i) {
         var on = lit > i;
@@ -52,13 +59,13 @@ export default function SlamIntro(props) {
       {(st === "crest" || st === "walkout") && (
         <motion.div initial={{ scale: 3, opacity: 0, y: 0 }} animate={st === "walkout" ? { scale: 0.62, opacity: 1, y: -150 } : { scale: 1, opacity: 1, y: 0 }}
           transition={st === "walkout" ? { duration: 0.6, ease: "easeInOut" } : { type: "spring", stiffness: 260, damping: 15 }}
-          style={{ position: "absolute", left: 0, right: 0, top: "34%", display: "flex", flexDirection: "column", alignItems: "center" }}>
+          style={{ position: "absolute", left: 0, right: 0, top: "34%", zIndex: 4, display: "flex", flexDirection: "column", alignItems: "center" }}>
           <div style={{ position: "relative", padding: "10px 26px 12px", borderRadius: 18,
             background: props.isSeasonFinals ? "linear-gradient(180deg,#fef3c7,#facc15 50%,#7f1d1d)" : "linear-gradient(180deg,#fde68a,#f59e0b 55%,#b45309)",
             border: props.isSeasonFinals ? "3px solid #450a0a" : "3px solid #78350f",
             boxShadow: props.isSeasonFinals ? "0 0 60px rgba(251,191,36,0.85), 0 10px 0 #450a0a" : "0 0 40px rgba(251,191,36,0.6), 0 10px 0 #451a03", overflow: "hidden" }}>
             <div style={{ fontSize: 12, fontWeight: 900, letterSpacing: 5, color: props.isSeasonFinals ? "#7f1d1d" : "#451a03" }}>{props.isSeasonFinals ? "👑 THE WORLD FINALS 👑" : "👑 THE BIG STAGE 👑"}</div>
-            <div style={{ fontSize: (props.slamLabel || "").length > 12 ? 30 : 40, fontWeight: 900, fontStyle: "italic", lineHeight: 1, color: "#fffbeb", textShadow: "0 3px 0 #92400e, 0 6px 12px rgba(0,0,0,0.4)", whiteSpace: "nowrap" }}>{String(props.slamLabel || "Grand Slam").toUpperCase()}</div>
+            <div style={{ fontFamily: TITLE, fontSize: fitType(props.slamLabel, Math.min(scr.w - 90, 520), 46), fontWeight: 700, lineHeight: 1.05, color: "#fffbeb", textShadow: "0 3px 0 #92400e, 0 6px 12px rgba(0,0,0,0.4)", whiteSpace: "nowrap" }}>{String(props.slamLabel || "Grand Slam").toUpperCase()}</div>
             {!REDUCED_MOTION && (<motion.div aria-hidden initial={{ x: "-140%" }} animate={{ x: "140%" }} transition={{ delay: 0.3, duration: 0.9, ease: "easeInOut" }}
               style={{ position: "absolute", inset: 0, background: "linear-gradient(105deg,transparent 30%,rgba(255,255,255,0.8) 48%,transparent 66%)" }} />)}
           </div>
@@ -72,13 +79,13 @@ export default function SlamIntro(props) {
         var who = isYou ? props.you : props.foe;
         return (
           <motion.div key={isYou ? "y" : "f"} initial={{ x: isYou ? -220 : 220, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: isYou ? 0.35 : 0.9, duration: 0.9, ease: [0.2, 0.8, 0.3, 1] }}
-            style={{ position: "absolute", bottom: "12%", [isYou ? "left" : "right"]: "2%", width: "48%", display: "flex", flexDirection: "column", alignItems: "center" }}>
-            <div aria-hidden style={{ position: "absolute", bottom: 18, width: 170, height: 34, borderRadius: "50%", background: "radial-gradient(ellipse,rgba(254,249,195,0.55),transparent 70%)" }} />
+            style={{ position: "absolute", zIndex: 5, bottom: isYou ? "33%" : "6%", [isYou ? "left" : "right"]: 0, width: rw + 12, display: "flex", flexDirection: "column", alignItems: "center" }}>
+            <div aria-hidden style={{ position: "absolute", bottom: 44, width: rw, height: rw * 0.2, borderRadius: "50%", background: "radial-gradient(ellipse,rgba(254,249,195,0.55),transparent 70%)" }} />
             <div style={{ filter: isYou ? "drop-shadow(0 0 16px rgba(251,191,36,0.6))" : "drop-shadow(0 0 16px rgba(239,68,68,0.55))" }}>
-              <Rider palette={who.palette} width={150} flip={!isYou} pose="idle" running={true} />
+              <LiveRider palette={who.palette} width={rw} flip={!isYou} phase="return" />
             </div>
-            <div style={{ fontSize: 20, fontWeight: 900, textTransform: "uppercase", color: "#fff", textShadow: "0 3px 0 rgba(0,0,0,0.5)", marginTop: 4, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{(!isYou && who.emoji ? who.emoji + " " : "") + who.name}</div>
-            {who.sub && (<div style={{ fontSize: 12, fontWeight: 800, color: "#c7d2fe" }}>{who.sub}</div>)}
+            <div style={{ fontFamily: TITLE, fontSize: fitType(who.name, rw - 6, 27), fontWeight: 700, textTransform: "uppercase", color: "#fff", textShadow: OUTLINE, marginTop: 4, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{(!isYou && who.emoji ? who.emoji + " " : "") + who.name}</div>
+            {who.sub && (<div style={{ fontSize: 13, fontWeight: 800, color: "#fff", textShadow: "0 1px 0 #000, 0 0 8px #000" }}>{who.sub}</div>)}
           </motion.div>
         );
       })}
