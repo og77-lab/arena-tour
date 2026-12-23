@@ -6,6 +6,7 @@
 import * as React from "react";
 import { riderSrc } from "./artSprites";
 import { RIGS, HEADS } from "./artRigs";
+import { MIDS, FALL } from "./riderMotion";
 
 var FILE = { idle: "idle", charge: "charge", deflect: "deflect", knocked: "hit", fallen: "fallen", cheer: "cheer" };
 
@@ -27,6 +28,22 @@ function rigOf(key, pose) { var r = RIGS[key]; return r && r.poses[pose] ? r : n
 /* how far right of her picture the glove reaches when she charges (in the flat pictures it's the right edge) */
 export function gloveReach(key) { var r = rigOf(key, "charge"); return r ? r.poses.charge.fist[0] + LANCE_LEN * (1 - LANCE_GRIP) : 1; }
 
+var full = { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", display: "block" };
+function hideAt(t) { return "fallHide 1ms linear " + t + "s both"; }
+function showAt(t) { return "fallShow 1ms linear " + t + "s both"; }
+/* something thrown: steady sideways, up fast and down faster, turning about its own middle. "from" and "to" are offsets
+   from where it's drawn; "up" is how far above its start it climbs */
+function Arc(p) {
+  var time = p.time + "s", wait = p.wait + "s both";
+  return (
+    <span style={Object.assign({}, full, { "--x0": p.from[0] + "px", "--x1": p.to[0] + "px", animation: "arcX " + time + " linear " + wait })}>
+      <span style={Object.assign({}, full, { "--y0": p.from[1] + "px", "--ym": (p.from[1] - p.up) + "px", "--y1": p.to[1] + "px", animation: "arcY " + time + " linear " + wait })}>
+        <span style={Object.assign({}, full, { transformOrigin: p.origin[0] + "px " + p.origin[1] + "px", "--r0": p.spin[0] + "deg", "--r1": p.spin[1] + "deg", animation: "arcSpin " + time + " cubic-bezier(.25,.5,.7,.9) " + wait })}>{p.children}</span>
+      </span>
+    </span>
+  );
+}
+
 export default function ArtRider(props) {
   var w = props.width, h = w * 0.8, pose = props.pose || "idle", key = props.art;
   var img = { position: "absolute", display: "block", maxWidth: "none", pointerEvents: "none", userSelect: "none" };
@@ -42,15 +59,60 @@ export default function ArtRider(props) {
   );
   var name = R.name, f = FILE[pose] || "idle", P = R.poses[pose], rig = { tilt: POSE_KIT[pose].tilt, saddle: POSE_KIT[pose].saddle, seat: P.seat, fist: POSE_KIT[pose].drop ? null : P.fist, drop: POSE_KIT[pose].drop };
   var lance = props.lance || "broom", saddle = props.saddle || "teacosy";
-  var sw = rig.saddle * w, sh = sw * 0.625;
   var lw = LANCE_LEN * w / LANCE_SPAN, lh = lw * 0.2, gripAt = LANCE_FROM + LANCE_GRIP * LANCE_SPAN;
   var at = rig.fist || rig.drop;
+  function lanceImg(p, tilt) {
+    return (<img src={"/art/lance-" + lance + ".webp"} alt="" draggable={false} style={Object.assign({}, img, { left: p[0] * w - lw * gripAt, top: p[1] * h - lh * (SHAFT_Y[lance] || 0.5), width: lw, height: lh, transformOrigin: (gripAt * 100) + "% " + ((SHAFT_Y[lance] || 0.5) * 100) + "%", transform: "rotate(" + tilt + "deg)" })} />);
+  }
+  function mount(file, seat, size) {
+    var mw = size * w, mh = mw * 0.625;
+    return (<React.Fragment>
+      <img src={"/art/layers/rooster-" + name + "-" + file + ".webp"} alt="" draggable={false} style={Object.assign({}, img, { left: 0, top: 0, width: w, height: h, filter: props.tint && props.tint !== "none" ? props.tint : undefined })} />
+      <img src={"/art/saddle-" + saddle + ".webp"} alt="" draggable={false} style={Object.assign({}, img, { left: seat[0] * w - mw / 2, top: seat[1] * h - mh * 0.4, width: mw, height: mh })} />
+    </React.Fragment>);
+  }
+  function granny(file) { return (<img src={"/art/layers/rider-" + name + "-" + file + ".webp"} alt="" draggable={false} style={Object.assign({}, img, { left: 0, top: 0, width: w, height: h })} />); }
+
+  /* The fall: she leaves the saddle in an arc, turning over, and lands on her back; her lance goes its own way and the
+     rooster is left standing. One set of elements from the hit to the end, so nothing jumps when the phase changes. */
+  if (props.fall && R.poses.knocked && R.poses.fallen) {
+    var K = R.poses.knocked, F = R.poses.fallen, M = MIDS[name] || MIDS.player, drop = POSE_KIT.fallen.drop, T = FALL;
+    var hit = [M[0] * w, M[1] * h], down = [M[2] * w, M[3] * h], hx = K.head[0] * w, hy = (K.head[1] + HAT_SINK) * h - hh / 2;
+    return (
+      <span style={base}>
+        <span style={Object.assign({}, full, { animation: hideAt(T.wait + 0.1) })}><span style={Object.assign({}, full, { transformOrigin: "50% 100%", "--p": 1, animation: "roosterSquash 0.3s ease-out both" })}>{mount("hit", K.seat, POSE_KIT.knocked.saddle)}</span></span>
+        <span style={Object.assign({}, full, { animation: showAt(T.wait + 0.1) })}><span style={Object.assign({}, full, { transformOrigin: "72% 88%", animation: "roosterFreed 0.55s ease-out " + (T.wait + 0.1) + "s both, roosterStartle 0.3s ease-out " + T.land + "s" })}>{mount("fallen", F.seat, POSE_KIT.fallen.saddle)}</span></span>
+        <Arc from={[(K.fist[0] - drop[0]) * w, (K.fist[1] - drop[1]) * h]} to={[0, 0]} up={0.8 * h} spin={[POSE_KIT.knocked.tilt - POSE_KIT.fallen.tilt, 360]} origin={[drop[0] * w, drop[1] * h]} wait={T.wait} time={T.land - T.wait + 0.3}>{lanceImg(drop, POSE_KIT.fallen.tilt)}</Arc>
+        <span style={Object.assign({}, full, { animation: hideAt(T.land) })}>
+          <Arc from={[0, 0]} to={[down[0] - hit[0] + 0.1 * w, down[1] - hit[1]]} up={0.5 * h} spin={[0, -360]} origin={hit} wait={T.wait} time={T.land - T.wait}>{granny("hit")}</Arc>
+        </span>
+        <span style={Object.assign({}, full, { animation: showAt(T.land) })}><span style={Object.assign({}, full, { transformOrigin: (M[2] * 100) + "% 82%", "--b": 0.1 * w + "px", "--u": -0.13 * h + "px", animation: "grannyBounce 0.42s linear " + T.land + "s both" })}>{granny("fallen")}</span></span>
+        {hatSrc && (<span style={Object.assign({}, full, { animation: hideAt(T.land + 0.3) })}><Arc from={[0, 0]} to={[-0.2 * w, h * 0.86 - hy]} up={0.42 * h} spin={[0, -500]} origin={[hx, hy]} wait={T.wait} time={T.land - T.wait + 0.2}>
+          <img src={hatSrc} alt="" draggable={false} style={Object.assign({}, img, { left: hx - hw / 2, top: hy - hh / 2, width: hw, height: hh })} /></Arc></span>)}
+      </span>
+    );
+  }
+
+  /* On the move (the match only): the whole mount, the rooster alone, the granny in her saddle, and the lance in her fist
+     each have their own motion, so she sways on the rooster instead of the picture sliding along in one piece */
+  if (props.move) {
+    var mv = props.move;
+    return (
+      <span style={Object.assign({}, base, { "--p": mv.power == null ? 1 : mv.power })}>
+        <span style={Object.assign({}, full, { transformOrigin: "50% 100%", animation: mv.mount || "none" })}>
+          <span style={Object.assign({}, full, { transformOrigin: "50% 100%", animation: mv.rooster || "none" })}>{mount(f, rig.seat, rig.saddle)}</span>
+          <span style={Object.assign({}, full, { transformOrigin: (rig.seat[0] * 100) + "% " + (rig.seat[1] * 100) + "%", animation: mv.rider || "none" })}>
+            {granny(f)}
+            <span style={Object.assign({}, full, { transformOrigin: (at[0] * 100) + "% " + (at[1] * 100) + "%", animation: mv.lance || "none" })}>{lanceImg(at, rig.tilt)}</span>
+            {hat}
+          </span>
+        </span>
+      </span>
+    );
+  }
   return (
     <span style={base}>
-      <img src={"/art/layers/rooster-" + name + "-" + f + ".webp"} alt="" draggable={false} style={Object.assign({}, img, { left: 0, top: 0, width: w, height: h, filter: props.tint && props.tint !== "none" ? props.tint : undefined })} />
-      <img src={"/art/saddle-" + saddle + ".webp"} alt="" draggable={false} style={Object.assign({}, img, { left: rig.seat[0] * w - sw / 2, top: rig.seat[1] * h - sh * 0.4, width: sw, height: sh })} />
-      <img src={"/art/layers/rider-" + name + "-" + f + ".webp"} alt="" draggable={false} style={Object.assign({}, img, { left: 0, top: 0, width: w, height: h })} />
-      <img src={"/art/lance-" + lance + ".webp"} alt="" draggable={false} style={Object.assign({}, img, { left: at[0] * w - lw * gripAt, top: at[1] * h - lh * (SHAFT_Y[lance] || 0.5), width: lw, height: lh, transformOrigin: (gripAt * 100) + "% " + ((SHAFT_Y[lance] || 0.5) * 100) + "%", transform: "rotate(" + rig.tilt + "deg)" })} />
+      {mount(f, rig.seat, rig.saddle)}{granny(f)}{lanceImg(at, rig.tilt)}
       {hat}
     </span>
   );

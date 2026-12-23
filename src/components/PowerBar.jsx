@@ -350,7 +350,7 @@ export default function PowerBar(props) {
     var perfect = !result && youWon && base >= 99;
     if (perfect) word = "PERFECT!";
     /* a set that ends here (not the match) leaves its loser dizzy on the stage */
-    setJoust({ id: id, phase: "charge", youWon: joustWon, big: big, word: word, perfect: perfect, setLoss: setDone && !result ? (avMy > avOp ? "foe" : "you") : null });
+    setJoust({ id: id, phase: "charge", youWon: joustWon, big: big, word: word, perfect: perfect, gap: Math.abs(sc - osc), final: !!result, setLoss: setDone && !result ? (avMy > avOp ? "foe" : "you") : null });
     playStrike(sc);
     playGallop();
     vibrate(12);
