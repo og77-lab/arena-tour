@@ -7,6 +7,7 @@ import * as React from "react";
 import { riderSrc } from "./artSprites";
 import { RIGS, HEADS } from "./artRigs";
 import { MIDS, FALL } from "./riderMotion";
+import { artOf } from "../engine/gear";
 
 var FILE = { idle: "idle", charge: "charge", deflect: "deflect", knocked: "hit", fallen: "fallen", cheer: "cheer" };
 
@@ -58,7 +59,7 @@ export default function ArtRider(props) {
     <span style={base}><img src={riderSrc(key, pose)} alt="" draggable={false} loading="lazy" style={Object.assign({}, img, { left: 0, top: 0, width: w, height: h })} />{hat}</span>
   );
   var name = R.name, f = FILE[pose] || "idle", P = R.poses[pose], rig = { tilt: POSE_KIT[pose].tilt, saddle: POSE_KIT[pose].saddle, seat: P.seat, fist: POSE_KIT[pose].drop ? null : P.fist, drop: POSE_KIT[pose].drop };
-  var lance = props.lance || "broom", saddle = props.saddle || "teacosy";
+  var lance = artOf(props.lance || "broom"), saddle = artOf(props.saddle || "teacosy");
   var lw = LANCE_LEN * w / LANCE_SPAN, lh = lw * 0.2, gripAt = LANCE_FROM + LANCE_GRIP * LANCE_SPAN;
   var at = rig.fist || rig.drop;
   function lanceImg(p, tilt) {
@@ -123,7 +124,7 @@ export function artFiles(key, kit) {
   if (!key) return [];
   var R = RIGS[key];
   if (!R) return Object.keys(FILE).map(function (p) { return riderSrc(key, p); });
-  var name = R.name, out = ["/art/lance-" + ((kit && kit.lance) || "broom") + ".webp", "/art/saddle-" + ((kit && kit.saddle) || "teacosy") + ".webp"];
+  var name = R.name, out = ["/art/lance-" + artOf((kit && kit.lance) || "broom") + ".webp", "/art/saddle-" + artOf((kit && kit.saddle) || "teacosy") + ".webp"];
   Object.keys(FILE).forEach(function (p) { if (R.poses[p]) out.push("/art/layers/rooster-" + name + "-" + FILE[p] + ".webp", "/art/layers/rider-" + name + "-" + FILE[p] + ".webp"); else out.push(riderSrc(key, p)); });
   return out;
 }

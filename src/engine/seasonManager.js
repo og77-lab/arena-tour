@@ -26,7 +26,7 @@ export function mkSeason(name, num, prev) {
   if (prev) {
     /* The off-season: some rivals retire, newcomers take their places, everyone is a season older (engine/aging) */
     turn = turnOver(prev.npcs[0] && prev.npcs[0].y == null ? toAge(prev) : prev);
-    npcs = turn.npcs.map(function (n) { var c = Object.assign({}, n); delete c.dr; return c; }); /* step-downs (engine/events) start again each season */ /* last season's weeks become the ones to defend */
+    npcs = turn.npcs.map(function (n) { var c = Object.assign({}, n); delete c.dr; delete c.staff; return c; }); /* step-downs (engine/events) start again each season */ /* last season's weeks become the ones to defend */
     def = prev.player.res || def;
   } else {
     npcs = mkNPCs();

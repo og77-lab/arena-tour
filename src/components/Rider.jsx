@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { REDUCED_MOTION } from "./fx";
 import { ART_ON, playerArt, rivalArt, rivalTint, portraitSrc } from "./artSprites";
 import ArtRider from "./ArtRider";
+import { artOf } from "../engine/gear";
 
 const { useRef, useId } = React;
 
@@ -289,7 +290,7 @@ var HEAD = "translate(57 24) scale(1.47) translate(-56 -30)"; /* her head parts 
 export function Rider(props) {
   var p = props.palette || PLAYER_PALETTE, ch = p.chicken, L = p.look || PLAYER_PALETTE.look;
   /* Kit can come in as props or ride along on the palette (so every scene that draws her shows the same gear) */
-  var lance = props.lance || (p.kit && p.kit.lance), saddle = props.saddle || (p.kit && p.kit.saddle);
+  var lance = artOf(props.lance || (p.kit && p.kit.lance)), saddle = artOf(props.saddle || (p.kit && p.kit.saddle));
   var neck = ch.neck || ch.body;
   var pose = props.pose || "idle";
   var run = props.running && !REDUCED_MOTION;

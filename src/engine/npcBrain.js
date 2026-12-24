@@ -3,40 +3,41 @@
    judgement is only as good as her standing: the tour's best read the conditions almost perfectly, the lower
    ranks guess. She never spends money she hasn't won, keeps a reserve, and books the physio when she's worn out.
 
-   Expected value of a kit = how many points per strike it adds over the basic broom + tea-cosy, for a rider of
-   average timing, in those lanes. Worked out once, when the game loads, from the same scoring rules as the match. */
+   Expected value of a kit = how many points per strike it adds over the basic broom + tea-cosy, for a typical rider
+   of her class, in those lanes. Worked out once, when the game loads, from the same scoring rules as the match. */
 
-import { GEAR, BY_ID, kitFx, priceOf } from "./gear";
-import { conditionOf, softZone } from "./events";
-import { fitOf, STAFF } from "./fitness";
+import { GEAR, BY_ID, priceOf, MADE_FROM } from "./gear";
+import { riderBar, speedAt, landScore, handsOf, BASE } from "./joust";
+import { fitOf, STAFF, careOf, contractPrice } from "./fitness";
 import { TIERS } from "../models/constants";
 
 var CONDS = ["classic", "mud", "wind", "heat", "green"];
 var LANCES = GEAR.filter(function (g) { return g.slot === "lance"; }).map(function (g) { return g.id; });
 var SADDLES = GEAR.filter(function (g) { return g.slot === "saddle"; }).map(function (g) { return g.id; });
 
-/* Expected strike score for a landing spread of sd around the centre, zone half-width h (deterministic quadrature) */
-function expScore(sd, h, fx) {
-  var tot = 0, wsum = 0;
-  for (var i = 0; i <= 60; i++) {
-    var d = (i / 60) * 4 * sd, w = Math.exp(-0.5 * (d / sd) * (d / sd)) * (i === 0 ? 0.5 : 1);
-    var inZ = d <= h, s = inZ ? 100 - 15 * d / h : Math.max(15 + fx.floor, 70 - (d - h) * 2.2);
-    s += fx.aim + (inZ ? fx.gold : fx.miss);
-    tot += w * Math.max(0, s); wsum += w;
+/* Expected strike score of a rider on the match's own bar (engine/joust), averaged over three sets of three strikes */
+function kitScore(kit, cond, who) {
+  var b = riderBar({ tr: who.tr, diff: who.diff, cond: cond, kit: kit, fit: { g: 80, r: 80 } }), tot = 0;
+  for (var set = 0; set < 3; set++) for (var k = 0; k < 3; k++) {
+    var sd = handsOf(who.talent) * speedAt(b, set, k) / BASE.speed, sum = 0, ws = 0;
+    for (var i = 0; i <= 30; i++) { var z = i / 15, w = Math.exp(-z * z / 2) * (i ? 1 : 0.5); sum += w * landScore(z * sd, b).total; ws += w; }
+    tot += sum / ws;
   }
-  return tot / wsum;
-}
-function kitScore(kit, cond) {
-  var C = conditionOf(cond), K = kitFx(kit, cond), diff = 1.5, tot = 0;
-  var sw = softZone(13 - diff * 1.5 + C.zone + K.zone), acc = 0.3 * C.accel * K.accel, base = (2.4 + diff * 0.4) * C.speed * K.speed;
-  for (var set = 0; set < 3; set++) for (var k = 0; k < 3; k++) { var spd = base + set * acc * 0.6 + k * acc; tot += expScore(6 * spd / 2.4, sw / 2, K); }
   return tot / 9;
 }
-/* EV table: points per strike over the basic kit, per lanes and kit */
+function level(l) { return { r: l, p: l, f: l, s: l, g: l }; }
+/* Two typical riders: a kit isn't worth the same to steady hands and shaky ones */
+var WHO = { mid: { talent: 60, tr: level(9), diff: 3 }, star: { talent: 82, tr: level(14), diff: 5 } };
+/* Made-to-measure kit is only considered for the lanes it was made for */
+function fits(id, c) { var g = BY_ID[id]; return !g.made || g.made === c; }
+/* EV table: points per strike over the basic kit, per kind of rider, lanes and kit */
 export var KIT_EV = {};
-CONDS.forEach(function (c) {
-  var base = kitScore({ lance: "broom", saddle: "teacosy" }, c); KIT_EV[c] = {};
-  LANCES.forEach(function (l) { SADDLES.forEach(function (s) { KIT_EV[c][l + "|" + s] = kitScore({ lance: l, saddle: s }, c) - base; }); });
+Object.keys(WHO).forEach(function (w) {
+  KIT_EV[w] = {};
+  CONDS.forEach(function (c) {
+    var base = kitScore({ lance: "broom", saddle: "teacosy" }, c, WHO[w]); KIT_EV[w][c] = {};
+    LANCES.forEach(function (l) { SADDLES.forEach(function (s) { if (fits(l, c) && fits(s, c)) KIT_EV[w][c][l + "|" + s] = kitScore({ lance: l, saddle: s }, c, WHO[w]) - base; }); });
+  });
 });
 
 /* Small seeded random so a rider's choice for a given week never changes, wherever it's looked up */
@@ -54,13 +55,14 @@ export function npcKit(n, cond, tier, rank, week) {
   var cash = (n && n.money) || 0, sd = judgement(rank), best = { lance: "broom", saddle: "teacosy", ev: 0, cost: 0 };
   /* Lower ranks are warier with money: a bigger reserve and a higher bar before they rent anything */
   var rr = Math.min(1, (rank || 1000) / 1000), reserve = 4 + 8 * rr, bestV = 0.25 + 0.5 * rr;
-  var c = KIT_EV[cond] ? cond : "classic";
+  var evs = KIT_EV[((n && n.skill) || 50) >= 72 ? "star" : "mid"], c = evs[cond] ? cond : "classic";
   LANCES.forEach(function (l, li) {
     SADDLES.forEach(function (s, si) {
-      if (l === "broom" && s === "teacosy") return;
+      if ((l === "broom" && s === "teacosy") || !fits(l, c) || !fits(s, c)) return;
+      if (tier < MADE_FROM && (BY_ID[l].made || BY_ID[s].made)) return; /* the knitting circle's orders: Tour 500 up, like yours */
       var cost = useCost(l, tier) + useCost(s, tier);
       if (cost * reserve > cash) return;                 /* keeps a reserve for more tournaments */
-      var ev = KIT_EV[c][l + "|" + s];
+      var ev = evs[c][l + "|" + s];
       var seen = ev + noise(n.id, week, li * 7 + si) * sd; /* what she thinks it's worth */
       var v = seen - cost / Math.max(1, cash) * 6;        /* the poorer she is, the more the price weighs */
       if (v > bestV) { bestV = v; best = { lance: l, saddle: s, ev: ev, cost: cost }; }
@@ -79,6 +81,15 @@ export function npcStaff(n, rank, tier, week) {
   var price = staffPrice(st, tier);
   if (price * 3 > cash) return null;
   return { staff: st, price: price };
+}
+/* A season contract: a rider worn down on one side hires for it, if she can pay and still keep one and a half times the
+   price in the bank, and there's at least a block of the season left to use it. Returns { side, price } or null */
+export function npcContract(n, rank, tier, sNum, weeksLeft) {
+  if (weeksLeft < 5 || tier < 2) return null;
+  var f = fitOf(n), c = careOf(n, sNum), side = f.g <= f.r ? "g" : "r";
+  if (c.g || c.r || f[side] >= 50 + (1 - Math.min(1, (rank || 1000) / 1000)) * 20) return null;
+  var price = contractPrice(tier, weeksLeft);
+  return price * 2.5 > ((n && n.money) || 0) ? null : { side: side, price: price };
 }
 export function staffPrice(st, tier) {
   var t = TIERS[Math.max(0, Math.min(4, tier))], c = t.money.reduce(function (a, b) { return a + b; }, 0) * st.priceMul;

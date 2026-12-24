@@ -26,7 +26,7 @@ Every one of the 999 other grannies is a full rider too: she plays her own tourn
 | Tab | What's there |
 |---|---|
 | 🏠 **Home** | Your granny card (tap it for your profile), the next event and its button, your **fitness** (both meters, injuries, what tiredness is doing), your rival, achievements, the latest newspaper, **Tour results** (every draw of every week) and your ranking chart. At the start of a season, the off-season's **farewells**. |
-| 🏋️ **Train** | The practice lane, spending training points on six stats, this week's investment (private coach, physio, pedigree), and how you compare with the riders near your rank. A red badge shows how many stats you can afford. |
+| 🏋️ **Train** | The practice lane, spending training points on six stats, this week's investment (private coach, physio, pedigree), the season contract, and how you compare with the riders near your rank. A red badge shows how many stats you can afford. |
 | 📅 **Season** | The season road map: progress through the four blocks, what's up next, what you're chasing (Grand Slam entry, the Finals), and every week's result. |
 | 📰 **News** | The Daily Cluck — a fresh issue after every tournament, plus the archive. A **!** badge means an unread issue. |
 | 🏆 **Ranks** | The world rankings, opening on your own row. Toggle *Around me* / *Top 50*, and tap any granny for her profile. |
@@ -282,29 +282,31 @@ After you pick a tournament you land on **Get ready**. Choose a lance and a sadd
 
 - The **🧹 Trusty Broom-Handle** and the **🫖 Tea-Cosy Saddle** are free, neutral and always yours.
 - Everything else lasts a set number of tournaments (1, 2, 3 or 5). Each tournament you enter with it uses one, however many rounds you play.
-- Prices follow the best tier you can enter: one tournament's worth costs about 6% of that tier's champion prize.
+- Prices follow the best tier you can enter: one tournament's worth costs about 3% of that tier's champion prize.
 - **Your numbers** (bottom of Get ready), in three steps: **Normal** (classic lanes, level stats, fresh, plain kit) → **Here, you** (this tournament's lanes, your stats against its entrants, your tiredness) → **+ your kit** (or the item you're trying on). Each step is green ▲ where it helps you and red ▼ where it hurts, so you see what the lanes and your form do, and what the kit adds. **Tap any item in the shop to try it on** before you buy; pick items in your locker to compare them with the plain broom and tea-cosy.
-- **Mavis's shop** has a tab for lances and one for saddles, cheapest per tournament first. Each item shows its chips **for the lanes of the tournament you picked**, and which other lanes would change it. The bar at the bottom adds up what your whole kit does in these lanes.
+- **Mavis's shop** has a tab for lances and one for saddles, cheapest per tournament first. Each item says which lanes it's made for and what it does **in the lanes of the tournament you picked**. The bar at the bottom adds up what your whole kit does in these lanes.
 - Your lance and saddle are drawn on your rider — in the arena, the walk-out, the podium, the paper and your profile — and so is hers.
 - Gear changes **your** bar only, never your opponent's. After each strike the breakdown shows its points as **Gear**.
-- **Rivals shop too**, with prize money they actually won: each picks the kit she thinks suits the lanes (the tour's best judge it well, lower ranks guess), keeps a reserve, and books physio when worn out. Her kit shows in the tale of the tape.
-- Every item helps one thing and hurts another, and the lanes shift the balance. Precise riders tend to love the needle; riders who miss a lot get more from the baguette.
+- **Rivals shop too**, with prize money they actually won: each picks the kit she thinks suits the lanes (the tour's best judge it well, lower ranks guess), keeps a reserve, orders made-to-measure kit when she can afford it, and books the physio or hires for the season when worn out. Her kit shows in the tale of the tape.
+- Every item is **made for one or two kinds of lanes**, and its label says which. There it helps; in the wrong lanes it costs you; elsewhere it hardly matters. Between two equal riders, the right lance or saddle wins about 55–60 matches in 100, a little more for a very sharp shooter.
+- **Made to measure:** once you can enter a Tour 500, the **Thursday Knitting Circle** takes orders (Mavis's shop → **Made to measure**). You choose the kind of lanes. The lance gives a bigger gold zone and more points on every strike; the saddle a slower bar that speeds up less. That's a step better than the shop's item in those lanes, and nothing at all in any other. Each lasts 3 tournaments and costs about 20% of a champion's prize per tournament: $276K apiece at Masters level.
 
-> 🧠 **Why it works this way.** No item is simply better. Each one helps one thing and hurts another, and the lanes shift the balance, so the right kit depends on your stats, your hands and today's lanes. The game shows the effect and lets you try items on before buying, but it never tells you which to pick. Rivals buy kit with prize money they actually won, so a rich, well-judged rival is better equipped, just as you would be.
+> 🧠 **Why it works this way.** The needle and the oak used to help in every lane and the saddles hardly at all, so there was little to choose and little to spend on. Now each item has its own lanes. Made-to-measure kit gives a veteran who can't train any further something worth saving for: a full season of it costs more than most riders earn, so you choose the weeks that matter. The game shows the effect and lets you try items on before buying, but it never tells you which to pick. Rivals buy kit with prize money they actually won, so a rich, well-judged rival is better equipped, just as you would be.
 
 ![Get ready: your locker and your numbers](guide-img/gear-locker.jpg)
-![Mavis's shop: every item helps one thing and hurts another](guide-img/gear-shop.jpg)
+![Mavis's shop: each item says which lanes it's made for](guide-img/gear-shop.jpg)
+![Made to measure: you choose the lanes](guide-img/gear-made.jpg)
 
-| Item | Effect | Lasts | Lanes change it |
-|---|---|---|---|
-| 🧶 Knitting-Needle Lance | Gold zone 0.6% narrower, +3 points on gold hits | 3 | Wind: Gold zone 1% narrower · Heat: +4 points on gold hits |
-| 🥖 Day-Old Baguette | +3 points on misses, −2 points on gold hits | 1 | Mud: +1 points on misses · Heat: +4 points on misses |
-| 🪵 Grandpa's Oak Lance | Bar starts 9% faster, +2 points every strike | 5 | Wind: Gold zone 0.3% wider · Heat: Speeds up 12% more each strike |
-| 🎋 Featherlight Bamboo | Gold zone 1.2% wider, −2 points every strike | 3 | Wind: Gold zone 0.4% wider · Mud: Gold zone 1.4% wider |
-| 🏁 Racing Saddle | Bar starts 4% slower, Speeds up 20% more each strike | 3 | Mud: Bar starts 1% slower · Heat: Speeds up 35% more each strike · Green: Bar starts 3% slower |
-| 🪑 Rocking-Chair Saddle | Bar starts 3% faster, Speeds up 22% less each strike | 5 | Heat: Bar starts 5% faster · Mud: Speeds up 12% less each strike |
-| 🧽 Memory-Foam Cushion | Gold zone 0.5% wider, Bar starts 3% faster | 2 | Mud: Gold zone 0.1% wider · Green: Gold zone 0.7% wider |
-| 🛼 Roller-Skate Saddle | Gold zone 0.6% narrower, Bar starts 6% slower | 1 | Mud: Bar starts 1% slower · Wind: Gold zone 0.9% narrower |
+| Item | Made for | There it does | In other lanes | Lasts |
+|---|---|---|---|---|
+| 🧶 Knitting-Needle Lance | ☀️ Classic, 🌼 Green | ☀️ Classic: Gold zone 0.8% narrower, +3 points on gold hits · 🌼 Green: Gold zone 0.9% narrower, +4 points on gold hits | Gold zone 0.8% narrower, +2 points on gold hits · 🌧️ Mud: Gold zone 1.9% narrower, +2 points on gold hits · 🌬️ Wind: Gold zone 1.8% narrower, +2 points on gold hits | 3 |
+| 🥖 Day-Old Baguette | 🔥 Heat | +4.6 points on misses, +0.4 points on gold hits | +3 points on misses, −1 points on gold hits · 🌬️ Wind: +1 points on misses, −2 points on gold hits | 1 |
+| 🪵 Grandpa's Oak Lance | 🌬️ Wind | Bar starts 2% faster, +1.6 points every strike | Bar starts 8% faster, +1.6 points every strike · 🌧️ Mud: Bar starts 18% faster, +1.6 points every strike · 🔥 Heat: Bar starts 8% faster, Speeds up 50% more each strike, +1.6 points every strike | 5 |
+| 🎋 Featherlight Bamboo | 🌧️ Mud | Gold zone 2.6% wider, −0.9 points every strike | Gold zone 1.6% wider, −1.5 points every strike · ☀️ Classic: Gold zone 1.6% wider, −2.5 points every strike | 3 |
+| 🏁 Racing Saddle | 🌧️ Mud, 🌼 Green | Bar starts 12% slower, Speeds up 10% more each strike | Bar starts 7% slower, Speeds up 35% more each strike · 🔥 Heat: Bar starts 7% slower, Speeds up 70% more each strike | 3 |
+| 🪑 Rocking-Chair Saddle | 🔥 Heat | Bar starts 2% slower, Speeds up 55% less each strike | Bar starts 5% faster, Speeds up 30% less each strike · ☀️ Classic: Bar starts 9% faster, Speeds up 30% less each strike | 5 |
+| 🧽 Memory-Foam Cushion | 🌬️ Wind | Gold zone 1.9% wider, Bar starts 3% faster | Gold zone 0.8% wider, Bar starts 5% faster · 🌧️ Mud: Gold zone 0.4% wider, Bar starts 12% faster | 2 |
+| 🛼 Roller-Skate Saddle | ☀️ Classic | Gold zone 0.4% narrower, Bar starts 13% slower | Gold zone 0.8% narrower, Bar starts 8% slower · 🌧️ Mud: Gold zone 0.8% narrower, Bar starts 5% faster · 🌼 Green: Gold zone 1.2% narrower, Bar starts 3% slower | 1 |
 
 ## 11. Fitness & physio
 
@@ -317,6 +319,7 @@ You have **two fitness meters**, 0–100%: 👵 the granny's and 🐓 the rooste
 - **Fitness only comes back between tournaments:** 36% of whatever is missing comes back after every tournament, plus about 0.5% per level of 🔋 **Bounce-back** (each level a little less). A **rest week** brings back 75% of what's missing (and double the Bounce-back): tap **😴 Rest this week** at the bottom of the tournament list, or skip a Grand Slam you can't enter. You score no points that week and last season's points for it drop off. Only part comes back, so tiredness builds up for anyone who keeps going deep.
 - **🔋 Bounce-back** is the sixth stat (0–20). Unlike the others it counts on its own, not against your opponent.
 - **Physio staff** (Train tab, as the week's one investment): 👩‍⚕️ Nurse Nellie +25% granny, 🩺 Dr. Featherby the rooster chiropractor +25% rooster, 🛁 a spa weekend at Bingo-on-Sea +14% both — straight away, and it heals injuries on that side a tournament sooner.
+- **Season contract** (Train tab): hire Nurse Nellie for the granny **or** Dr. Featherby for the rooster until the season ends. Every week, played or rested, that side gets back another 16% of what it's missing, and its injuries heal a tournament sooner. One contract a season; it doesn't use the week's investment. It costs about 1.5 champion's prizes for a full season ($690K at Masters level), less for every week already gone. Rivals can hire too.
 - **On Home** the fitness card shows both meters, chips for what tiredness is doing right now, how tired you finished your last tournament, how much comes back next time, your injuries, and a warning under 35%.
 - **Injuries:** ride on under 35% and every match risks one (up to 10% a match at 0). An injury knocks 2–3 levels off one or two stats for 2–3 tournaments:
 
@@ -333,6 +336,8 @@ A week off counts down an injury too.
 - The Season Finals tire you too, and can injure you.
 - Every rider on tour plays by the same fitness rules.
 
+![The season contract on the Train tab](guide-img/train-contract.jpg)
+
 > 🧠 **Why it works this way.** A deep run should cost something. Without tiredness the best riders would simply win every week; with it, every week asks a question: chase the points while tired, or rest and defend later. Fitness only comes back between tournaments and only in part, so going deep week after week wears anyone down, rivals included.
 
 ## 12. Prize money
@@ -346,7 +351,11 @@ Prize money buys **one investment per tournament week**. After you make one, the
 | 🩺 Physio | Nurse Nellie, Dr. Featherby or a spa weekend: fitness back now, injuries heal sooner (Train tab) | 12–18% of a champion's prize at your top open tier |
 | 🧬 Pedigree certificate | On sale once the rooster's Stamina (less speed-up) or Steady Stride (bigger gold) starts to age. Each certificate raises the highest level you can train both to by 2 (+2, +4, +6), on top of their age ceilings | $250K, $1M, $3M |
 
-Lances and saddles from Mavis's shop are bought on the Get ready screen and don't use the weekly investment. The world leaderboard counts everything you've ever earned, so spending never costs you places there.
+**Two things don't use the weekly investment:**
+1. Lances and saddles, from the shop or made to measure (Get ready screen).
+2. The season contract with the nurse or the chiropractor (Train tab, about 1.5 champion's prizes for a full season).
+
+The world leaderboard counts everything you've ever earned, so spending never costs you places there.
 
 > 🧠 **Why it works this way.** Money should speed you up without replacing the grind, so it buys one investment a week and prices follow your level. The private session used to give 10 training points everywhere, which at Masters level cost $92K for almost nothing; now the lesson grows with your level as the price does. Even booking it every week moves a career by only a few levels.
 
@@ -496,7 +505,7 @@ The game saves after every change — every strike, every level, every answer �
 - Keep your interviews varied — the crowd gets bored of the same joke.
 - Watch the fitness card after a deep run. Under 35% you're gambling on an injury: book the physio, or skip a Slam you can't win.
 - Pick lanes that suit your stats: check *Compare the 5 lanes* against the stat you're strongest in.
-- Precise? Try the knitting needle. Missing a lot? The baguette softens the misses.
+- Before you buy a lance or a saddle, check which lanes it's made for: in the wrong ones it costs you.
 - Promises are risky: only make a bold promise if you really expect a semifinal.
 
 ---

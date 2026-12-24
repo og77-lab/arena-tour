@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import { GEAR, BY_ID, BASIC, itemFx, kitFx, priceOf, usesLeft, COND_LABEL } from "../engine/gear";
+import { GEAR, BY_ID, BASIC, itemFx, kitFx, priceOf, usesLeft, COND_LABEL, MADE_FROM } from "../engine/gear";
 import { effectsOf, EffectList, Legend } from "./Effect";
 import { LaneRow } from "./Lanes";
 import { MiniBar } from "./Effect";
@@ -39,6 +39,9 @@ export default function PrepScreen(props) {
   var [slotTab, setSlotTab] = useState("lance");
   var [legend, setLegend] = useState(false);
   var condKey = ev ? ev.cond : "classic";
+  /* The knitting circle's orders: which lanes the made-to-measure kit is for (today's, to begin with) */
+  var [madeFor, setMadeFor] = useState(condKey);
+  var orders = props.topTier >= MADE_FROM, making = slotTab === "made";
   /* Tap an item in the shop to try it on: the numbers below show it before you buy */
   var [preview, setPreview] = useState(null);
   var [laneInfo, setLaneInfo] = useState(false);
@@ -137,10 +140,15 @@ export default function PrepScreen(props) {
               </div>
             </div>
             <div style={{ display: "flex", gap: 6, marginBottom: 8 }}>
-              {[["lance", "Lances"], ["saddle", "Saddles"]].map(function (t) { var on = slotTab === t[0]; return (<button key={t[0]} onClick={function () { setSlotTab(t[0]); }} style={button(on ? "gold" : "ghost", { flex: 1, padding: "7px 6px", fontSize: 12.5 })}>{t[1]}</button>); })}
+              {[["lance", "Lances"], ["saddle", "Saddles"]].concat(orders ? [["made", "Made to measure"]] : []).map(function (t) { var on = slotTab === t[0]; return (<button key={t[0]} onClick={function () { setSlotTab(t[0]); }} style={button(on ? "gold" : "ghost", { flex: 1, padding: "7px 6px", fontSize: 12.5 })}>{t[1]}</button>); })}
             </div>
-            <div style={{ fontSize: 11, fontWeight: 800, color: C.textMuted, margin: "0 2px 6px" }}>Cheapest per tournament first · effects shown for {COND_LABEL[condKey] || "these"} lanes</div>
-            {GEAR.filter(function (g) { return !g.basic && g.slot === slotTab; }).sort(function (a, b) { return priceOf(a.id, props.topTier) / a.uses - priceOf(b.id, props.topTier) / b.uses; }).map(function (g, i) {
+            {making ? (
+              <div style={{ margin: "0 2px 8px" }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: C.textSoft, lineHeight: 1.4, marginBottom: 6 }}>The Thursday Knitting Circle makes it for one kind of lanes: a step better there than anything in the shop, and it does nothing in the others. Which lanes?</div>
+                <div style={{ display: "flex", gap: 5, flexWrap: "wrap" }}>{Object.keys(COND_LABEL).map(function (c) { var on = madeFor === c; return (<button key={c} onClick={function () { setMadeFor(c); setPreview(null); }} style={button(on ? "night" : "ghost", { flex: "1 1 30%", padding: "7px 4px", fontSize: 12 })}>{COND_LABEL[c]}{c === condKey ? " · today" : ""}</button>); })}</div>
+              </div>
+            ) : (<div style={{ fontSize: 11, fontWeight: 800, color: C.textMuted, margin: "0 2px 6px" }}>Cheapest per tournament first · effects shown for {COND_LABEL[condKey] || "these"} lanes</div>)}
+            {GEAR.filter(function (g) { return making ? g.made === madeFor : !g.basic && !g.made && g.slot === slotTab; }).sort(function (a, b) { return priceOf(a.id, props.topTier) / a.uses - priceOf(b.id, props.topTier) / b.uses; }).map(function (g, i) {
               var n = cart[g.id] || 0, price = priceOf(g.id, props.topTier), own = locker[g.id] || 0;
               return (
                 <div key={g.id} onClick={function () { setPreview(preview === g.id ? null : g.id); }} style={Object.assign(card({ display: "flex", gap: 10, padding: "10px 10px", marginBottom: 8, borderColor: preview === g.id ? "#38bdf8" : C.line, boxShadow: preview === g.id ? "0 0 0 3px #bae6fd, 0 3px 0 " + C.shadow : "0 3px 0 " + C.shadow }), { cursor: "pointer" })}>
@@ -149,7 +157,8 @@ export default function PrepScreen(props) {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 14, fontWeight: 900, color: C.text }}>{g.name}</div>
                     <div style={{ fontSize: 11, fontStyle: "italic", color: C.textMuted, lineHeight: 1.3, marginTop: 1, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{g.pitch}</div>
-                    <Effects g={g} cond={condKey} compact />
+                    {!g.made && (<div style={{ fontSize: 11.5, fontWeight: 800, color: C.text, marginTop: 3 }}>Made for {(g.lanes || []).map(function (c) { return COND_LABEL[c]; }).join(" and ")} lanes</div>)}
+                    <Effects g={g} cond={g.made || condKey} compact />
                     <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6 }}>
                       <span style={{ fontSize: 11, fontWeight: 900, color: C.goldInk, lineHeight: 1.25 }}>{g.uses} tournament{g.uses > 1 ? "s" : ""} · {money(Math.round(price / g.uses))} each{own ? <span style={{ display: "block", color: C.textMuted }}>you own {own}</span> : null}</span>
                       <span style={{ flex: 1 }} />
@@ -199,6 +208,7 @@ function Effects(props) {
   var g = props.g; if (!g) return null;
   if (g.basic) return (<div style={{ fontSize: 12, fontWeight: 800, color: C.textMuted, marginTop: props.compact ? 4 : 8 }}>Plain and neutral: changes nothing.</div>);
   var pr = plainParts(itemFx(g.id, props.cond));
+  if (!pr.good.length && !pr.bad.length) return (<div style={{ fontSize: 12, fontWeight: 800, color: C.textMuted, marginTop: props.compact ? 4 : 8 }}>Not made for these lanes: changes nothing here.</div>);
   return (
     <div style={{ marginTop: props.compact ? 4 : 8, fontSize: 12.5, fontWeight: 900, lineHeight: 1.4 }}>
       {pr.good.length > 0 && (<div style={{ color: C.greenInk }}>✓ {pr.good.join(", ")}</div>)}

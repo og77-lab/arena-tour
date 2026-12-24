@@ -162,7 +162,7 @@ export default function HomeTab(props) {
         </div>
       </motion.div>
 
-      <FitnessCard player={S.player} roosterName={S.player.roosterName} onTrain={props.onTrain} />
+      <FitnessCard sNum={S.sNum} player={S.player} roosterName={S.player.roosterName} onTrain={props.onTrain} />
       <div id="fans-card"><FansCard player={S.player} rank={props.pRank} /></div>
       <KnitterPreview issues={S.news || []} kit={S.player.kit} onOpen={props.onKnitter} />
       <FreshBlood S={S} onOpen={props.onOpenRider} />

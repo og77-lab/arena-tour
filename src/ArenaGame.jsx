@@ -32,8 +32,8 @@ import TierSheet from "./components/TierSheet";
 import PrepScreen from "./components/PrepScreen";
 import { EffectList, statEffect } from "./components/Effect";
 import { BY_ID as GEAR_BY_ID } from "./engine/gear";
-import { fitOf, putFit, afterMatches, afterSets, setsOf, recover, recoveryOf, STAFF, rollInjury, addInjury, tickInjuries, treatInjuries, effTr, injuryText } from "./engine/fitness";
-import { npcKit, npcStaff, prizeFor, kitStrength } from "./engine/npcBrain";
+import { careOf, signContract, contractPrice, CONTRACTS, CARE_SHARE, fitOf, putFit, afterMatches, afterSets, setsOf, recover, recoveryOf, STAFF, rollInjury, addInjury, tickInjuries, treatInjuries, effTr, injuryText } from "./engine/fitness";
+import { npcKit, npcStaff, npcContract, prizeFor, kitStrength } from "./engine/npcBrain";
 import { BY_ID as GEAR_ID, kitFx, fxLines } from "./engine/gear";
 import BottomNav, { NAV_HEIGHT } from "./components/BottomNav";
 import MatchHeader from "./components/MatchHeader";
@@ -768,7 +768,8 @@ export default function Arena(props) {
     newNpcs.forEach(function(n){
       var rd = ridden[n.id], f = fitOf(n), inj = tickInjuries(n.inj);
       if (rd) for (var mk = 0; mk < rd.n; mk++) { f = afterMatches(f, 1, rd.bo); inj = addInjury(inj, rollInjury(f)); }
-      putFit(n, recover(f, (n.tr || {}).b, !rd));
+      var nCare = careOf(n, S.sNum); inj = treatInjuries(inj, nCare.g, nCare.r);
+      putFit(n, recover(f, (n.tr || {}).b, !rd, nCare));
       if (inj.length) n.inj = inj; else delete n.inj;
     });
     /* ── PURSES: every rival is paid by the same prize table, pays for the kit she rode with, and books physio when worn out ── */
@@ -780,7 +781,10 @@ export default function Arena(props) {
         cash = cash - kit.cost + prizeFor(rd.tier, rd.n, rd.mul); npcSpend.kit += kit.cost;
       }
       var tierNow = rd ? rd.tier : 0;
-      var ph = npcStaff(Object.assign({}, n, { money: cash }), rmWeek[n.id], tierNow, wk);
+      /* a worn-out rider who can afford it hires for the rest of the season; otherwise she books one treatment */
+      var deal = npcContract(Object.assign({}, n, { money: cash }), rmWeek[n.id], tierNow, S.sNum, S.cal.length - S.calIdx - 1);
+      if (deal) { n.staff = signContract(n, S.sNum, deal.side); cash -= deal.price; npcSpend.staff += deal.price; }
+      var ph = deal ? null : npcStaff(Object.assign({}, n, { money: cash }), rmWeek[n.id], tierNow, wk);
       if (ph) { var f2 = fitOf(n); putFit(n, { g: f2.g + ph.staff.g, r: f2.r + ph.staff.r }); cash -= ph.price; npcSpend.staff += ph.price; }
       n.money = Math.max(0, Math.round(cash));
     });
@@ -791,8 +795,8 @@ export default function Arena(props) {
     var folBefore = followersOf(S.player), folGain = followersGain({ rank: curRank, fanDelta: fansNow - fansBefore, wins: ts.log.filter(function(m){ return m.won; }).length, title: !!wonTitle, slam: isGS });
     newP.followers = Math.max(0, folBefore + folGain);
     newP.fansWeek = { before: fansBefore, after: fansNow, parts: [["riding", perf.d], ["promise", prom ? prom.delta : 0], ["weekly drift", driftTo - fansBefore]].filter(function(x){ return x[1]; }), fol: folGain };
-    var pInj = tickInjuries(S.player.inj); if (pInj.length) newP.inj = pInj; else delete newP.inj; delete newP.newInj;
-    putFit(newP, recover(fitOf(S.player), (S.player.tr || {}).b, !!ts.rest));
+    var pCare = careOf(S.player, S.sNum), pInj = treatInjuries(tickInjuries(S.player.inj), pCare.g, pCare.r); if (pInj.length) newP.inj = pInj; else delete newP.inj; delete newP.newInj;
+    putFit(newP, recover(fitOf(S.player), (S.player.tr || {}).b, !!ts.rest, pCare));
     /* ── TRAINING: every rider earns and spends training points by the player's rules ── */
     var trainLog = {};
     newNpcs.forEach(function(n){
@@ -1023,6 +1027,11 @@ export default function Arena(props) {
     var st = STAFF.filter(function(x){ return x.id === id; })[0]; if (!st) return;
     if (spend(staffPrice(st), function (p) { var f = fitOf(p), o = {}; putFit(o, { g: f.g + st.g, r: f.r + st.r }); return { fg: o.fg != null ? o.fg : 100, fr: o.fr != null ? o.fr : 100, inj: treatInjuries(p.inj, st.g > 0, st.r > 0), invest: stampInvestment(S, "staff", { staff: id }) }; })) playRankUp();
   }
+  /* The nurse or the chiropractor for the rest of the season (engine/fitness): not the week's one investment */
+  function hireStaff(c) {
+    var have = careOf(S.player, S.sNum); if (have.g || have.r || S.calIdx >= S.cal.length) return;
+    if (spend(contractPrice(bestOpenTier(), S.cal.length - S.calIdx), function (p) { return { staff: signContract(p, S.sNum, c.side) }; })) playTitle();
+  }
   function buyEntry(ti) {
     if (weekInvestment(S)) return;
     if (spend(entryFee(ti), function () { return { invest: stampInvestment(S, "entry", { tier: ti }) }; })) playTitle();
@@ -1135,7 +1144,7 @@ export default function Arena(props) {
         {hubTip && (<CoachCard key={hubTip} id={hubTip} vars={{ name: S.pName, rival: S.player.rival ? S.player.rival.name : null }} onDone={function(all){ markTip(hubTip, all); }} />)}
         {picking && !seasonDone && (<TierSheet available={avTiers} wildcard={wildcardTier(S)} rank={pRank} paid={paidEntryTier(S)} stepDown={{ tier: stepDownTier(pRank), left: dropsLeft(S.player), limit: DROP_LIMIT }}
           entry={(function(){ var top = Math.max.apply(null, availableTiers(S, true)), ti = top + 1; if (ti > 4 || paidEntryTier(S) >= 0) return null; var fee = entryFee(ti); return { tier: ti, fee: fee, used: !!weekInvestment(S), can: !weekInvestment(S) && (S.player.money || 0) >= fee, cash: S.player.money || 0 }; })()}
-          onBuyEntry={buyEntry} onRest={restWeek} rest={(function(){ var f = fitOf(S.player), b = (S.player.tr || {}).b || 0; return { g: Math.round(recoveryOf(b, true, f.g)), r: Math.round(recoveryOf(b, true, f.r)), ng: Math.round(recoveryOf(b, false, f.g)), nr: Math.round(recoveryOf(b, false, f.r)), fit: f, def: (S.player.def && S.player.def[S.calIdx]) || 0 }; })()} onClose={function(){setPicking(false)}} events={weekEvents(S)} nearGaps={(function(){ var o = {}, me = effTr(S.player); GAP_KEYS.forEach(function(k){ o[k] = (me[k] || 0) - (rivalTr[k] || 0); }); return o; })()} onPickEvent={function(ev){ setPicking(false); setPrep({ tier: ev.tier, ev: ev }); }}
+          onBuyEntry={buyEntry} onRest={restWeek} rest={(function(){ var f = fitOf(S.player), care = careOf(S.player, S.sNum), b = (S.player.tr || {}).b || 0; return { g: Math.round(recoveryOf(b, true, f.g, care.g)), r: Math.round(recoveryOf(b, true, f.r, care.r)), ng: Math.round(recoveryOf(b, false, f.g, care.g)), nr: Math.round(recoveryOf(b, false, f.r, care.r)), fit: f, def: (S.player.def && S.player.def[S.calIdx]) || 0 }; })()} onClose={function(){setPicking(false)}} events={weekEvents(S)} nearGaps={(function(){ var o = {}, me = effTr(S.player); GAP_KEYS.forEach(function(k){ o[k] = (me[k] || 0) - (rivalTr[k] || 0); }); return o; })()} onPickEvent={function(ev){ setPicking(false); setPrep({ tier: ev.tier, ev: ev }); }}
           onPick={function(ti){ setPicking(false); setPrep({ tier: ti, ev: null }); }} />)}
         {prep && (<PrepScreen S={S} ev={prep.ev} tier={prep.tier} tr={effTr(S.player)} topTier={Math.max.apply(null, availableTiers(S))} onCancel={function(){ var t = prep.tier; setPrep(null); if (t < 5) setPicking(true); }} onConfirm={confirmPrep} />)}
         {gala && (<SeasonGala S={S} champ={gala.champ} runnerUp={gala.runnerUp} champRank={gala.champRank} awards={gala.awards} you={gala.you} hall={gala.hall} goal={gala.goal} farewell={gala.farewell} retire={gala.retire} pName={S.pName} onDone={finishGala} />)}
@@ -1228,6 +1237,27 @@ export default function Arena(props) {
                               <div style={{fontSize:12,color:C.textSoft,lineHeight:1.35}}>On sale once your rooster's Stamina or Steady Stride starts to age. Until then it would change nothing.</div>
                             </div>
                           </div>); })()}
+                  </div>
+                );
+              })()}
+              {(function(){
+                /* Season contracts: they run until the season ends and don't use the week's investment */
+                var left = S.cal.length - S.calIdx; if (left < 1) return null;
+                var care = careOf(S.player, S.sNum), cash = S.player.money || 0, price = contractPrice(bestOpenTier(), left);
+                return (
+                  <div style={card({marginBottom:10,padding:"10px 12px"})}>
+                    <span style={label(C.goldInk)}>Season contract</span>
+                    <div style={{fontSize:12,color:C.textSoft,margin:"3px 0 4px",lineHeight:1.35}}>One a season: the nurse or the chiropractor, paid once, until the season ends ({left} {left === 1 ? "week" : "weeks"} left). Doesn't use this week's investment. The price drops week by week.</div>
+                    {CONTRACTS.map(function(c){ var on = care[c.side], taken = care.g || care.r, can = !taken && cash >= price; return (
+                      <div key={c.id} style={{display:"flex",alignItems:"center",gap:10,padding:"8px 0",borderTop:"1px dashed "+C.line}}>
+                        <IconTile name={c.id === "nurse" ? "cross" : "bone"} tint="#dcfce7" size={40} />
+                        <div style={{flex:1,minWidth:0}}>
+                          <div style={{fontFamily:"'Fredoka','Nunito',sans-serif",fontSize:15,fontWeight:600,color:C.text}}>{c.name}</div>
+                          <div style={{fontSize:12,color:C.textSoft,lineHeight:1.35}}>Every week your {c.who} gets back another {Math.round(CARE_SHARE * 100)}% of the fitness {c.who === "granny" ? "she" : "he"}'s missing, and {c.who === "granny" ? "her" : "his"} injuries heal a tournament sooner.</div>
+                        </div>
+                        {on ? (<span style={{fontSize:12.5,fontWeight:900,color:C.greenInk,flexShrink:0}}>✓ Hired</span>)
+                          : (<button onClick={function(){ hireStaff(c); }} disabled={!can} style={button(can?"gold":"ghost",{padding:"7px 10px",fontSize:12.5,flexShrink:0,opacity:can?1:0.55})}>{taken ? "One a season" : "Hire · " + money(price)}</button>)}
+                      </div>); })}
                   </div>
                 );
               })()}

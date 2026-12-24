@@ -3,7 +3,7 @@
    made of sponge, on wheels. */
 
 import { LanceShaft } from "./Rider";
-import { BY_ID } from "../engine/gear";
+import { BY_ID, artOf } from "../engine/gear";
 
 var INK = "#3f2a1d";
 
@@ -34,8 +34,14 @@ function SaddleShape(props) {
 }
 
 export default function ItemArt(props) {
-  var id = props.id, g = BY_ID[id], size = props.size || 56;
+  var g = BY_ID[props.id], id = artOf(props.id), size = props.size || 56;
   if (!g) return null;
+  /* made to measure: the shop's item for those lanes, tied with the knitting circle's bow */
+  if (g.made && !props.plain) return (
+    <span style={{ position: "relative", display: "inline-block", width: size, height: size }}><ItemArt id={props.id} size={size} pad={props.pad} plain />
+      <svg viewBox="0 0 40 30" aria-hidden style={{ position: "absolute", right: 0, bottom: 0, width: size * 0.42, height: size * 0.32 }}>
+        <g stroke={INK} strokeWidth="2" strokeLinejoin="round"><path d="M17 16 L11 28 L16 26 L20 17 L24 26 L29 28 L23 16 Z" fill="#a21caf" /><path d="M20 14 Q8 2 4 8 Q2 20 20 14 Q38 20 36 8 Q32 2 20 14 Z" fill="#d946ef" /><circle cx="20" cy="14" r="4" fill="#f5d0fe" /></g>
+      </svg></span>);
   if (g.slot === "lance") {
     return (
       <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden style={{ display: "block", overflow: "hidden", filter: "drop-shadow(0 1px 0 rgba(63,42,29,0.35))" }}>

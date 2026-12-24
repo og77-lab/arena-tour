@@ -122,7 +122,7 @@ function body(id) {
       <P>Six tabs live in the bar at the bottom of the screen:</P>
       <Table head={["Tab", "What's there"]} rows={[
         ["🏠 Home", "Your granny card (tap it for your profile), the next event and its button, your rival, achievements, the latest newspaper, Tour results (every draw of every week) and your ranking chart. At the start of a season, the off-season's farewells."],
-        ["🏋️ Train", "The practice lane, spending training points on six stats, this week's investment (private coach, physio, pedigree), and how you compare with the riders near your rank. A red badge shows how many stats you can afford."],
+        ["🏋️ Train", "The practice lane, spending training points on six stats, this week's investment (private coach, physio, pedigree), the season contract, and how you compare with the riders near your rank. A red badge shows how many stats you can afford."],
         ["📅 Season", "The season road map: progress through the four blocks, what's up next, what you're chasing (Grand Slam entry, the Finals), and every week's result."],
         ["📰 News", "The Daily Cluck — a fresh issue after every tournament, plus the archive. A ! badge means an unread issue."],
         ["🏆 Ranks", "The world rankings, opening on your own row. Toggle 'Around me' or 'Top 50', and tap any granny for her profile."],
@@ -274,12 +274,13 @@ function body(id) {
       <List items={[
         <span key="a">The <B>🧹 Trusty Broom-Handle</B> and the <B>🫖 Tea-Cosy Saddle</B> are free, neutral and always yours.</span>,
         <span key="b">Everything else lasts a set number of tournaments (1, 2, 3 or 5). Each tournament you enter with it uses one, however many rounds you play.</span>,
-        <span key="c">Prices follow the best tier you can enter: one tournament's worth costs about 6% of that tier's champion prize.</span>,
+        <span key="c">Prices follow the best tier you can enter: one tournament's worth costs about 3% of that tier's champion prize.</span>,
         <span key="d">Gear changes <B>your</B> bar only, never your opponent's. After each strike the breakdown shows its points as <B>Gear</B>.</span>,
-        <span key="r"><B>Rivals shop too</B>, with prize money they actually won: each picks the kit she thinks suits the lanes (the tour's best judge it well, lower ranks guess), keeps a reserve, and books physio when worn out. Her kit shows in the tale of the tape.</span>,
-        <span key="e">Every item helps one thing and hurts another, and the lanes shift the balance. Precise riders tend to love the needle; riders who miss a lot get more from the baguette.</span>
+        <span key="r"><B>Rivals shop too</B>, with prize money they actually won: each picks the kit she thinks suits the lanes (the tour's best judge it well, lower ranks guess), keeps a reserve, orders made-to-measure kit when she can afford it, and books the physio or hires for the season when worn out. Her kit shows in the tale of the tape.</span>,
+        <span key="e">Every item is <B>made for one or two kinds of lanes</B>, and its label says which. There it helps; in the wrong lanes it costs you; elsewhere it hardly matters. Between two equal riders, the right lance or saddle wins about 55–60 matches in 100, a little more for a very sharp shooter.</span>,
+        <span key="m"><B>Made to measure:</B> once you can enter a Tour 500, the <B>Thursday Knitting Circle</B> takes orders (Mavis's shop → <B>Made to measure</B>). You choose the kind of lanes. The lance gives a bigger gold zone and more points on every strike; the saddle a slower bar that speeds up less. That's a step better than the shop's item in those lanes, and nothing at all in any other. Each lasts 3 tournaments and costs about 20% of a champion's prize per tournament: $276K apiece at Masters level.</span>
       ]} />
-      <ChipRows rows={GEAR.filter(function (g) { return !g.basic; }).map(function (g) { return { k: g.id, name: g.icon + " " + g.name, sub: "Lasts " + g.uses + " · differs in " + Object.keys(g.cond || {}).map(function (c) { return (CONDITIONS[c] || {}).icon; }).join(" "), list: effectsOf(g.fx) }; })} />
+      <ChipRows rows={GEAR.filter(function (g) { return !g.basic && !g.made; }).map(function (g) { return { k: g.id, name: g.icon + " " + g.name, sub: "Lasts " + g.uses + " · made for " + g.lanes.map(function (c) { return CONDITIONS[c].icon + " " + CONDITIONS[c].name; }).join(", "), list: effectsOf(Object.assign({}, g.fx, g.cond[g.lanes[0]])) }; })} />
     </>);
 
     case "fitness": return (<>
@@ -291,6 +292,7 @@ function body(id) {
         <span key="d"><B>Fitness only comes back between tournaments:</B> 36% of whatever is missing comes back after every tournament, plus about 0.5% per level of 🔋 <B>Bounce-back</B> (each level a little less than the one before). A **rest week** brings back 75% of what's missing (and double the Bounce-back): tap **😴 Rest this week** at the bottom of the tournament list, or skip a Grand Slam you can't enter. You score no points that week and last season's points for it drop off. Only part comes back, so tiredness builds up: a rider who goes deep every week without a break sits around half, and someone on tour is nearly always tired.</span>,
         <span key="e"><B>🔋 Bounce-back</B> is the sixth stat (0–20). Unlike the others it counts on its own, not against your opponent.</span>,
         <span key="f"><B>Physio staff</B> (Train tab, as the week's one investment): 👩‍⚕️ Nurse Nellie +25% granny, 🩺 Dr. Featherby the rooster chiropractor +25% rooster, 🛁 a spa weekend at Bingo-on-Sea +14% both — straight away.</span>,
+        <span key="h"><B>Season contract</B> (Train tab): hire Nurse Nellie for the granny <B>or</B> Dr. Featherby for the rooster until the season ends. Every week, played or rested, that side gets back another 16% of what it's missing, and its injuries heal a tournament sooner. One contract a season; it doesn't use the week's investment. It costs about 1.5 champion's prizes for a full season ($690K at Masters level), less for every week already gone. Rivals can hire too.</span>,
         <span key="i"><B>Injuries:</B> ride on under 35% and every match risks one (up to 10% a match at 0). An injury knocks 2–3 levels off one or two stats for 2–3 tournaments: 🦵 pulled hamstring (Reflexes), 💪 jouster's elbow (Aim), 🪑 creaky back (Stubbornness), 🐾 sprained claw (Steady Stride), 🪽 pulled wing (Stamina), 🦴 bruised wishbone (both rooster stats). Physio on that side shortens it by a tournament.</span>,
         <span key="sf">The Season Finals tire you too.</span>,
         <span key="g">Every rider on tour plays by the same fitness rules.</span>
@@ -306,6 +308,7 @@ function body(id) {
         ["🩺 Physio", "Fitness back now, injuries heal a tournament sooner (Train tab)", "12–18% of a champion's prize"],
         ["🧬 Pedigree certificate", "On sale once the rooster's Stamina (less speed-up) or Steady Stride (bigger gold) starts to age. Each certificate raises the highest level you can train both to by 2 (+2, +4, +6), on top of their age ceilings", "$250K, $1M, $3M"]
       ]} />
+      <P>Two things don't use the weekly investment: lances and saddles (Get ready screen), and the season contract with the nurse or the chiropractor (Train tab, about 1.5 champion's prizes for a full season).</P>
       <P>The world leaderboard counts everything you've ever earned, so spending never costs you places there.</P>
     </>);
 

@@ -10,9 +10,9 @@
    little less than the one before, like every stat; it counts on its own, not against the opponent). So tiredness
    builds up week after week: a rider who goes deep every week ends up around half, and has to choose between resting,
    the physio and riding on tired. A week of rest (skip a tournament, or a Slam you don't play) brings back 75%. Ride on under 35% and every match risks an injury.
-   The physio staff (one booking per week, as the weekly investment) adds more on top. */
+   The physio staff (one booking per week, as the weekly investment) adds more on top, and so does a season contract. */
 
-import { TIERS } from "../models/constants";
+import { TIERS, TOTAL_EVENTS } from "../models/constants";
 
 export var COST = { g: 3.4, r: 4.0 }; /* per set ridden */
 export var BASE_RECOVERY = 0, MISSING_SHARE = 0.36, REST_SHARE = 0.75, PER_BOUNCE = 0.5;
@@ -25,6 +25,23 @@ export var STAFF = [
   { id: "doctor", icon: "🩺", name: "Dr. Featherby, rooster chiropractor", sub: "One crack of the wishbone and he's strutting again.", g: 0, r: 25, priceMul: 0.12 },
   { id: "spa", icon: "🛁", name: "Spa weekend at Bingo-on-Sea", sub: "Mud baths for her, a dust bath for him, bingo for both.", g: 14, r: 14, priceMul: 0.18 }
 ];
+
+/* ── Season contracts ── the nurse or the chiropractor hired until the season ends: every week, played or rested, her side
+   gets back an extra 16% of what it's missing, and its injuries heal a tournament sooner. No weekly booking is used up.
+   The price is 1.5 champion's prizes for a whole season, less for every week already gone. One contract a season,
+   the nurse or the chiropractor: with both, the best rider was never tired and hardly ever lost (measured over 18 seasons).
+   Rivals hire by the same rule. Kept on the rider as staff: { s: season, g: 1 } or { s, r: 1 }. */
+export var CARE_SHARE = 0.16, CONTRACT_MUL = 1.5;
+export var CONTRACTS = [
+  { id: "nurse", side: "g", icon: "👩‍⚕️", name: "Nurse Nellie, all season", who: "granny" },
+  { id: "doctor", side: "r", icon: "🩺", name: "Dr. Featherby, all season", who: "rooster" }
+];
+export function careOf(p, sNum) { var c = p && p.staff; return c && c.s === sNum ? { g: c.g ? 1 : 0, r: c.r ? 1 : 0 } : { g: 0, r: 0 }; }
+export function signContract(p, sNum, side) { var c = careOf(p, sNum); if (c.g || c.r) return p.staff; var o = { s: sNum }; o[side] = 1; return o; }
+export function contractPrice(tier, weeksLeft) {
+  var t = TIERS[Math.max(0, Math.min(4, tier))], c = t.money.reduce(function (a, b) { return a + b; }, 0) * CONTRACT_MUL * Math.max(1, weeksLeft) / TOTAL_EVENTS;
+  var m = c >= 100000 ? 5000 : c >= 10000 ? 500 : 50; return Math.max(m, Math.round(c / m) * m);
+}
 
 function clamp(x) { return Math.max(0, Math.min(100, Math.round(x))); }
 
@@ -47,10 +64,11 @@ export function tierBo(ti) { return (TIERS[ti] && TIERS[ti].bo) || 3; }
 export function afterMatches(f, n, bo) { var c = matchCost(bo); return { g: clamp(f.g - c.g * n), r: clamp(f.r - c.r * n) }; }
 
 /* Between tournaments: partial recovery, double on a week off */
-export function recoveryOf(bounce, rested, v) { return BASE_RECOVERY + (rested ? REST_SHARE : MISSING_SHARE) * (100 - (v == null ? 100 : v)) + PER_BOUNCE * bounceLv(bounce) * (rested ? 2 : 1); }
+/* care = 1 when that side has a season contract */
+export function recoveryOf(bounce, rested, v, care) { return BASE_RECOVERY + ((rested ? REST_SHARE : MISSING_SHARE) + (care ? CARE_SHARE : 0)) * (100 - (v == null ? 100 : v)) + PER_BOUNCE * bounceLv(bounce) * (rested ? 2 : 1); }
 /* A rival this worn out sits the week out to recover (same rule the player can choose) */
 export function resting(p) { var f = fitOf(p); return Math.min(f.g, f.r) < INJURY_LINE; }
-export function recover(f, bounce, rested) { return { g: clamp(f.g + recoveryOf(bounce, rested, f.g)), r: clamp(f.r + recoveryOf(bounce, rested, f.r)) }; }
+export function recover(f, bounce, rested, care) { care = care || {}; return { g: clamp(f.g + recoveryOf(bounce, rested, f.g, care.g)), r: clamp(f.r + recoveryOf(bounce, rested, f.r, care.r)) }; }
 
 /* ── Injuries ── Under 35% a match can injure you: the lower the meter, the likelier (up to 10% a match at 0).
    An injury knocks a few levels off one or two stats for a few tournaments. */
