@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { syncAchievements, saveGameToCloud, loadGameFromCloud } from "./firebase";
 import { playTitle, playRankUp, isMuted, setMuted } from "./sounds";
-import { isMusicOn, setMusicOn } from "./music";
+import { isMusicOn, setMusicOn, loadOpening } from "./music";
 import { getStudioMode, setStudioMode } from "./engine/commentary";
 import { isAdsOn, setAdsOn, shouldShowAdOnTab, nextAd } from "./engine/ads";
 import AdPopup from "./components/AdPopup";
@@ -227,9 +227,9 @@ export default function Arena(props) {
   /* The tournament picked, waiting in the locker/shop screen until the kit is confirmed */
   var _prep = useState(null), prep = _prep[0], setPrep = _prep[1];
   var _op = useState(null), opening = _op[0], setOpening = _op[1]; /* the opening of a big tournament, while it plays */
-  useEffect(function () { if (prep && prep.tier >= 3 && prep.tier <= 5) fetchArt(arenaName(prep.tier, prep.ev ? prep.ev.cond : "classic", prep.ev ? prep.ev.name : TIERS[prep.tier].name), prep.tier, [], 0, openingArt(prep.tier)); }, [prep]);
+  useEffect(function () { if (prep && prep.tier >= 3 && prep.tier <= 5) loadOpening(prep.tier), fetchArt(arenaName(prep.tier, prep.ev ? prep.ev.cond : "classic", prep.ev ? prep.ev.name : TIERS[prep.tier].name), prep.tier, [], 0, openingArt(prep.tier)); }, [prep]);
   var toFinals = !!(S && S.cal && S.calIdx >= S.cal.length);
-  useEffect(function () { if (toFinals && pRankOf(S) <= 16) fetchArt(arenaName(6), 6, [], 0, openingArt(6)); }, [toFinals]);
+  useEffect(function () { if (toFinals && pRankOf(S) <= 16) loadOpening(6), fetchArt(arenaName(6), 6, [], 0, openingArt(6)); }, [toFinals]);
   var _help = useState(false), showHelp = _help[0], setHelp = _help[1];
   var fileRef = useRef(null);
 

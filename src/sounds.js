@@ -4,7 +4,7 @@
 let audioCtx = null;
 let muted = typeof localStorage !== "undefined" && localStorage.getItem("arena-muted") === "true";
 
-function getCtx() {
+export function getCtx() {
   if (!audioCtx) {
     try {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();

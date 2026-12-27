@@ -18,7 +18,7 @@ import { Face, paletteFor } from "./Rider";
 import { portraitSrc } from "./artSprites";
 import { HN, HC } from "../models/constants";
 import { openingLines, openingCuts } from "../engine/entrance";
-import { enterMatch, leaveMatch } from "../music";
+import { enterMatch, leaveMatch, loadOpening, startOpening, stopOpening, openingPlaying } from "../music";
 import { playWhoosh, playCrowdRoar, playImpact, playFloodlight, playCluck, playHeartbeat, playFanfare, playDrum, playClang, playPaperFold, playTick } from "../sounds";
 
 const { useState, useEffect, useRef, useMemo } = React;
@@ -32,6 +32,8 @@ var BEATS = {
   5: [2.7, 3.8, 5.3, 6.8, 8.3, 9.2, 14.6],
   6: [2.3, 4.3, 7.1, 9.6, 10.6, 12.8, 18.6, 19.4, 25.5]
 };
+/* the moment everything lights up, where the tune's hit belongs */
+var CLIMAX = { 3: BEATS[3][3], 4: BEATS[4][1], 5: BEATS[5][5], 6: BEATS[6][7] };
 var LINES = { 3: ["crowd"], 4: ["forge", "fire"], 5: ["climb", "print"], 6: ["sixteen", "climb", "draw", "last", "print"] };
 /* each Slam: its colours and weather, how dark it gets for the fireworks, where the wide shot looks (view), and three looks around
    the painted place: from and to are [x, y] as shares of the picture and the zoom, with a word for each */
@@ -68,6 +70,8 @@ function useCues(list, on) {
     return function () { T.forEach(clearTimeout); };
   }, [on]);
 }
+/* the synthesized call to arms, only when the real tune isn't there to do it (music off, or not loaded) */
+function fanfare(level) { if (!openingPlaying()) playFanfare(level); }
 var FILL = { position: "absolute", inset: 0 };
 
 /* ── the pieces ── */
@@ -220,7 +224,7 @@ function useCount(from, to) {
 var PANEL = [["#e11d48", "#be123c"], ["#f59e0b", "#d97706"], ["#0d9488", "#0f766e"]];
 function Five(props) {
   var b = props.beat, W = props.W, H = props.H, B = BEATS[3], cut = b >= 1 && b <= 3 ? b - 1 : -1, L = Math.min(W * 0.95, H * 0.55), cuts = props.cuts, wide = W > H;
-  useCues([[0.1, playWhoosh], [0.55, function () { playImpact(true); playClang(); vibrate([60]); }], [B[0], playDrum], [B[1], playDrum], [B[2], playDrum], [B[3] - 0.3, playWhoosh], [B[3], function () { playCrowdRoar(); playFanfare(1); }], [B[3] + 0.5, function () { playImpact(true); vibrate([40]); }]], props.on);
+  useCues([[0.1, playWhoosh], [0.55, function () { playImpact(true); playClang(); vibrate([60]); }], [B[0], playDrum], [B[1], playDrum], [B[2], playDrum], [B[3] - 0.3, playWhoosh], [B[3], function () { playCrowdRoar(); fanfare(1); }], [B[3] + 0.5, function () { playImpact(true); vibrate([40]); }]], props.on);
   var cues = useMemo(function () { return [{ t: B[3] + 0.35, k: "cannon", x: 0, y: 0.72, c: ["#a78bfa", "#fbbf24", "#ffffff", "#22d3ee"], n: 70 }, { t: B[3] + 0.35, k: "cannon", x: 1, y: 0.72, c: ["#a78bfa", "#fbbf24", "#ffffff", "#22d3ee"], n: 70 }]; }, []);
   return (<Jolt at={[0.55, B[3] + 0.5]}>
     {b < 1 && (<React.Fragment><Rays W={W} H={H} a="#7c3aed" b="#5b21b6" y={0.46} turn={24} />
@@ -253,7 +257,7 @@ function Thing(props) {
 function Masters(props) {
   var b = props.beat, W = props.W, H = props.H, B = BEATS[4], hw = Math.min(W * 0.94, H * 0.55), cs = Math.min(W * 0.66, H * 0.36), HIT = [0.1, 0.62, 1.0, 1.55];
   useCues([[0.2, function () { playDrum(true); }], [1.0, function () { playDrum(true); }], [1.8, function () { playDrum(true); }]].concat(HIT.map(function (d, i) { return [B[0] + d + 0.18, function () { if (i === 1 || i === 2) playClang(); else playImpact(true); vibrate([50]); }]; }),
-    [[B[1], function () { playFloodlight(); playCrowdRoar(); playFanfare(2); }], [B[1] + 0.6, function () { playImpact(true); vibrate([60, 30, 60]); }]]), props.on);
+    [[B[1], function () { playFloodlight(); playCrowdRoar(); fanfare(2); }], [B[1] + 0.6, function () { playImpact(true); vibrate([60, 30, 60]); }]]), props.on);
   var cues = useMemo(function () {
     var out = [{ t: 0, k: "flies", c: ["#fb923c", "#fbbf24"], n: 44, d: 4 }];
     out = out.concat(flames(B[0] + 0.28, [0.05, 0.95], { y: 0.98, s: 1.1, d: 0.35 }), flames(B[0] + 0.8, [0.05], { y: 0.98, s: 1, d: 0.3 }), flames(B[0] + 1.18, [0.95], { y: 0.98, s: 1, d: 0.3 }), flames(B[0] + 1.73, [0.05, 0.25, 0.75, 0.95], { y: 0.98, s: 1.35, d: 0.55 }));
@@ -284,7 +288,7 @@ function Glint(props) {
 function Slam(props) {
   var b = props.beat, W = props.W, H = props.H, B = BEATS[5], key = (props.arena || {}).key, S = SLAMS[key] || SLAMS["slam-coop"], place = SLAMS[key] ? key : "slam-coop", look = b >= 2 && b <= 4 ? S.looks[b - 2] : null, paper = S.paper || GOLD.concat(S.c);
   useCues([[0.15, playWhoosh], [0.55, playPaperFold]].concat([0.8, 1.0, 1.2, 1.4, 1.65].map(function (t) { return [t, playTick]; }), [[B[0] + 0.12, function () { playImpact(true); vibrate([70]); }], [B[1], function () { playPaperFold(); playWhoosh(); }], [B[1] + 0.35, function () { playDrum(true); }], [B[2], function () { playDrum(true); }], [B[3], function () { playDrum(true); }],
-    [B[4] + 0.15, playHeartbeat], [B[5], function () { playFloodlight(); playFanfare(3); playCrowdRoar(); }], [B[5] + 0.55, function () { playImpact(true); vibrate([60, 40, 100]); }], [B[5] + 1.6, playCluck], [B[5] + 2.6, playCrowdRoar]]), props.on);
+    [B[4] + 0.15, playHeartbeat], [B[5], function () { playFloodlight(); fanfare(3); playCrowdRoar(); }], [B[5] + 0.55, function () { playImpact(true); vibrate([60, 40, 100]); }], [B[5] + 1.6, playCluck], [B[5] + 2.6, playCrowdRoar]]), props.on);
   var cues = useMemo(function () {
     var t = B[5], end = B[6], out = [];
     if (S.line === "swamp") out.push({ t: B[1] + 0.4, k: "flies", c: ["#d9f99d", "#a3e635"], n: 40, d: 8 });
@@ -317,7 +321,7 @@ function Finals(props) {
   useCues([[0.1, playHeartbeat], [1.2, playHeartbeat], [B[0], function () { playDrum(true); vibrate([50]); }], [B[0] + 1, playHeartbeat]].concat([0, 1, 2, 3].map(function (i) { return [B[1] + i * QUICK, function () { playDrum(true); }]; }),
     [[B[2], playWhoosh], [B[2] + 0.45, playPaperFold], [B[3] + 0.12, function () { playImpact(true); vibrate([70]); }], [B[4], function () { playPaperFold(); playWhoosh(); }]], [0, 1, 2, 3].map(function (i) { return [B[4] + 0.4 + i * 0.35, function () { playImpact(true); vibrate([40]); }]; }),
     [[B[5], playWhoosh]], Array.from({ length: 15 }).map(function (_, i) { return [lit0 + i * STEP, function () { playDrum(i % 4 === 3); }]; }), [[meAt, function () { playImpact(true); playCrowdRoar(); vibrate([40, 40, 80]); }]],
-    [[B[6] + 0.1, playHeartbeat], [B[7], function () { playFanfare(4); playFloodlight(); playCrowdRoar(); }], [B[7] + 0.7, function () { playImpact(true); vibrate([50, 40, 50, 40, 120]); }], [B[7] + 2.6, playCrowdRoar], [B[7] + 4.4, playCrowdRoar]]), props.on);
+    [[B[6] + 0.1, playHeartbeat], [B[7], function () { fanfare(4); playFloodlight(); playCrowdRoar(); }], [B[7] + 0.7, function () { playImpact(true); vibrate([50, 40, 50, 40, 120]); }], [B[7] + 2.6, playCrowdRoar], [B[7] + 4.4, playCrowdRoar]]), props.on);
   var cues = useMemo(function () {
     var out = [{ t: 0, k: "flies", c: ["#fde68a", "#fbbf24"], n: 34, d: 5 }], C = GOLD.concat(["#e879f9", "#38bdf8"]), t = B[7], end = B[8], i;
     HC.forEach(function (c, i) { out = out.concat(flames(B[4] + 0.5 + i * 0.35, [(i + 0.5) / 4], { y: 0.98, s: 1.15, d: 0.55, c: [c, c, c, "#1c1208"] })); });
@@ -388,15 +392,16 @@ export default function TournamentOpening(props) {
   function finish() { if (done.current) return; done.current = true; onDone.current(); }
   /* the menu tune steps aside for the show, exactly as it does for a match (and stays away if a match follows at once) */
   useEffect(function () { enterMatch(); return leaveMatch; }, []);
-  /* the clock starts once the pictures are here (two seconds at most on a slow line) */
+  /* the clock starts once the pictures and the tune are here (two seconds at most on a slow line) */
   var _rd = useState(false), ready = _rd[0], setReady = _rd[1];
   useEffect(function () {
     var on = true;
-    fetchArt(props.arena, tier, [], 2000, openingArt(tier).concat([].concat.apply([], groups).filter(function (p) { return p.palette.art; }).map(function (p) { return portraitSrc(p.palette.art); }))).then(function () { if (on) setReady(true); });
+    Promise.all([fetchArt(props.arena, tier, [], 2000, openingArt(tier).concat([].concat.apply([], groups).filter(function (p) { return p.palette.art; }).map(function (p) { return portraitSrc(p.palette.art); }))), Promise.race([loadOpening(tier), new Promise(function (ok) { setTimeout(ok, 2000); })])]).then(function () { if (on) setReady(true); });
     function hit(e) { if ((e.code === "Space" || e.key === "Enter" || e.key === "Escape") && !e.repeat) { e.preventDefault(); e.stopPropagation(); if (Date.now() - born.current > 600) finish(); } }
     window.addEventListener("keydown", hit, true);
     return function () { on = false; window.removeEventListener("keydown", hit, true); };
   }, []);
+  useEffect(function () { if (!ready) return; startOpening(tier, CLIMAX[tier]); return function () { stopOpening(1.2); }; }, [ready]);
   var beat = useBeats(BEATS[tier], ready, finish), Show = { 3: Five, 4: Masters, 5: Slam, 6: Finals }[tier];
   return createPortal(
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }} onPointerDown={function () { if (Date.now() - born.current > 600) finish(); }}

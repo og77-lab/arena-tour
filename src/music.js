@@ -3,6 +3,9 @@
 //   menu   — the screens around the match; fades out while a match is on screen
 //   battle — only the match itself: starts when the opening animation ends, fades out when the match is decided
 //   gala   — "Glory and Gravy", only during the end-of-season gala (menu music steps aside, then comes back)
+//   opening — a tournament's title sequence: one tune per level, its big hit landing on the picture's
+
+import { getCtx } from "./sounds";
 
 var VOLUME = 0.35, FADE_MS = 900, GAP_MS = 1500;
 var KEY_ON = "arena-music";
@@ -102,13 +105,58 @@ export function stopBattle() { if (battle.want) { battle.want = false; battle.dr
 export function enterGala() { menu.want = false; menu.sync(); gala.want = true; gala.sync(); }
 export function leaveGala() { gala.want = false; gala.drop(); if (matchDepth === 0) { menu.want = true; menu.sync(); } }
 
+/* ── The title sequences ── by tier: the file, and the second in it where the whole band comes in. Played through Web Audio
+   (decoded beforehand), because an <audio> element can start late on phones and the hit has to meet the picture. */
+var OPENINGS = {
+  3: { src: "/music/opening-500.mp3", hit: 3.62 },
+  4: { src: "/music/opening-masters.mp3", hit: 4.98 },
+  5: { src: "/music/opening-slam.mp3", hit: 8.25 },
+  6: { src: "/music/opening-finals.mp3", hit: 17.85 }
+};
+var OPENING_VOLUME = 0.5, opening = null;   /* opening: { src, gain } while one plays */
+/* Fetch and decode ahead of time; resolves to null (and may be asked again) if it can't */
+export function loadOpening(tier) {
+  var o = OPENINGS[tier];
+  if (!o || !enabled || typeof fetch === "undefined") return Promise.resolve(null);
+  if (!o.wait) o.wait = fetch(o.src).then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }).then(function (b) {
+    var ctx = getCtx(); if (!ctx) throw new Error("no audio");
+    return new Promise(function (ok, no) { ctx.decodeAudioData(b, ok, no); });
+  }).then(function (d) { o.buffer = d; return d; }).catch(function () { o.wait = null; return null; });
+  return o.wait;
+}
+/* Start now, so that the tune's hit comes `cue` seconds from now: a late hit is brought forward by skipping into the
+   tune, an early one by waiting. Not loaded in time: the show goes on with its own sounds. */
+export function startOpening(tier, cue) {
+  stopOpening(0.05);
+  var o = OPENINGS[tier], ctx = enabled && !hidden() && o && o.buffer ? getCtx() : null;
+  if (!ctx) return;
+  try {
+    var src = ctx.createBufferSource(), gain = ctx.createGain(), t = ctx.currentTime, lead = cue - o.hit;
+    src.buffer = o.buffer; src.connect(gain); gain.connect(ctx.destination);
+    var at = t + Math.max(0, lead);
+    gain.gain.setValueAtTime(0, at); gain.gain.linearRampToValueAtTime(OPENING_VOLUME, at + 0.04);
+    src.start(at, Math.max(0, -lead));
+    var me = opening = { src: src, gain: gain };
+    src.onended = function () { if (opening === me) opening = null; };
+  } catch (e) { opening = null; }
+}
+export function stopOpening(seconds) {
+  var o = opening; if (!o) return; opening = null;
+  try {
+    var t = getCtx().currentTime, g = o.gain.gain, v = g.value, s = seconds || 1;
+    g.cancelScheduledValues(0); g.setValueAtTime(v, t); g.linearRampToValueAtTime(0, t + s);
+    o.src.stop(t + s + 0.05);
+  } catch (e) {}
+}
+export function openingPlaying() { return !!opening; }
+
 /* First tap/key anywhere unlocks audio; music pauses while the app is in the background */
 if (typeof window !== "undefined") {
   var unlock = function () { if (unlocked) return; unlocked = true; syncAll(); };
   window.addEventListener("pointerdown", unlock, true);
   window.addEventListener("keydown", unlock, true);
   document.addEventListener("visibilitychange", function () {
-    if (hidden()) { [menu, battle, gala].forEach(function (c) { if (c.audio) c.audio.pause(); }); } else syncAll();
+    if (hidden()) { stopOpening(0.1); [menu, battle, gala].forEach(function (c) { if (c.audio) c.audio.pause(); }); } else syncAll();
   });
   /* Read-only peek and a skip, for debugging from the console */
   window.__gjMusic = function () { return { enabled: enabled, unlocked: unlocked, menu: menu.peek(), battle: battle.peek(), gala: gala.peek() }; };
