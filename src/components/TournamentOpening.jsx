@@ -18,6 +18,7 @@ import { Face, paletteFor } from "./Rider";
 import { portraitSrc } from "./artSprites";
 import { HN, HC } from "../models/constants";
 import { openingLines, openingCuts } from "../engine/entrance";
+import { enterMatch, leaveMatch } from "../music";
 import { playWhoosh, playCrowdRoar, playImpact, playFloodlight, playCluck, playHeartbeat, playFanfare, playDrum, playClang, playPaperFold, playTick } from "../sounds";
 
 const { useState, useEffect, useRef, useMemo } = React;
@@ -385,6 +386,8 @@ export default function TournamentOpening(props) {
   var groups = useMemo(function () { return (props.groups || []).map(function (g) { return g.map(function (p) { return Object.assign({}, p, { palette: p.palette || paletteFor(p.id, p.rank) }); }); }); }, []);
   var done = useRef(false), born = useRef(Date.now()), onDone = useRef(props.onDone); onDone.current = props.onDone;
   function finish() { if (done.current) return; done.current = true; onDone.current(); }
+  /* the menu tune steps aside for the show, exactly as it does for a match (and stays away if a match follows at once) */
+  useEffect(function () { enterMatch(); return leaveMatch; }, []);
   /* the clock starts once the pictures are here (two seconds at most on a slow line) */
   var _rd = useState(false), ready = _rd[0], setReady = _rd[1];
   useEffect(function () {
