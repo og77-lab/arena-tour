@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, Suspense, lazy } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
@@ -20,8 +20,12 @@ fitScale();
 window.addEventListener('resize', fitScale);
 window.addEventListener('orientationchange', fitScale);
 
+/* ?openings on the address: the tournament title sequences on buttons, instead of the game */
+const OpeningsPreview = lazy(() => import('./components/OpeningsPreview.jsx'))
+const previewOpenings = new URLSearchParams(window.location.search).has('openings')
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <App />
+    {previewOpenings ? <Suspense fallback={null}><OpeningsPreview /></Suspense> : <App />}
   </StrictMode>,
 )
