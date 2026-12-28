@@ -112,12 +112,12 @@ function fill(t, v) { return t.replace(/\{(\w+)\}/g, function (_, k) { return v[
 
 export function foeLine(id) { return fill(fresh(ANYONE, BY_TRAIT[trait(id)]), { R: roosterName(id) }); }
 export function yourLine(rooster) { return fill(fresh(rooster ? YOURS : YOURS.filter(function (t) { return t.indexOf("{R}") < 0; })), { R: rooster }); }
-/* The quick cuts of a Tour 500 opening: a picture and what is to be said about it. A lance, a saddle and one more, the ones shown longest ago */
+/* The quick cuts of a Tour 500 opening: a picture and what is to be said about it. Two lances, two saddles and two more, the ones shown longest ago */
 var CUTS = { "No brakes": "saddle-rocking", "Very pointy": "lance-needle", "Yesterday's bread": "lance-baguette", "Hand-knitted": "saddle-teacosy", "Unpaid": "rooster", "No insurance": "saddle-skates", "One size, sadly": "hat", "Also sweeps": "lance-broom",
   "Seven hips ago": "saddle-racing", "Older than radio": "lance-oak", "Still damp": "saddle-foam", "Bends. She doesn't.": "lance-bamboo" };
 export function openingCuts() {
   var used = {};
-  return [/^lance/, /^saddle/, /^(rooster|hat|saddle)/].map(function (kind) { var t = fresh(Object.keys(CUTS).filter(function (k) { return kind.test(CUTS[k]) && !used[k]; })); used[t] = 1; return { text: t, art: CUTS[t] }; });
+  return [/^lance/, /^saddle/, /^(rooster|hat)/, /^lance/, /^saddle/, /^(rooster|hat|saddle)/].map(function (kind) { var t = fresh(Object.keys(CUTS).filter(function (k) { return kind.test(CUTS[k]) && !used[k]; })); used[t] = 1; return { text: t, art: CUTS[t] }; });
 }
 
 /* which: the scenes this opening has; v: event, riders, slam (its own lines come first, then those for any Slam) */

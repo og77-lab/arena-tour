@@ -1,8 +1,8 @@
 /* ═══ TournamentOpening ═══ The title sequence, once, as a big event begins; a tap skips it. It is about the event, so no
    rider parades in it: painted objects, lettering, places and light (only the Season Finals shows its sixteen, as portraits). Each level is its own film and burns more than the last:
-   Tour 500 (6.6 s)      a sports programme: two lances meet, three quick cuts, the name over a full stand, confetti.
-   Masters (9 s)         the golden helmet in the dark, then the crest put together blow by blow between columns of fire.
-   Grand Slam (14.6 s)   her ticket, with the road that paid for it in her own numbers; it is stamped and torn, and behind it
+   Tour 500 (13.9 s)     a sports programme: two lances meet, six quick cuts, the name over a full stand, confetti.
+   Masters (14.2 s)      the golden helmet in the dark, then the crest put together blow by blow between columns of fire.
+   Grand Slam (19.6 s)   her ticket, with the road that paid for it in her own numbers; it is stamped and torn, and behind it
                          is the place itself: three slow looks around it while it is empty, dark, then everything at once.
    Season Finals (25 s)  the trophy, the thousand and the sixteen, the four Slams again, the gold ticket, the banners of the
                          four houses, the sixteen faces lit one by one in their real houses with hers last, and then every
@@ -25,15 +25,16 @@ const { useState, useEffect, useRef, useMemo } = React;
 var GOLD = ["#fbbf24", "#fde68a", "#ffffff"], INK = "#1c1208";
 var ALL = [0.04, 0.15, 0.26, 0.74, 0.85, 0.96], FOUR = [0.05, 0.27, 0.73, 0.95];
 
-/* the seconds at which each scene's beats fall, the last one being the end */
+/* the seconds at which each scene's beats fall, the last one being the end. The first three sit on the beats of their own tune
+   (music.js) and run until it has finished */
 var BEATS = {
-  3: [1.3, 1.95, 2.6, 3.3, 6.6],
-  4: [2.6, 5.1, 9],
-  5: [2.7, 3.8, 5.3, 6.8, 8.3, 9.2, 14.6],
+  3: [2.26, 2.95, 3.64, 4.56, 5.49, 6.43, 7.35, 13.9],
+  4: [4.85, 8.55, 14.2],
+  5: [4.1, 5.24, 7.27, 9.2, 11.33, 12.34, 19.6],
   6: [2.3, 4.3, 7.1, 9.6, 10.6, 12.8, 18.6, 19.4, 25.5]
 };
 /* the moment everything lights up, where the tune's hit belongs */
-var CLIMAX = { 3: BEATS[3][3], 4: BEATS[4][1], 5: BEATS[5][5], 6: BEATS[6][7] };
+var CLIMAX = { 3: BEATS[3][6], 4: BEATS[4][1], 5: BEATS[5][5], 6: BEATS[6][7] };
 var LINES = { 3: ["crowd"], 4: ["forge", "fire"], 5: ["climb", "print"], 6: ["sixteen", "climb", "draw", "last", "print"] };
 /* each Slam: its colours and weather, how dark it gets for the fireworks, where the wide shot looks (view), and three looks around
    the painted place: from and to are [x, y] as shares of the picture and the zoom, with a word for each */
@@ -223,26 +224,26 @@ function useCount(from, to) {
 /* ── Tour 500: the sports programme ── */
 var PANEL = [["#e11d48", "#be123c"], ["#f59e0b", "#d97706"], ["#0d9488", "#0f766e"]];
 function Five(props) {
-  var b = props.beat, W = props.W, H = props.H, B = BEATS[3], cut = b >= 1 && b <= 3 ? b - 1 : -1, L = Math.min(W * 0.95, H * 0.55), cuts = props.cuts, wide = W > H;
-  useCues([[0.1, playWhoosh], [0.55, function () { playImpact(true); playClang(); vibrate([60]); }], [B[0], playDrum], [B[1], playDrum], [B[2], playDrum], [B[3] - 0.3, playWhoosh], [B[3], function () { playCrowdRoar(); fanfare(1); }], [B[3] + 0.5, function () { playImpact(true); vibrate([40]); }]], props.on);
-  var cues = useMemo(function () { return [{ t: B[3] + 0.35, k: "cannon", x: 0, y: 0.72, c: ["#a78bfa", "#fbbf24", "#ffffff", "#22d3ee"], n: 70 }, { t: B[3] + 0.35, k: "cannon", x: 1, y: 0.72, c: ["#a78bfa", "#fbbf24", "#ffffff", "#22d3ee"], n: 70 }]; }, []);
-  return (<Jolt at={[0.55, B[3] + 0.5]}>
+  var b = props.beat, W = props.W, H = props.H, B = BEATS[3], CLASH = 1.45, ON = B[6], LAST = 12.75, cut = b >= 1 && b <= 6 ? b - 1 : -1, L = Math.min(W * 0.95, H * 0.55), cuts = props.cuts, wide = W > H;
+  useCues([[CLASH - 0.45, playWhoosh], [CLASH, function () { playImpact(true); playClang(); vibrate([60]); }]].concat(B.slice(0, 6).map(function (t) { return [t, playDrum]; }), [[ON - 0.3, playWhoosh], [ON, function () { playCrowdRoar(); fanfare(1); }], [ON + 0.5, function () { playImpact(true); vibrate([40]); }], [LAST, function () { playImpact(true); playCrowdRoar(); vibrate([40]); }]]), props.on);
+  var cues = useMemo(function () { return [].concat.apply([], [ON + 0.35, ON + 2.6, LAST].map(function (t) { return [0, 1].map(function (x) { return { t: t, k: "cannon", x: x, y: 0.72, c: ["#a78bfa", "#fbbf24", "#ffffff", "#22d3ee"], n: 70 }; }); })); }, []);
+  return (<Jolt at={[CLASH, ON + 0.5, LAST]}>
     {b < 1 && (<React.Fragment><Rays W={W} H={H} a="#7c3aed" b="#5b21b6" y={0.46} turn={24} />
-      <motion.div initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 0.53, type: "spring", stiffness: 420, damping: 15 }} style={{ position: "absolute", left: W / 2 - L * 0.55, top: H * 0.46 - L * 0.55 }}><Burst size={L * 1.1} c="#fbbf24" /></motion.div>
-      {[0, 1].map(function (i) { var s = i ? 1 : -1; return (<motion.div key={i} initial={{ x: s * W * 1.3 }} animate={{ x: [s * W * 1.3, 0, s * L * 0.12] }} transition={{ duration: 0.85, times: [0, 0.65, 1], ease: ["easeIn", "easeOut"] }} style={{ position: "absolute", left: W / 2 + (i ? 0 : -L * 1.02), top: H * 0.46, width: 0, height: 0 }}>
+      <motion.div initial={{ scale: 0, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: CLASH - 0.02, type: "spring", stiffness: 420, damping: 15 }} style={{ position: "absolute", left: W / 2 - L * 0.55, top: H * 0.46 - L * 0.55 }}><Burst size={L * 1.1} c="#fbbf24" /></motion.div>
+      {[0, 1].map(function (i) { var s = i ? 1 : -1; return (<motion.div key={i} initial={{ x: s * W * 1.3 }} animate={{ x: [s * W * 1.3, s * W * 0.34, s * W * 0.4, 0, s * L * 0.12] }} transition={{ duration: CLASH + 0.35, times: [0, 0.3, CLASH - 0.22, CLASH, CLASH + 0.35].map(function (t) { return t / (CLASH + 0.35); }), ease: ["easeOut", "linear", "easeIn", "easeOut"] }} style={{ position: "absolute", left: W / 2 + (i ? 0 : -L * 1.02), top: H * 0.46, width: 0, height: 0 }}>
         <div style={{ transform: "rotate(" + (i ? 5 : 3) + "deg)", position: "absolute" }}><Lance w={L * 1.02} flip={!!i} name={i ? "lance-broom" : "lance-oak"} /></div></motion.div>); })}
-      <Flash at={0.55} /></React.Fragment>)}
-    {cut >= 0 && (<div key={cut} style={FILL}><Rays W={W} H={H} a={PANEL[cut][0]} b={PANEL[cut][1]} y={0.42} turn={30} />
-      <motion.div initial={{ x: (cut % 2 ? -1 : 1) * W, rotate: cut % 2 ? -25 : 25 }} animate={{ x: [null, 0, (cut % 2 ? 1 : -1) * 16], rotate: [null, 0, cut % 2 ? 3 : -3] }} transition={{ duration: 0.7, times: [0, 0.25, 1], ease: "easeOut" }} style={{ position: "absolute", left: 0, right: 0, top: H * 0.4 }}><Thing art={cuts[cut].art} w={Math.min(W * 0.86, H * 0.5)} /></motion.div>
+      <Flash at={CLASH} /></React.Fragment>)}
+    {cut >= 0 && (<div key={cut} style={FILL}><Rays W={W} H={H} a={PANEL[cut % 3][0]} b={PANEL[cut % 3][1]} y={0.42} turn={30} />
+      <motion.div initial={{ x: (cut % 2 ? -1 : 1) * W, rotate: cut % 2 ? -25 : 25 }} animate={{ x: [null, 0, (cut % 2 ? 1 : -1) * 16], rotate: [null, 0, cut % 2 ? 3 : -3] }} transition={{ duration: 0.92, times: [0, 0.2, 1], ease: "easeOut" }} style={{ position: "absolute", left: 0, right: 0, top: H * 0.4 }}><Thing art={cuts[cut].art} w={Math.min(W * 0.86, H * 0.5)} /></motion.div>
       <motion.div initial={{ scale: 1.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.1, duration: 0.13 }} style={{ position: "absolute", left: 8, right: 8, top: H * 0.66, transform: "none" }}>
         <span style={{ display: "inline-block", padding: "8px 20px 10px", background: "#fffbeb", color: INK, fontFamily: TITLE, fontWeight: 700, fontSize: Math.min(44, (W - 60) / cuts[cut].text.length / 0.54), lineHeight: 1, rotate: cut % 2 ? "3deg" : "-3deg", boxShadow: "0 8px 0 rgba(20,10,4,0.5)" }}>{cuts[cut].text}</span></motion.div></div>)}
-    {b >= 4 && (<React.Fragment><GroundShot arena={props.arena} tier={3} cam={{ x: 0.5, y: 0.27, z: 1.32, z0: 1.05, at: 0.4, dur: 3.8, ease: "easeOut" }} dark={0.1} cheer="wave" />
+    {b >= 7 && (<React.Fragment><GroundShot arena={props.arena} tier={3} cam={{ x: 0.5, y: 0.27, z: 1.32, z0: 1.05, at: 0.4, dur: 6.4, ease: "easeOut" }} dark={0.1} cheer="wave" />
       <div style={{ position: "absolute", left: 0, right: 0, top: wide ? "20%" : "23%", zIndex: 6 }}>
         <Crest id="five" size={Math.min(W * 0.36, H * 0.2)} a="#7c3aed" b="#5b21b6" t={[0.12, 0.2, 0.26, 0.34]} /><div style={{ height: 14 }} />
         <Slam3 text={props.title} W={W} H={H} edge="#6d28d9" max={64} delay={0.42} step={0.02} /><Ribbon color="#7c3aed" delay={0.95}>{"Tour 500, " + props.size + " riders"}</Ribbon></div></React.Fragment>)}
-    <Wipe W={W} H={H} at={B[3]} colors={["#fbbf24", "#7c3aed", "#1c1208"]} />
+    <Wipe W={W} H={H} at={ON} colors={["#fbbf24", "#7c3aed", "#1c1208"]} />
     {props.on && <Pyro cues={cues} />}
-    <Caption color="#a78bfa" text={b >= 4 ? props.lines.crowd : null} />
+    <Caption color="#a78bfa" text={b >= 7 ? props.lines.crowd : null} />
   </Jolt>);
 }
 /* one painted object, centred on its own middle */
@@ -255,22 +256,22 @@ function Thing(props) {
 
 /* ── Masters: gold, dark and fire ── */
 function Masters(props) {
-  var b = props.beat, W = props.W, H = props.H, B = BEATS[4], hw = Math.min(W * 0.94, H * 0.55), cs = Math.min(W * 0.66, H * 0.36), HIT = [0.1, 0.62, 1.0, 1.55];
-  useCues([[0.2, function () { playDrum(true); }], [1.0, function () { playDrum(true); }], [1.8, function () { playDrum(true); }]].concat(HIT.map(function (d, i) { return [B[0] + d + 0.18, function () { if (i === 1 || i === 2) playClang(); else playImpact(true); vibrate([50]); }]; }),
-    [[B[1], function () { playFloodlight(); playCrowdRoar(); fanfare(2); }], [B[1] + 0.6, function () { playImpact(true); vibrate([60, 30, 60]); }]]), props.on);
+  var b = props.beat, W = props.W, H = props.H, B = BEATS[4], hw = Math.min(W * 0.94, H * 0.55), cs = Math.min(W * 0.66, H * 0.36), HIT = [0.07, 0.94, 1.8, 2.66], LAST = 13.45;
+  useCues([[1.63, function () { playDrum(true); }], [3.36, function () { playDrum(true); }]].concat(HIT.map(function (d, i) { return [B[0] + d + 0.18, function () { if (i === 1 || i === 2) playClang(); else playImpact(true); vibrate([50]); }]; }),
+    [[B[1], function () { playFloodlight(); playCrowdRoar(); fanfare(2); }], [B[1] + 0.6, function () { playImpact(true); vibrate([60, 30, 60]); }], [LAST, function () { playImpact(true); playCrowdRoar(); vibrate([60]); }]]), props.on);
   var cues = useMemo(function () {
-    var out = [{ t: 0, k: "flies", c: ["#fb923c", "#fbbf24"], n: 44, d: 4 }];
-    out = out.concat(flames(B[0] + 0.28, [0.05, 0.95], { y: 0.98, s: 1.1, d: 0.35 }), flames(B[0] + 0.8, [0.05], { y: 0.98, s: 1, d: 0.3 }), flames(B[0] + 1.18, [0.95], { y: 0.98, s: 1, d: 0.3 }), flames(B[0] + 1.73, [0.05, 0.25, 0.75, 0.95], { y: 0.98, s: 1.35, d: 0.55 }));
-    [0, 0.6, 1.5, 2.4].forEach(function (d, i) { out = out.concat(flames(B[1] + d + 0.1, i % 2 ? FOUR.slice().reverse() : FOUR, { y: 0.7, gap: i ? 0.07 : 0, s: 1.05, d: 0.5 })); });
-    return out.concat([0, 1].map(function (x) { return { t: B[1] + 0.6, k: "cannon", x: x, y: 0.75, c: ["#f472b6", "#fbbf24", "#ffffff"], n: 55 }; }));
+    var out = [{ t: 0, k: "flies", c: ["#fb923c", "#fbbf24"], n: 44, d: 6 }];
+    out = out.concat(flames(B[0] + HIT[0] + 0.18, [0.05, 0.95], { y: 0.98, s: 1.1, d: 0.35 }), flames(B[0] + HIT[1] + 0.18, [0.05], { y: 0.98, s: 1, d: 0.3 }), flames(B[0] + HIT[2] + 0.18, [0.95], { y: 0.98, s: 1, d: 0.3 }), flames(B[0] + HIT[3] + 0.18, [0.05, 0.25, 0.75, 0.95], { y: 0.98, s: 1.35, d: 0.55 }));
+    [0, 0.85, 1.72, 2.6, 3.45, LAST - B[1] - 0.1].forEach(function (d, i) { out = out.concat(flames(B[1] + d + 0.1, i % 2 ? FOUR.slice().reverse() : FOUR, { y: 0.7, gap: i ? 0.07 : 0, s: 1.05, d: 0.5 })); });
+    return out.concat([0, 1, 2, 3].map(function (i) { return { t: i < 2 ? B[1] + 0.6 : LAST, k: "cannon", x: i % 2, y: 0.75, c: ["#f472b6", "#fbbf24", "#ffffff"], n: 55 }; }));
   }, []);
-  return (<Jolt at={HIT.map(function (d) { return B[0] + d + 0.18; }).concat([B[1] + 0.6])}>
+  return (<Jolt at={HIT.map(function (d) { return B[0] + d + 0.18; }).concat([B[1] + 0.6, LAST])}>
     {b < 1 && (<div style={Object.assign({}, FILL, { background: "radial-gradient(ellipse 70% 42% at 50% 42%,#5b1036,#12040c 75%)" })}>
-      <motion.div initial={{ scale: 1.65, filter: "brightness(0)" }} animate={{ scale: 1, filter: ["brightness(0)", "brightness(0.25)", "brightness(1)"] }} transition={{ duration: 2.5, ease: "easeOut" }} style={{ position: "absolute", left: (W - hw) / 2, top: H * 0.42 - hw * 0.42, width: hw }}>
+      <motion.div initial={{ scale: 1.65, filter: "brightness(0)" }} animate={{ scale: 1, filter: ["brightness(0)", "brightness(0.25)", "brightness(1)"] }} transition={{ duration: 4.6, ease: "easeOut" }} style={{ position: "absolute", left: (W - hw) / 2, top: H * 0.42 - hw * 0.42, width: hw }}>
         <img src="/art/layers/hat-golden-helmet.webp" alt="" style={{ display: "block", width: "100%" }} />
-        <Glint src="/art/layers/hat-golden-helmet.webp" delay={1.5} /></motion.div></div>)}
+        <Glint src="/art/layers/hat-golden-helmet.webp" delay={3.3} /></motion.div></div>)}
     {b === 1 && <Rays W={W} H={H} a="#831843" b="#500724" y={0.42} turn={40} edge="#1a0410" />}
-    {b >= 2 && (<React.Fragment><GroundShot arena={props.arena} tier={4} cam={{ x: 0.5, y: 0.27, z: 1.32, z0: 1.05, at: 0.4, dur: 3.8, ease: "easeOut" }} dark={0.42} cheer="wave" /><Beams on={true} colors={["#f472b6", "#ffffff", "#f472b6", "#ffffff"]} /><Flash /></React.Fragment>)}
+    {b >= 2 && (<React.Fragment><GroundShot arena={props.arena} tier={4} cam={{ x: 0.5, y: 0.27, z: 1.32, z0: 1.05, at: 0.4, dur: 5.4, ease: "easeOut" }} dark={0.42} cheer="wave" /><Beams on={true} colors={["#f472b6", "#ffffff", "#f472b6", "#ffffff"]} /><Flash /></React.Fragment>)}
     {b >= 1 && (<motion.div initial={false} animate={b >= 2 ? { y: -H * 0.17, scale: 0.68 } : { y: 0, scale: 1 }} transition={{ duration: 0.45, ease: "easeInOut" }} style={{ position: "absolute", left: 0, right: 0, top: H * 0.42 - cs * 0.5, zIndex: 6 }}><Crest id="mast" size={cs} a="#db2777" b="#9d174d" t={HIT} /></motion.div>)}
     {b >= 2 && (<div style={{ position: "absolute", left: 0, right: 0, top: H * 0.25 + cs * 0.4, zIndex: 7 }}><Slam3 text={props.title} W={W} H={H} edge="#be185d" max={68} delay={0.35} step={0.025} /><Ribbon color="#db2777" delay={1}>{props.first ? "Your first Masters" : "Masters, " + props.size + " riders"}</Ribbon></div>)}
     {props.on && <Pyro cues={cues} />}
@@ -288,19 +289,19 @@ function Glint(props) {
 function Slam(props) {
   var b = props.beat, W = props.W, H = props.H, B = BEATS[5], key = (props.arena || {}).key, S = SLAMS[key] || SLAMS["slam-coop"], place = SLAMS[key] ? key : "slam-coop", look = b >= 2 && b <= 4 ? S.looks[b - 2] : null, paper = S.paper || GOLD.concat(S.c);
   useCues([[0.15, playWhoosh], [0.55, playPaperFold]].concat([0.8, 1.0, 1.2, 1.4, 1.65].map(function (t) { return [t, playTick]; }), [[B[0] + 0.12, function () { playImpact(true); vibrate([70]); }], [B[1], function () { playPaperFold(); playWhoosh(); }], [B[1] + 0.35, function () { playDrum(true); }], [B[2], function () { playDrum(true); }], [B[3], function () { playDrum(true); }],
-    [B[4] + 0.15, playHeartbeat], [B[5], function () { playFloodlight(); fanfare(3); playCrowdRoar(); }], [B[5] + 0.55, function () { playImpact(true); vibrate([60, 40, 100]); }], [B[5] + 1.6, playCluck], [B[5] + 2.6, playCrowdRoar]]), props.on);
+    [B[4] + 0.15, playHeartbeat], [B[5], function () { playFloodlight(); fanfare(3); playCrowdRoar(); }], [B[5] + 0.55, function () { playImpact(true); vibrate([60, 40, 100]); }], [B[5] + 1.6, playCluck], [B[5] + 2.6, playCrowdRoar], [B[6] - 1.3, function () { playImpact(true); playCrowdRoar(); vibrate([60]); }]]), props.on);
   var cues = useMemo(function () {
     var t = B[5], end = B[6], out = [];
-    if (S.line === "swamp") out.push({ t: B[1] + 0.4, k: "flies", c: ["#d9f99d", "#a3e635"], n: 40, d: 8 });
+    if (S.line === "swamp") out.push({ t: B[1] + 0.4, k: "flies", c: ["#d9f99d", "#a3e635"], n: 40, d: 10 });
     if (S.wind) out.push({ t: B[1] + 0.8, k: "bolt", x: 0.72, y: 0.5 }, { t: B[3] + 0.7, k: "bolt", x: 0.24, y: 0.44 }, { t: t + 1.9, k: "bolt", x: 0.84, y: 0.5 });
-    out = out.concat(flames(t, ALL, { y: 0.7, c: S.fire, s: 1.15, d: 0.7 }), salvo(t + 0.25, end - 1.7, 13, S.c), salvo(end - 1.6, end - 0.9, 5, S.c.concat(["#ffffff"]), { s: 1.3, style: "willow" }), flames(t + 1.5, ALL, { y: 0.7, c: S.fire, gap: 0.08 }), flames(t + 2.8, ALL.slice().reverse(), { y: 0.7, c: S.fire, gap: 0.08 }), flames(end - 1.7, ALL, { y: 0.7, c: S.fire, s: 1.3, d: 0.8 }));
-    out.push({ t: t + 0.4, k: "rain", c: paper, n: 110, d: 4, petal: S.petal, wind: S.wind });
+    out = out.concat(flames(t, ALL, { y: 0.7, c: S.fire, s: 1.15, d: 0.7 }), salvo(t + 0.25, end - 2.4, 17, S.c), salvo(end - 1.72, end - 1.1, 6, S.c.concat(["#ffffff"]), { s: 1.3, style: "willow" }), flames(t + 1.5, ALL, { y: 0.7, c: S.fire, gap: 0.08 }), flames(t + 2.8, ALL.slice().reverse(), { y: 0.7, c: S.fire, gap: 0.08 }), flames(t + 4.1, ALL, { y: 0.7, c: S.fire, gap: 0.08 }), flames(end - 1.3, ALL, { y: 0.7, c: S.fire, s: 1.3, d: 0.8 }));
+    out.push({ t: t + 0.4, k: "rain", c: paper, n: 140, d: 5.5, petal: S.petal, wind: S.wind });
     if (!S.wind) out.push({ t: t + 0.55, k: "cannon", x: 0, y: 0.78, c: paper, n: 50, petal: S.petal }, { t: t + 0.55, k: "cannon", x: 1, y: 0.78, c: paper, n: 50, petal: S.petal });
     return out;
   }, []);
-  return (<Jolt at={[B[0] + 0.12, B[5] + 0.55]}>
+  return (<Jolt at={[B[0] + 0.12, B[5] + 0.55, B[6] - 1.3]}>
     {b < 2 && <Rays W={W} H={H} a={S.ink} b="#140a06" y={0.42} turn={70} edge="#0a0504" />}
-    {look && (<div key={b} style={FILL}><Look place={place} W={W} H={H} from={look[0]} to={look[1]} d={1.7} /><Flash max={0.5} /></div>)}
+    {look && (<div key={b} style={FILL}><Look place={place} W={W} H={H} from={look[0]} to={look[1]} d={2.3} /><Flash max={0.5} /></div>)}
     {look && <Bars W={W} H={H} text={look[2]} color={S.c[0]} />}
     {b < 3 && (<Ticket W={W} H={H} event={props.name} name={props.you} climb={props.climb} print={props.lines.print} edge={S.ink} first={props.first} stamped={b >= 1} torn={b >= 2} />)}
     {b >= 6 && (<React.Fragment><GroundShot arena={props.arena} tier={5} cam={{ x: S.view, y: 0.26, z: 1.24, z0: 1.7, at: 0.4, dur: 2.2 }} dark={S.dusk} cheer="party" /><Beams on={true} colors={[S.c[0], "#ffffff", S.c[2], S.c[0]]} /><Flash />

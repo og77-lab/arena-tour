@@ -105,12 +105,13 @@ export function stopBattle() { if (battle.want) { battle.want = false; battle.dr
 export function enterGala() { menu.want = false; menu.sync(); gala.want = true; gala.sync(); }
 export function leaveGala() { gala.want = false; gala.drop(); if (matchDepth === 0) { menu.want = true; menu.sync(); } }
 
-/* ── The title sequences ── by tier: the file, and the second in it where the whole band comes in. Played through Web Audio
+/* ── The title sequences ── by tier: the file, and the second in it that belongs with the lights coming on (each
+   show is cut to its tune: scenes change on the beat and it ends when the tune does). Played through Web Audio
    (decoded beforehand), because an <audio> element can start late on phones and the hit has to meet the picture. */
 var OPENINGS = {
-  3: { src: "/music/opening-500.mp3", hit: 3.62 },
-  4: { src: "/music/opening-masters.mp3", hit: 4.98 },
-  5: { src: "/music/opening-slam.mp3", hit: 8.25 },
+  3: { src: "/music/opening-500.mp3", hit: 7.35 },
+  4: { src: "/music/opening-masters.mp3", hit: 8.46 },
+  5: { src: "/music/opening-slam.mp3", hit: 12.34 },
   6: { src: "/music/opening-finals.mp3", hit: 17.85 }
 };
 var OPENING_VOLUME = 0.5, opening = null;   /* opening: { src, gain } while one plays */
