@@ -115,7 +115,8 @@ var OPENINGS = {
   3: { src: "/music/opening-500.mp3", hit: 7.35 },
   4: { src: "/music/opening-masters.mp3", hit: 8.46 },
   5: { src: "/music/opening-slam.mp3", hit: 12.34 },
-  6: { src: "/music/opening-finals.mp3", hit: 17.85 }
+  6: { src: "/music/opening-finals.mp3", hit: 17.85 },
+  torch: { src: "/music/opening-torch.mp3", hit: 46.5, vol: 0.42 }   /* the passing of the torch (RetireCeremony): played by filmAt */
 };
 var OPENING_VOLUME = 0.5, opening = null;   /* opening: { src, gain } while one plays */
 /* Fetch and decode ahead of time; resolves to null (and may be asked again) if it can't */
@@ -130,17 +131,17 @@ export function loadOpening(tier) {
 }
 /* Start now, so that the tune's hit comes `cue` seconds from now: a late hit is brought forward by skipping into the
    tune, an early one by waiting. Not loaded in time: the show goes on with its own sounds. */
-export function startOpening(tier, cue) {
-  stopOpening(0.05);
+export function startOpening(tier, cue, soft) {
+  stopOpening(soft || 0.05);
   var o = OPENINGS[tier], ctx = enabled && !hidden() && o && o.buffer ? getCtx() : null;
   if (!ctx) return;
   try {
     var src = ctx.createBufferSource(), gain = ctx.createGain(), t = ctx.currentTime, lead = cue - o.hit;
     src.buffer = o.buffer; src.connect(gain); gain.connect(ctx.destination);
     var at = t + Math.max(0, lead);
-    gain.gain.setValueAtTime(0, at); gain.gain.linearRampToValueAtTime(OPENING_VOLUME, at + 0.04);
+    gain.gain.setValueAtTime(0, at); gain.gain.linearRampToValueAtTime(o.vol || OPENING_VOLUME, at + (soft || 0.04));
     src.start(at, Math.max(0, -lead));
-    var me = opening = { src: src, gain: gain };
+    var me = opening = { src: src, gain: gain, id: tier, zero: at - Math.max(0, -lead) };
     src.onended = function () { if (opening === me) opening = null; };
   } catch (e) { opening = null; }
 }
@@ -151,6 +152,14 @@ export function stopOpening(seconds) {
     g.cancelScheduledValues(0); g.setValueAtTime(v, t); g.linearRampToValueAtTime(0, t + s);
     o.src.stop(t + s + 0.05);
   } catch (e) {}
+}
+/* A film whose scenes can be tapped through: the tune should be `pos` seconds in at this moment (below zero: it starts
+   that much later). Already there: nothing happens. Anywhere else it slides over to the right place. True if it plays. */
+export function filmAt(id, pos) {
+  var o = opening;
+  if (o && o.id === id && Math.abs(getCtx().currentTime - o.zero - pos) < 0.25) return true;
+  startOpening(id, OPENINGS[id].hit - pos, o ? 0.45 : 0);
+  return !!opening;
 }
 export function openingPlaying() { return !!opening; }
 

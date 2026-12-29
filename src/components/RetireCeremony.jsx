@@ -21,15 +21,20 @@ import { TIERS } from "../models/constants";
 import { sh } from "../models/formulas";
 import { careerNumbers } from "../engine/family";
 import CareerRecord from "./CareerRecord";
-import { hushGala } from "../music";
+import { hushGala, loadOpening, filmAt, stopOpening, openingPlaying } from "../music";
 import { playVictoryBig, playTitle, playWhoosh, playClang, playCluck, playDrum, playImpact, playFlame, playHeartbeat, playCrowdRoar, playFanfare, playRankUp } from "../sounds";
 
-const { useState, useEffect, useMemo } = React;
+const { useState, useEffect, useMemo, useRef } = React;
 var GOLD = "#fbbf24", INK = "#1c1208", FILL = { position: "absolute", inset: 0 };
 var ROSES = ["#e11d48", "#f43f5e", "#fda4af", "#be123c", "#fff1f2"], FIRE3 = ["#fbbf24", "#fb923c", "#fde68a"];
 var SLAM_NAMES = ["The Coop Open", "The Swamp Slam", "Wimblehen-on-Wold", "The Gale Cup"];
-/* how long each scene holds, in seconds (the last one waits for you) */
-var LAST_FOR = { first: 5.6, last: 9.6, torch: 12.4 }, PER_LEVEL = 1.75;
+/* The film is cut to its tune, "Passing the Torch" (51.5 s, a bar every 2.05): the music box starts a second into the dawn,
+   the years change on the bar, the arena waits through the quiet part and rises with the drums, the grannies come out on
+   the beat, and the flame lands on the last great hit. HOLD: how long each scene lasts (the wall waits for you);
+   TUNE: where the tune is when a scene begins. A shorter career has fewer years to show, and the tune slides ahead. */
+var BAR = 2.055, PER_LEVEL = BAR, HOLD = { first: 5.49, last: 23.6, torch: 10.6 }, TUNE = { first: -1, years: 4.49, last: 17.3, torch: 40.9 };
+/* our own fanfares stay out of the tune's way */
+function brass(play) { return function () { if (!openingPlaying()) play(); }; }
 
 function plural(n, w) { return n.toLocaleString() + " " + w + (n === 1 ? "" : "s"); }
 
@@ -94,7 +99,7 @@ function First(props) {
   useClock([[0.7, playCluck], [2.5, function () { playImpact(false); }], [4.4, playCluck]]);
   return (<div style={FILL}>
     <div style={Object.assign({}, FILL, { filter: "sepia(0.55) saturate(0.8) brightness(1.02)" })}>
-      <GroundShot arena={arenaName(0, "green", "The Allotment Open")} tier={0} empty={true} cam={{ x: 0.5, y: 0.5, z: 1.16, z0: 1, at: 0.5, dur: 5.6, ease: "linear" }} />
+      <GroundShot arena={arenaName(0, "green", "The Allotment Open")} tier={0} empty={true} cam={{ x: 0.5, y: 0.5, z: 1.16, z0: 1, at: 0.5, dur: HOLD.first, ease: "linear" }} />
       <Stand palette={withKit(props.look, null)} x={W * 0.5} up={H * 0.15} width={rw} />
     </div>
     <div aria-hidden style={Object.assign({}, FILL, { background: "radial-gradient(ellipse 90% 70% at 50% 52%,transparent 45%,rgba(60,30,8,0.55) 100%)" })} />
@@ -140,21 +145,30 @@ function Lines(props) {
     {[0.56, 0.63, 0.7, 0.77, 0.84, 0.92].map(function (y, i) { return (<div key={i} style={{ position: "absolute", left: 0, top: y * 100 + "%", width: props.W * (0.3 + (i % 3) * 0.16), height: 3 + (i % 3) * 2, borderRadius: 4, background: "rgba(255,251,235,0.55)", animation: "yearsRun " + (0.42 + (i % 4) * 0.09) + "s linear " + (-i * 0.13) + "s infinite" }} />); })}</div>);
 }
 
-/* ── 3. one last bow ── */
+/* ── 3. one last bow ── the stands hold their breath while she rides out; the drums bring the lights up; then the grannies
+   she met most often come out one at a time, each with something to say; and everyone gets on their feet */
+var RISE = 3, STATS = 5, SALUTE = 7.77, EACH = 3.08, FEET = 20.1;
+function salute(g, i) {
+  var nm = sh(g.name), sc = g.w + "–" + (g.n - g.w), met = g.n === 1 ? "once" : g.n + " times";
+  if (g.rival) return nm + ", her great rival, came too. Something in her eye, she says.";
+  return [nm + " held up a lance. They met " + met + ". It was " + sc + ".", nm + " met her " + met + " and it ended " + sc + ". She has asked for a recount.", nm + " brought sandwiches. They met " + met + ", " + sc + ", and never once shared a pie.", nm + " says the rooster started it. They met " + met + ". It was " + sc + "."][i % 4];
+}
 function Last(props) {
-  var W = props.W, H = props.H, c = props.c, S = props.story, n = useStep([2.1, 3.4, 5.4]), rw = Math.min(W * 0.72, H * 0.4), gw = Math.min(W * 0.34, H * 0.19);
-  var star = S.met[0];
-  var cues = useMemo(function () { return [{ t: 2.2, k: "rain", c: ROSES, n: 110, d: 6, petal: true }].concat(salvo(3.4, 7.4, 7, FIRE3.concat(["#f472b6"])), [{ t: 3.4, k: "cannon", x: 0, y: 0.6, c: ROSES, n: 40, petal: true }, { t: 3.4, k: "cannon", x: 1, y: 0.6, c: ROSES, n: 40, petal: true }]); }, []);
-  useClock([[0.1, playCrowdRoar], [2.1, function () { playVictoryBig(); vibrate([40, 60, 40]); }], [5.4, playCrowdRoar]]);
+  var W = props.W, H = props.H, c = props.c, S = props.story, n = useStep([RISE, STATS, FEET]), out = useStep(S.met.map(function (_, i) { return SALUTE + i * EACH; })), rw = Math.min(W * 0.72, H * 0.4), gw = Math.min(W * 0.34, H * 0.19);
+  var cues = useMemo(function () { return salvo(RISE, RISE + 2.6, 5, FIRE3.concat(["#f472b6"])).concat([{ t: RISE, k: "cannon", x: 0, y: 0.6, c: ROSES, n: 40, petal: true }, { t: RISE, k: "cannon", x: 1, y: 0.6, c: ROSES, n: 40, petal: true }, { t: RISE + 0.4, k: "rain", c: ROSES, n: 70, d: 6, petal: true }, { t: FEET, k: "rain", c: ROSES, n: 110, d: 5, petal: true }], salvo(FEET, FEET + 2.4, 7, FIRE3.concat(["#f472b6"]))); }, []);
+  useClock([[1.5, playCluck], [RISE, function () { brass(playVictoryBig)(); playCrowdRoar(); vibrate([40, 60, 40]); }], [FEET, playCrowdRoar]].concat(S.met.map(function (_, i) { return [SALUTE + i * EACH, function () { playWhoosh(); if (i % 2) playCluck(); }]; })));
   /* the guard of honour: two each side, lances in the air, further back */
   var spots = [[0.13, 0.33, 0], [0.87, 0.33, 1], [0.3, 0.375, 0], [0.7, 0.375, 1]];
+  var says = n >= 3 ? "The whole arena is on its feet." : out ? salute(S.met[out - 1], out - 1) : n >= 2 ? "Some of the grannies she met have come to say goodbye." : n >= 1 ? null : "For once, nobody in the stands says a word.";
+  if (n >= 2 && n < 3 && !S.met.length) says = "She takes her time. She's earned it.";
   return (<div style={FILL}>
-    <GroundShot arena={props.arena} tier={S.top} cheer={n >= 1 ? "party" : "cheer"} dark={0.22} zoom={1} near={true} />
+    <GroundShot arena={props.arena} tier={S.top} cheer={n >= 1 ? "party" : null} dark={n >= 1 ? 0.22 : 0.66} fade={0.3} zoom={1} near={true} />
     <div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: 0, height: "34%", background: "linear-gradient(180deg,rgba(8,6,20,0.72),rgba(8,6,20,0))", opacity: n >= 1 ? 1 : 0, transition: "opacity 0.4s" }} />
-    <Beams on={true} colors={["#fde68a", "#fda4af", "#fde68a", "#fda4af"]} />
+    {n >= 1 && <Beams on={true} colors={["#fde68a", "#fda4af", "#fde68a", "#fda4af"]} />}
+    {n < 1 && <div aria-hidden style={Object.assign({}, FILL, { zIndex: 1, background: "radial-gradient(ellipse 62% 30% at 50% 74%,rgba(255,236,179,0.42),rgba(255,236,179,0) 100%)" })} />}
     <Pyro cues={cues} paperZ={8} />
-    {S.met.map(function (g, i) { var p = spots[i], w = gw * (i > 1 ? 0.82 : 1); return (<motion.div key={g.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 + i * 0.15 }} style={{ position: "absolute", inset: 0, zIndex: i > 1 ? 2 : 3 }}><Stand palette={paletteFor(g.id, 50)} x={W * p[0]} up={H * p[1]} width={w} flip={!!p[2]} pose="cheer" /></motion.div>); })}
-    <motion.div initial={{ x: REDUCED_MOTION ? 0 : -W * 1.05 }} animate={{ x: 0 }} transition={{ duration: 2.1, ease: [0.2, 0.55, 0.35, 1] }} style={Object.assign({}, FILL, { zIndex: 5 })}>
+    {S.met.map(function (g, i) { var p = spots[i], w = gw * (i > 1 ? 0.82 : 1); return i < out && (<motion.div key={g.id} initial={{ opacity: 0, x: REDUCED_MOTION ? 0 : (p[2] ? 1 : -1) * W * 0.45 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.7, ease: [0.2, 0.7, 0.3, 1] }} style={{ position: "absolute", inset: 0, zIndex: i > 1 ? 2 : 3 }}><Stand palette={paletteFor(g.id, 50)} x={W * p[0]} up={H * p[1]} width={w} flip={!!p[2]} pose="cheer" /></motion.div>); })}
+    <motion.div initial={{ x: REDUCED_MOTION ? 0 : -W * 1.05 }} animate={{ x: 0 }} transition={{ duration: RISE, ease: [0.2, 0.55, 0.35, 1] }} style={Object.assign({}, FILL, { zIndex: 5 })}>
       <Stand palette={props.palette} x={W * 0.5} up={H * 0.145} width={rw} phase={n >= 1 ? "finale" : "return"} />
     </motion.div>
     <div style={{ position: "absolute", left: 0, right: 0, top: H * 0.07, textAlign: "center", zIndex: 9 }}>
@@ -164,26 +178,27 @@ function Last(props) {
           return (<div key={r[0]} style={{ minWidth: 66, padding: "7px 8px 6px", borderRadius: 12, background: "rgba(20,11,5,0.86)", boxShadow: "inset 0 0 0 2px " + GOLD }}><div style={{ fontFamily: TITLE, fontWeight: 700, fontSize: 25, lineHeight: 1, color: GOLD }}><CountUp to={r[1]} prefix={r[2] || ""} duration={900} /></div><div style={{ fontFamily: TITLE, fontSize: 13, fontWeight: 500, marginTop: 3 }}>{r[0]}</div></div>);
         })}</motion.div>)}
     </div>
-    <Caption text={n >= 3 && star ? (star.rival ? sh(star.name) + ", her great rival, came too. Something in her eye, she says." : sh(star.name) + " held up a lance. " + (star.n >= 10 ? "They met more often than either would like." : "They met " + (star.n === 1 ? "once" : star.n + " times") + ". It was " + star.w + "–" + (star.n - star.w) + ".")) : n >= 1 ? "The whole arena is on its feet." : null} color="#e11d48" />
+    <Caption text={says} color="#e11d48" />
   </div>);
 }
 
 /* ── 4. the torch ── the flame is the only light until it changes hands */
-var PASS = 5.3, ARRIVE = 6.9;
+var PASS = 4.2, ARRIVE = 5.6, NAMED = 7.3;
 function TorchScene(props) {
-  var W = props.W, H = props.H, n = useStep([1.0, 2.9, PASS, ARRIVE, 9.0]), lit = n >= 4;
+  var W = props.W, H = props.H, n = useStep([0.7, 1.9, PASS, ARRIVE, NAMED]), lit = n >= 4;
   var rw = Math.min(W * 0.55, H * 0.33), ts = rw * 0.2, up = H * 0.17, xa = W * 0.25, xb = W * 0.75, heirPose = lit ? "cheer" : "idle";
   /* where the two fists are on the screen: hers on the left facing right, the heir's mirrored */
   function fist(key, pose, x, flip) { var f = fistAt(key, pose); return { x: x + (flip ? -1 : 1) * (f[0] - 0.5) * rw, y: H - up - rw * 0.8 * (1 - f[1]) }; }
   var A = fist(props.palette.art, "idle", xa, false), B = fist(props.heirPal.art, "idle", xb, true), M = { x: (A.x + B.x) / 2, y: Math.min(A.y, B.y) - H * 0.045 };
   var glow = lit ? 0 : 1, at = n >= 3 ? B : A;
   var cues = useMemo(function () {
-    return [{ t: 0.8, k: "flies", c: ["#fbbf24", "#fb923c"], n: 22, d: 8 }].concat(flames(ARRIVE, [0.04, 0.2, 0.8, 0.96], { gap: 0.05, d: 1.1, s: 1.2 }), flames(ARRIVE + 1.7, [0.04, 0.96], { d: 0.9, s: 1.3 }), salvo(ARRIVE + 0.2, ARRIVE + 4.6, 11, FIRE3.concat(["#f472b6", "#60a5fa"])),
+    return [{ t: 0.8, k: "flies", c: ["#fbbf24", "#fb923c"], n: 22, d: 8 }].concat(flames(ARRIVE, [0.04, 0.2, 0.8, 0.96], { gap: 0.05, d: 1.1, s: 1.2 }), flames(ARRIVE + 1.7, [0.04, 0.96], { d: 0.9, s: 1.3 }), salvo(ARRIVE + 0.2, ARRIVE + 4, 11, FIRE3.concat(["#f472b6", "#60a5fa"])),
       [{ t: ARRIVE, k: "cannon", x: 0, y: 0.62, c: FIRE3, n: 60 }, { t: ARRIVE, k: "cannon", x: 1, y: 0.62, c: FIRE3, n: 60 }, { t: ARRIVE + 0.6, k: "rain", c: FIRE3.concat(["#ffffff"]), n: 70, d: 4 }]);
   }, []);
-  useEffect(function () { hushGala(true); return function () { hushGala(false); }; }, []);
-  useClock([[0.5, function () { playFlame(0.7); }], [1.6, playHeartbeat], [2.9, playHeartbeat], [4.1, playHeartbeat], [PASS, playWhoosh], [6.1, playHeartbeat],
-    [ARRIVE, function () { hushGala(false); playFanfare(3); playCrowdRoar(); playFlame(1.3); vibrate([60, 40, 140]); }], [9.0, playTitle]]);
+  /* without the film's own tune the gala's holds its breath here */
+  useEffect(function () { if (openingPlaying()) return; hushGala(true); return function () { hushGala(false); }; }, []);
+  useClock([[0.5, function () { playFlame(0.7); }], [1.2, playHeartbeat], [2.2, playHeartbeat], [3.3, playHeartbeat], [PASS, playWhoosh], [4.9, playHeartbeat],
+    [ARRIVE, function () { if (!openingPlaying()) { hushGala(false); playFanfare(3); } playCrowdRoar(); playFlame(1.3); vibrate([60, 40, 140]); }], [NAMED, brass(playTitle)]]);
   var dark = lit ? "none" : "brightness(0.62) sepia(0.35) saturate(1.2)";
   return (<div style={Object.assign({}, FILL, { background: "#080614" })}>
     <Jolt at={[ARRIVE]}>
@@ -225,7 +240,7 @@ function Frame(props) {
 function Wall(props) {
   var W = props.W, H = props.H, c = props.c, n = useStep([0.5, 1.15, 1.8]), fam = props.family, before = fam.slice(-2).reverse(), w = Math.min(W * 0.46, H * 0.23), small = Math.min(W * 0.235, H * 0.14), rw = Math.min(W * 0.44, H * 0.22);
   var me = { name: props.name, look: props.lookId, kit: props.kit, s0: c.s0, s1: c.s1, peak: c.peak }, rec = Object.assign({ titles: c.titles, peak: c.peak }, props.S ? careerNumbers(props.S, c.peak) : {}, { tt: props.story.tt });
-  useClock([[0.5, function () { playClang(); }], [0.82, function () { playClang(); }], [1.15, function () { playImpact(true); vibrate(40); }], [1.8, c.hof ? playVictoryBig : playRankUp]]);
+  useClock([[0.5, function () { playClang(); }], [0.82, function () { playClang(); }], [1.15, function () { playImpact(true); vibrate(40); }], [1.8, brass(c.hof ? playVictoryBig : playRankUp)]]);
   /* the two generations before her on either side */
   var spots = [[0.13, 0.14], [0.87, 0.14]], under = H * 0.118 + w * 1.25;
   return (<div style={Object.assign({}, FILL, { background: "repeating-linear-gradient(90deg,#7c2d3c 0 26px,#702636 26px 52px)" })}>
@@ -255,23 +270,31 @@ export default function RetireCeremony(props) {
   var scenes = ["first", "years", "last", "torch", "wall"], _i = useState(-1), i = _i[0], setI = _i[1], at = scenes[i];
   /* the pictures first, so nothing blinks in late */
   useEffect(function () {
-    var on = true; fetchArt(arena, story.top, [pal, heirPal], 2200).then(function () { if (on) setI(0); });
+    var on = true; Promise.all([fetchArt(arena, story.top, [pal, heirPal], 2200), Promise.race([loadOpening("torch"), new Promise(function (ok) { setTimeout(ok, 2500); })])]).then(function () { if (on) setI(0); });
     story.levels.forEach(function (t) { fetchArt(arenaName(t, "classic", t === 5 ? story.slamName : TIERS[t].name + " " + c.s0), t, [], 0); });
     return function () { on = false; };
   }, []);
+  /* one clock for the whole film (due: when this scene should have begun), so a late timer never puts the picture behind the tune */
+  var due = useRef(0), len = at === "years" ? story.levels.length * PER_LEVEL + 0.5 : HOLD[at];
+  function go(to) { due.current = 0; setI(to); }
   useEffect(function () {
-    if (i < 0 || at === "wall") return;
-    var t = setTimeout(function () { setI(i + 1); }, (at === "years" ? story.levels.length * PER_LEVEL + 0.5 : LAST_FOR[at]) * 1000);
+    if (i < 0) return;
+    if (at === "wall") { if (!due.current) stopOpening(1.2); return; }
+    var now = performance.now(), from = due.current || now, late = (now - from) / 1000;
+    if (late > 1) { from = now; late = 0; }
+    if (filmAt("torch", TUNE[at] + late)) hushGala(true); else if (at !== "torch") hushGala(false);
+    var t = setTimeout(function () { due.current = from + len * 1000; setI(i + 1); }, from + len * 1000 - now);
     return function () { clearTimeout(t); };
   }, [i]);
+  useEffect(function () { return function () { stopOpening(0.8); }; }, []);
   var P = { W: s.w, H: s.h, c: c, story: story, palette: pal, look: base, heirPal: heirPal, arena: arena, name: props.name, heir: props.heir };
   return createPortal(
-    <div onClick={function () { if (i >= 0 && at !== "wall") setI(i + 1); }} style={{ position: "fixed", inset: 0, zIndex: 980, overflow: "hidden", background: "#0b0713", color: "#fffbeb", userSelect: "none", WebkitUserSelect: "none", cursor: at === "wall" ? "default" : "pointer" }}>
+    <div onClick={function () { if (i >= 0 && at !== "wall") go(i + 1); }} style={{ position: "fixed", inset: 0, zIndex: 980, overflow: "hidden", background: "#0b0713", color: "#fffbeb", userSelect: "none", WebkitUserSelect: "none", cursor: at === "wall" ? "default" : "pointer" }}>
       {i >= 0 && (<motion.div key={at} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: at === "years" ? 0.12 : 0.5 }} style={FILL}>
         {at === "first" ? <First {...P} /> : at === "years" ? <Years {...P} /> : at === "last" ? <Last {...P} /> : at === "torch" ? <TorchScene {...P} />
           : <Wall {...P} S={props.S} kit={props.kit} lookId={props.look || 0} family={(props.S && props.S.family) || []} onDone={props.onDone} />}
       </motion.div>)}
-      {at !== "wall" && (<button onClick={function (e) { e.stopPropagation(); setI(4); }} style={{ position: "absolute", right: 10, top: "calc(env(safe-area-inset-top) + 8px)", zIndex: 20, border: "none", borderRadius: 999, padding: "8px 14px", background: "rgba(20,11,5,0.6)", color: "#fffbeb", fontFamily: TITLE, fontWeight: 500, fontSize: 14, cursor: "pointer" }}>Skip</button>)}
+      {at !== "wall" && (<button onClick={function (e) { e.stopPropagation(); go(4); }} style={{ position: "absolute", right: 10, top: "calc(env(safe-area-inset-top) + 8px)", zIndex: 20, border: "none", borderRadius: 999, padding: "8px 14px", background: "rgba(20,11,5,0.6)", color: "#fffbeb", fontFamily: TITLE, fontWeight: 500, fontSize: 14, cursor: "pointer" }}>Skip</button>)}
     </div>,
     document.body
   );

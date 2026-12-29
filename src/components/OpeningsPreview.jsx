@@ -42,7 +42,7 @@ function Torch(props) {
 export default function OpeningsPreview() {
   var _s = useState(null), show = _s[0], setShow = _s[1];
   var _t = useState(new URLSearchParams(window.location.search).has("torch")), torch = _t[0], setTorch = _t[1];
-  useEffect(function () { SHOWS.forEach(function (s) { loadOpening(s.tier); }); }, []);
+  useEffect(function () { SHOWS.forEach(function (s) { loadOpening(s.tier); }); loadOpening("torch"); }, []);
   return (
     <div style={{ minHeight: "calc(100dvh / var(--z, 1))", background: "#fff8e7", color: C.ink, fontFamily: BODY, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, padding: 20, boxSizing: "border-box" }}>
       <div style={title2(26)}>The films</div>

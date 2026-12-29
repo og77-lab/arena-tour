@@ -11,7 +11,7 @@ import { Sparks, CountUp, REDUCED_MOTION, vibrate } from "./fx";
 import { sh } from "../models/formulas";
 import { playVictoryBig, playRankUp, playClang, playTitle, playWhoosh } from "../sounds";
 import { HOF_RULE } from "../engine/aging";
-import { enterGala, leaveGala } from "../music";
+import { enterGala, leaveGala, loadOpening } from "../music";
 import FarewellNotice from "./FarewellNotice";
 import RetireCeremony from "./RetireCeremony";
 
@@ -104,6 +104,7 @@ export default function SeasonGala(props) {
   var champRank = props.champRank || 1;
   /* "Glory and Gravy" plays for the whole ceremony, and only here */
   useEffect(function () { enterGala(); return leaveGala; }, []);
+  useEffect(function () { if (retiring) loadOpening("torch"); }, [retiring]); /* the film's tune, while the heir is being named */
 
   useEffect(function () {
     if (st === "intro") playWhoosh();
