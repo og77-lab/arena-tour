@@ -119,12 +119,11 @@ function body(id) {
     </>);
 
     case "tabs": return (<>
-      <P>Six tabs live in the bar at the bottom of the screen:</P>
+      <P>Five tabs live in the bar at the bottom of the screen:</P>
       <Table head={["Tab", "What's there"]} rows={[
-        ["🏠 Home", "Your granny on this week's ground (tap her for your profile), the next event and its button, and a card into each place: Condition, Training, Fans, Knitter, the paper and your rival. The gear opens the settings."],
+        ["🏠 Home", "Your granny on this week's ground (tap her for your profile), the next event and its button, and a card into each place: Condition, Training, Crowd love (your score, why it moved and what it gives you) and your rival. The paper and Knitter are here too, for something to read. The gear opens the settings."],
         ["🏋️ Train", "Skills: training points on six stats (tap one to see what it does), the practice lane, the coach and the pedigree. Condition: both fitness meters, injuries, the physio and the season contract. A red badge shows how many skills you can afford."],
         ["📅 Season", "Calendar: the four blocks, what's next and what you're chasing. My results: every tournament you rode. Tour: every draw of every week, last week's champions, the newcomers and the farewells."],
-        ["🧶 Social", "Paper: The Daily Cluck, a fresh issue after every tournament, plus the archive. Knitter: the grannies' network. Fans: your crowd love, why it moved and what it gives you. A badge means something new."],
         ["🏆 Ranks", "The world rankings, opening on your own row (Around me / Top 50; tap any granny for her profile), and the leaderboard of real players."],
         ["👵 Career", "My career: your record, rank trend, the family wall and Hall of Fame, and achievements. Settings: your account, the game guide, the rules, the tutorial, music and sound switches, and saves."]
       ]} />
@@ -313,16 +312,16 @@ function body(id) {
     </>);
 
     case "fans": return (<>
-      <P><B>Crowd love</B> (❤️, 0–100, starting at 0) is a score of how much the crowd loves you, not a head count. Your Knitter followers are the people.</P>
+      <P><B>Crowd love</B> (❤️, 0–100, starting at 0) is a score of how much the crowd loves you, not a head count. Open it from Home to see why it moved this week.</P>
       <FanRules />
       <H>🧶 Knitter</H>
-      <P>The granny social network (posts are <i>knits</i>). Everyone has followers; yours grow with wins, titles, liked interviews and viral moments, faster the more famous you are. They lift the level your crowd love settles at. Read the feed on <B>Social → Knitter</B>: the newest knits show there, and a tap opens the whole feed (selfies, replies, what's trending).</P>
+      <P>The granny social network (posts are <i>knits</i>). It's on Home: selfies, comments, hashtags to tap, and a follower count that grows as you win. It's there for a laugh and changes nothing in the game.</P>
       <H>The press conference</H>
       <P>Before you answer you see what this outlet's readers love and dislike, and every answer is labelled: 😏 cheeky dig, 🙈 daft excuse, 😇 good sport, 💪 bold promise. No dice: the result comes from the readers' taste, the moment (a humble winner, a gracious loser, a dig at your rival) and whether you repeat last week's kind of answer. A well-liked answer can go viral and double. Afterwards you see every point and why.</P>
     </>);
 
     case "paper": return (<>
-      <P>A new issue of <B>The Daily Cluck</B> prints after every tournament, and you can read it any time in the Social tab (with the archive of recent issues).</P>
+      <P>A new issue of <B>The Daily Cluck</B> prints after every tournament, and you can read it any time from Home (with the last eight issues).</P>
       <List items={[
         <span key="a"><B>The front page</B> goes to the week's biggest story — a Slam champion, a new world #1, a Cinderella title, a giant-killing, or you if you earned it.</span>,
         <span key="b"><B>Your week:</B> points, prize money, your best win, who knocked you out, and your interview quote with the crowd's verdict.</span>,
@@ -389,7 +388,7 @@ function body(id) {
       <List items={[
         <span key="a">From season {RETIRE_FROM} on the tour, the gala's last page lets you retire. It's always your choice.</span>,
         <span key="r">A retirement ceremony follows: a lap of honour, your career in numbers, and the family torch passed to the granny who takes over.</span>,
-        <span key="b">Your career goes up on the <B>family wall</B> (Career tab): your portrait, best world rank, Grand Slams and Masters titles.</span>,
+        <span key="b">Your career goes up on the <B>family wall</B> (Career tab): your portrait and the whole career: best rank, wins, prize money, titles by tournament, and the big moments.</span>,
         <span key="c">The next granny of your family starts from nothing, in the same tour with the same rivals: #1000, first season, 10 starting points. You pick her look from the same seven and give her a name. Your badges stay yours.</span>
       ]} />
       <H>The Hall of Fame</H>

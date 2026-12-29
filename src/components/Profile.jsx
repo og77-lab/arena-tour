@@ -4,7 +4,7 @@ import { TIERS, RN5, RN6, STATS } from "../models/constants";
 import { Rider, PLAYER_PALETTE, paletteFor, withKit } from "./Rider";
 import { roosterName, trait, quote, standing } from "../models/persona";
 import { useState } from "react";
-import { crowdLove, followersOf, crowdEdge, fmtFollowers, fanChain } from "../engine/social";
+import { crowdLove, crowdEdge, fanChain } from "../engine/social";
 import { fansOf } from "../engine/fans";
 import FanRules from "./FanRules";
 import { handsTalent } from "../engine/joust";
@@ -16,7 +16,7 @@ import { riderCap } from "../engine/aging";
 /* Fans and followers, and what they mean when you meet: the stands back whoever the crowd loves more */
 function FanBox(props) {
   var p = props.p, me = props.me || {}, isMe = p.isP || p.id === 1;
-  var love = isMe ? fansOf(me) : crowdLove(p, props.rank), fol = isMe ? followersOf(Object.assign({}, me, { isP: true })) : followersOf(p, props.rank);
+  var love = isMe ? fansOf(me) : crowdLove(p, props.rank);
   var line, rs = useState(false);
   if (isMe) { var c = fanChain(me, props.myRank || props.rank); line = (<span>Sponsors pay you <b style={{ color: "#15803d" }}>+{c.tp} training pts</b> a week · your ❤️ slides toward <b>{c.settle}</b></span>); }
   else {
@@ -27,7 +27,6 @@ function FanBox(props) {
     <div style={{ background: "#fff1f2", border: "1.5px solid #fecdd3", borderRadius: 8, padding: "7px 9px", marginBottom: 10 }}>
       <div style={{ display: "flex", gap: 14, alignItems: "baseline" }}>
         <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "'Fredoka', 'Nunito', sans-serif", fontSize: 19, fontWeight: 600, color: "#be123c" }}><Icon name="heart" size={20} />{love}<span style={{ fontSize: 12, color: "#64748b" }}>/100 crowd love</span></span>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "'Fredoka', 'Nunito', sans-serif", fontSize: 17, fontWeight: 600, color: "#0e7490" }}><Icon name="yarn" size={19} />{fmtFollowers(fol)} <span style={{ fontSize: 12, color: "#64748b" }}>followers</span></span>
       </div>
       <div style={{ fontSize: 12.5, color: "#44403c", marginTop: 3, lineHeight: 1.35 }}>{line} <button onClick={function () { rs[1](!rs[0]); }} style={{ border: "none", background: "none", padding: 0, color: "#be123c", fontWeight: 900, fontSize: 12.5, cursor: "pointer", textDecoration: "underline" }}>{rs[0] ? "hide rules" : "📜 rules"}</button></div>
       {rs[0] && (<div style={{ marginTop: 6, background: "#fff", borderRadius: 6, padding: "6px 8px" }}><FanRules /></div>)}

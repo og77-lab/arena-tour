@@ -43,7 +43,7 @@ export default function Selfie(props) {
   var hold = HOLD[Math.floor(r() * HOLD.length)], sticker = STICKERS[Math.floor(r() * STICKERS.length)], filter = FILTERS[Math.floor(r() * FILTERS.length)];
   var tilt = (r() * 8 - 4).toFixed(1), flip = r() < 0.5, d1 = r(), d2 = r();
   return (
-    <div aria-hidden style={{ position: "relative", height: h, borderRadius: 10, overflow: "hidden", border: "2px solid #3f2a1d", background: "#e5e7eb", boxShadow: "0 2px 0 rgba(63,42,29,0.25)", filter: filter, transform: "rotate(" + tilt * 0.25 + "deg)", fontFamily: FONT }}>
+    <div aria-hidden style={{ position: "relative", height: h, borderRadius: props.flat ? 0 : 10, overflow: "hidden", border: props.flat ? "none" : "2px solid #3f2a1d", background: "#e5e7eb", boxShadow: props.flat ? "none" : "0 2px 0 rgba(63,42,29,0.25)", filter: filter, transform: props.flat ? "none" : "rotate(" + tilt * 0.25 + "deg)", fontFamily: FONT }}>
       <SceneArt k={sc.key} />
       {/* phone-camera depth: the background a touch soft, a warm light from one side */}
       <div style={{ position: "absolute", inset: 0, background: "linear-gradient(" + (flip ? 250 : 110) + "deg, rgba(255,240,200,0.35), rgba(255,255,255,0) 55%)" }} />
@@ -57,7 +57,7 @@ export default function Selfie(props) {
       <span style={{ position: "absolute", right: 6, bottom: 6, fontSize: h * 0.18, filter: "drop-shadow(0 1px 0 rgba(0,0,0,0.3))" }}>{sticker}</span>
       {/* lens vignette, then the selfie frame */}
       <div style={{ position: "absolute", inset: 0, boxShadow: "inset 0 0 " + h * 0.22 + "px rgba(40,20,0,0.35)", pointerEvents: "none" }} />
-      <span style={{ position: "absolute", left: 20, top: 6, fontSize: 9, fontWeight: 800, color: "#fff", background: "rgba(30,20,10,0.55)", borderRadius: 8, padding: props.text ? "1px 6px" : 0, letterSpacing: 0.3 }}>{props.text && props.text.length < 34 ? "📍 " + props.text : ""}</span>
+      <span style={{ position: "absolute", left: 20, top: props.flat ? 10 : 6, fontSize: props.flat ? 12 : 9, fontWeight: 800, color: "#fff", background: "rgba(30,20,10,0.55)", borderRadius: 8, padding: props.text ? "1px 6px" : 0, letterSpacing: 0.3 }}>{props.text && props.text.length < 34 ? "📍 " + props.text : ""}</span>
       {/* selfie frame: corners and a timestamp */}
       {["0 0", "100% 0", "0 100%", "100% 100%"].map(function (p, i) { return (<span key={i} style={{ position: "absolute", left: i % 2 ? "auto" : 5, right: i % 2 ? 5 : "auto", top: i < 2 ? 5 : "auto", bottom: i >= 2 ? 5 : "auto", width: 12, height: 12, borderTop: i < 2 ? "2px solid rgba(255,255,255,0.8)" : "none", borderBottom: i >= 2 ? "2px solid rgba(255,255,255,0.8)" : "none", borderLeft: i % 2 ? "none" : "2px solid rgba(255,255,255,0.8)", borderRight: i % 2 ? "2px solid rgba(255,255,255,0.8)" : "none" }} />); })}
     </div>

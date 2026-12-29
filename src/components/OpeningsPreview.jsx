@@ -32,7 +32,7 @@ var CAREER = { y: 15, s0: 31, s1: 45, peak: 2, titles: 21, gs: 1, mst: 6, tt: { 
 var WORLD = {
   tHist: [], npcs: [{ id: 57, name: "Lavonne the Silent" }, { id: 12, name: "Ethel the Rolling Pin" }, { id: 88, name: "Doris the Damp" }, { id: 203, name: "Mabel the Swift" }],
   family: [{ name: "Granny Ida", s0: 1, s1: 15, peak: 41, look: 3 }, { name: "Winnie", s0: 16, s1: 30, peak: 9, look: 5, kit: { lance: "needle", saddle: "rocking" } }],
-  player: { best: { gsSet: 4 }, stats: { wins: 412 }, rival: { id: 57 }, h2h: { 57: [{ w: true }, { w: false }, { w: true }, { w: false }, { w: true }], 12: [{ w: true }, { w: true }, { w: false }, { w: true }], 88: [{ w: true }, { w: false }, { w: true }], 203: [{ w: true }, { w: true }] } }
+  player: { best: { gsSet: 4, titles: 21, gsTitles: 1, peakS: 52340 }, earned: 7300000, timeline: [{ type: "title", s: 32, tier: 0 }, { type: "title", s: 38, tier: 4 }, { type: "gs", s: 43, pRound: 6 }, { type: "peak", s: 43, rank: 2 }], stats: { wins: 412, finals: 5, beatNo1: 3, tierTitles: { 0: 2, 1: 3, 2: 4, 3: 5, 4: 6, 5: 1 } }, rival: { id: 57 }, h2h: { 57: [{ w: true }, { w: false }, { w: true }, { w: false }, { w: true }], 12: [{ w: true }, { w: true }, { w: false }, { w: true }], 88: [{ w: true }, { w: false }, { w: true }], 203: [{ w: true }, { w: true }] } }
 };
 function Torch(props) {
   useEffect(function () { enterGala(); return leaveGala; }, []); /* in the game it comes at the end of the gala, over its tune */

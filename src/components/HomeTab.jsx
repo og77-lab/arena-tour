@@ -1,5 +1,5 @@
 /* ═══ HomeTab ═══ Hub home, one screen: your granny on this week's ground, the one thing to do next, and a door to each
-   of the places where everything else lives (Train, Social, Season, Career), each showing just the thing worth knowing. */
+   of the places where everything else lives (Train, Season, Career, and the paper and Knitter over the top), each showing just the thing worth knowing. */
 
 import { motion } from "framer-motion";
 import { TOTAL_EVENTS, champTotal, TIERS } from "../models/constants";
@@ -10,7 +10,7 @@ import { Face, PLAYER_PALETTE, paletteFor, withKit } from "./Rider";
 import { arenaName } from "./artSprites";
 import { fitOf, fitColor, fitWord } from "../engine/fitness";
 import { weekEvents } from "../engine/events";
-import { followersOf, fmtFollowers } from "../engine/social";
+import { sponsorTP, fansOf } from "../engine/fans";
 import { frontHeadline } from "./DailyCluck";
 import { offSeasonNews } from "./TourTab";
 
@@ -96,7 +96,7 @@ function Fit(props) {
 
 export default function HomeTab(props) {
   var S = props.S, pRank = props.pRank, ev = props.curEvent, seasonDone = props.seasonDone, go = props.go, P = S.player;
-  var tp = (P.tr || {}).tp || 0, def = ev && P.def ? (P.def[S.calIdx] || 0) : 0, isGS = ev && ev.type === "gs", fans = P.fans != null ? P.fans : 20;
+  var tp = (P.tr || {}).tp || 0, def = ev && P.def ? (P.def[S.calIdx] || 0) : 0, isGS = ev && ev.type === "gs", fans = fansOf(P), sponsor = sponsorTP(fans);
   var gsWild = isGS && pRank > 64 && pRank <= 74 && fans >= 80, gsOk = isGS && (pRank <= 64 || gsWild);
   var week = seasonDone ? [] : weekEvents(S), top = seasonDone ? 6 : isGS ? 5 : props.topTier;
   var here = week.filter(function (e) { return e.tier === top; })[0], arena = arenaName(top, here ? here.cond : "classic", here ? here.name : "");
@@ -143,24 +143,22 @@ export default function HomeTab(props) {
           <span style={Object.assign({}, BIG, { color: "#3730a3" })}>{tp.toLocaleString()}<span style={{ fontSize: 14 }}> points</span></span>
           <span style={LINE}>{props.ready ? props.ready + (props.ready === 1 ? " skill" : " skills") + " ready for a new level" : props.next ? "Next level from " + props.next : "Every skill is at its ceiling"}</span>
         </Door>
-        <Door icon="heart" title="Fans" bg="linear-gradient(160deg,#fff1f2,#ffdbe0)" ink="#9f1239" onClick={function () { go("news", "fans"); }}>
-          <span style={{ display: "flex", alignItems: "baseline", gap: 7 }}><span style={Object.assign({}, BIG, { color: "#be123c" })}>{fans}<span style={{ fontSize: 14 }}>/100</span></span>
-            {w && (<span style={{ fontSize: 13, fontWeight: 900, color: d > 0 ? C.greenInk : d < 0 ? C.redInk : C.textSoft }}>{d > 0 ? "▲ " + d : d < 0 ? "▼ " + -d : "±0"}</span>)}</span>
-          <span style={LINE}>{fmtFollowers(followersOf(P))} followers</span>
-        </Door>
-        <Door icon="yarn" title="Knitter" bg="linear-gradient(160deg,#ecfeff,#c9f3fa)" ink="#0e7490" badge={props.newKnits || null} onClick={function () { go("news", "knitter"); }}>
-          {k ? (<span style={{ display: "flex", gap: 7, alignItems: "flex-start" }}>{!k.fan && (<Face palette={k.isP ? withKit(PLAYER_PALETTE, P.kit) : paletteFor(k.id, k.rank || 500)} size={30} />)}
-            <span style={{ fontSize: 12.5, fontWeight: 700, color: C.textSoft, lineHeight: 1.3, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{k.text}</span></span>)
+      </div>
+      <Row onClick={function () { go("crowd"); }} icon="heart" tint="#ffe4e6" bg="linear-gradient(160deg,#fff1f2,#ffdbe0)" chev="#9f1239" title={(<span style={{ color: "#9f1239" }}>Crowd love <span style={{ color: "#be123c" }}>{fans}</span>{w ? (<span style={{ fontFamily: BODY, fontSize: 13, fontWeight: 900, marginLeft: 7, color: d > 0 ? C.greenInk : d < 0 ? C.redInk : C.textSoft }}>{d > 0 ? "▲ " + d : d < 0 ? "▼ " + -d : "±0"}</span>) : null}</span>)}
+        sub={sponsor ? "The sponsors pay +" + sponsor + " training points a week for it" : "Win them over: at 10 the sponsors start paying"} />
+
+      {/* something to read: the paper, as the paper, and the grannies' network */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+        <button onClick={function () { go("paper"); }} style={{ position: "relative", display: "flex", flexDirection: "column", minWidth: 0, minHeight: 158, padding: "11px 11px 12px", border: "none", borderRadius: 5, background: "#f4ecd8", color: "#1c1917", boxShadow: "0 1px 2px rgba(63,42,29,0.16), 0 6px 16px rgba(63,42,29,0.14)", textAlign: "center", cursor: "pointer", fontFamily: "'PT Serif', Georgia, serif" }}>
+          <span style={{ display: "block", width: "100%", fontFamily: "'UnifrakturCook', 'Playfair Display', Georgia, serif", fontWeight: 700, fontSize: 23, lineHeight: 1, paddingBottom: 6, borderBottom: "3px double #1c1917", whiteSpace: "nowrap" }}>The Daily Cluck</span>
+          <span style={{ display: "-webkit-box", WebkitLineClamp: 5, WebkitBoxOrient: "vertical", overflow: "hidden", width: "100%", margin: "auto 0", fontFamily: "'Playfair Display', Georgia, serif", fontSize: 16, fontWeight: 900, lineHeight: 1.14, textWrap: "balance" }}>{issue ? frontHeadline(issue) : "Special edition: the legends and the tour ahead"}</span>
+          {props.unread && (<span aria-label="New issue" style={{ position: "absolute", right: -4, top: -4, width: 14, height: 14, borderRadius: 7, background: C.red, border: "2px solid " + C.page }} />)}
+        </button>
+        <Door icon="yarn" title="Knitter" bg="linear-gradient(160deg,#ecfeff,#c9f3fa)" ink="#0e7490" badge={props.newKnits || null} onClick={function () { go("knitter"); }}>
+          {k ? (<span style={{ display: "block", padding: "8px 10px 9px", borderRadius: "4px 14px 14px 14px", background: "#fff", fontSize: 13, fontWeight: 700, color: C.text, lineHeight: 1.3 }}><span style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 3 }}>{!k.fan && (<Face palette={k.isP ? withKit(PLAYER_PALETTE, P.kit) : paletteFor(k.id, k.rank || 500)} size={22} />)}<b style={{ fontWeight: 900, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{k.name.split(" ")[0]}</b></span><span style={{ display: "-webkit-box", WebkitLineClamp: 4, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{k.text.replace(/\s*#\w+/g, "")}</span></span>)
             : (<span style={LINE}>The grannies start posting after your first tournament</span>)}
         </Door>
       </div>
-
-      {/* the paper, as the paper */}
-      <button onClick={function () { go("news", "paper"); }} style={{ position: "relative", display: "block", width: "100%", padding: "10px 14px 12px", border: "none", borderRadius: 6, background: "#f4ecd8", color: "#1c1917", boxShadow: "0 1px 2px rgba(63,42,29,0.16), 0 6px 16px rgba(63,42,29,0.12)", textAlign: "center", cursor: "pointer", fontFamily: "Georgia, 'Times New Roman', serif" }}>
-        <span style={{ display: "block", fontSize: 12.5, fontWeight: 700, paddingBottom: 5, borderBottom: "3px double #1c1917" }}>The Daily Cluck{issue ? ", " + issue.wk : ""}</span>
-        <span style={{ display: "block", fontSize: 18, fontWeight: 900, lineHeight: 1.15, marginTop: 8, textWrap: "balance" }}>{issue ? frontHeadline(issue) : "Special edition: the legends and the tour ahead"}</span>
-        {props.unread && (<span aria-label="New issue" style={{ position: "absolute", right: 9, top: 9, width: 11, height: 11, borderRadius: 6, background: C.red }} />)}
-      </button>
 
       {props.rival && (<Row onClick={props.onRival} bg="linear-gradient(180deg,#fff 0%,#fff1f2 100%)" chev="#be123c" kicker="Your rival" kickerCol="#be123c"
         lead={(<div style={{ position: "relative", flexShrink: 0 }}><Face palette={paletteFor(props.rival.p.id, props.rival.rank)} size={42} /><span style={{ position: "absolute", right: -6, bottom: -6 }}><Icon name="lances" size={20} /></span></div>)}

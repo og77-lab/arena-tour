@@ -1,5 +1,6 @@
 /* ═══ Engine / Season Manager ═══ Calendar + season creation + cross-season carryover */
 
+import { careerNumbers } from "./family";
 import { TOTAL_EVENTS } from "../models/constants";
 import { mkNPCs } from "./npcGenerator";
 import { turnOver, toAge, ageCap, ageStats, hofReason } from "./aging";
@@ -103,6 +104,7 @@ export function passTheLance(N, prev, name, look) {
   var fin = 1001; getRanked(prev).forEach(function (p, i) { if (p.isP) fin = i + 1; });
   var peak = Math.min.apply(null, [b.rank || 1001, fin].concat((P.rankHist || []).filter(function (x) { return x > 0; })));
   var rec = { name: prev.pName, s0: Math.max(1, (prev.sNum || 1) - y + 1), s1: prev.sNum || 1, y: y, peak: peak, titles: b.titles || 0, gsTitles: b.gsTitles || 0, mst: tt[4] || 0 };
+  Object.assign(rec, careerNumbers(prev, peak));
   if (b.gsSet) rec.gsSet = b.gsSet;
   if (P.look) rec.look = P.look;
   if (P.kit) rec.kit = P.kit;

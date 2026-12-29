@@ -39,7 +39,7 @@ export var TIPS = {
   train: [{ t: "The gym", b: "Every tournament earns you training points (TP), and the deeper you go the more you get — everyone on tour earns them by the same rule. Spend them here. Every level makes your own bar easier; her levels make hers easier. The dark tick on each bar is what the riders near you have." }],
   season: [{ t: "Your road map", b: "Every week of the season, the points you're defending from last season, and what you're chasing: a Grand Slam spot and the Finals. Tap this week's row to play." }],
   rankings: [{ t: "The rankings", b: "Your rank is your season points. Points you won at a week last season drop off when that week comes round again — so you have to keep winning just to stay put. Tap any granny for her profile." }],
-  news: [{ t: "Paper, Knitter, fans", b: "A fresh issue prints after every tournament: your week, your rival, the upsets and the world's best. The front page goes to the biggest story of the week — make it you. Next to it: Knitter, where the grannies gossip, and your fans." }],
+  news: [{ t: "Something to read", b: "A fresh Daily Cluck prints after every tournament, and the front page goes to the biggest story of the week. Make it you. Next to it is Knitter, where the grannies gossip. Both are just for the pleasure of it, dear." }],
   rival: [{ t: "You've got a rival!", b: "{rival} keeps turning up in your draws — and beating you. Beat her for Sweet Revenge (the crowd loves it). Lead her head-to-head by three and she'll leave you alone." }]
 };
 

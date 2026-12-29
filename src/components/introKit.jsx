@@ -51,7 +51,7 @@ export function GroundShot(props) {
           <img src={"/art/grounds/" + G.lane + ".webp"} alt="" style={Object.assign({}, pic, { top: ah * 0.5, width: aw, height: ah * 0.55 })} />
           <img src={"/art/grounds/" + G.backdrop + ".webp"} alt="" style={Object.assign({}, pic, { top: 0, width: aw, height: ah })} /></React.Fragment>)}
         <div style={Object.assign({}, box, { opacity: props.empty ? 0 : 1, transition: "opacity 0.7s ease-out" })}>
-          <ArtStands arena={props.arena} tier={props.tier} width={aw} height={ah} cheer={props.cheer || null} clear={!!cam} fill={props.crowd == null ? 1 : props.crowd} />
+          <ArtStands arena={props.arena} tier={props.tier} width={aw} height={ah} cheer={props.cheer || null} clear={!!cam} view={props.near ? [Math.max(0, 0.5 - s.w / aw / 2), Math.min(1, 0.5 + s.w / aw / 2)] : null} fill={props.crowd == null ? 1 : props.crowd} />
         </div>
       </motion.div>
       <div style={{ position: "absolute", inset: 0, background: "#080614", opacity: props.dark || 0, transition: "opacity " + (props.fade == null ? 0.35 : props.fade) + "s" }} />

@@ -2,7 +2,7 @@ import * as React from "react";
 import Icon, { StatIcon, IconTile } from "./components/Icons";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import { syncAchievements, saveGameToCloud, loadGameFromCloud } from "./firebase";
+import { syncAchievements, loadAchievements, saveGameToCloud, loadGameFromCloud } from "./firebase";
 import { playTitle, playRankUp, isMuted, setMuted } from "./sounds";
 import { isMusicOn, setMusicOn, loadOpening } from "./music";
 import { getStudioMode, setStudioMode } from "./engine/commentary";
@@ -21,7 +21,7 @@ import StatRow from "./components/StatRow";
 import TourTab from "./components/TourTab";
 import CareerCard from "./components/CareerCard";
 import RankSparkline from "./components/RankSparkline";
-import { FitnessCard, FansCard } from "./components/Fitness";
+import { FitnessCard, CrowdSheet } from "./components/Fitness";
 import { followersOf, followersGain, followersLift, crowdLove, weekKnits, fmtFollowers, fanChain } from "./engine/social";
 import { rookieClass, rookieWatch, rookieKnit } from "./engine/rookies";
 import { mkSeason, passTheLance } from "./engine/seasonManager";
@@ -50,6 +50,7 @@ import { roosterName, trait, standing } from "./models/persona";
 import { buildIssue, buildSpecialEdition, rankMap } from "./engine/news";
 import { tallyTournament, checkAchievements } from "./engine/achievements";
 import { updateRival, rivalRecord } from "./engine/rivalry";
+import { needsFamily, fillFamily, patchEarned } from "./engine/family";
 import { uniqueNames, needsUniqueNames, toPts3, needsPts3, retitle, needsTitles, renameWorld, needsWorldNames } from "./engine/migrate";
 import { ageCap, riderCap, toAge, needsAge, retirementPlan, hofReason, hofScore, hofLine, HOF_BAR, HOF_CANDIDATE, RETIRE_FROM, causeText } from "./engine/aging";
 import { weekEvents, lowestTierFor, stepDownTier, dropsLeft, DROP_LIMIT } from "./engine/events";
@@ -66,7 +67,7 @@ import { coachTP, coachPrice, entryFee, nextPedigree, pedigreeStats, statCap, we
 import { fansOf, clampFans, weeklyDrift, performanceDelta, sponsorTP, hasTierWildcard, hasSlamWildcard } from "./engine/fans";
 import { makeInterview, resolvePromise } from "./engine/interview";
 import Interview from "./components/Interview";
-import DailyCluck, { CluckPaper } from "./components/DailyCluck";
+import DailyCluck from "./components/DailyCluck";
 import { C, FONT, display, label, card, button, money } from "./ui/theme";
 import { addTitle, titleMix, playerTitles, npcTitles, seasonTitles } from "./engine/titles";
 import { recordWeek, findWeek, treeOf, riderWeeks, riderPast } from "./engine/history";
@@ -256,6 +257,9 @@ export default function Arena(props) {
       if (needsPts3(d)) { d = toPts3(d); try { sSet(d); } catch (e) {} } /* older tables first, then the current one (engine/migrate) */
       /* Ages: rivals spread over 1–16 seasons on tour, you counted from season 1 (engine/aging) */
       if (needsAge(d)) { d = toAge(d); try { sSet(d); } catch (e) {} }
+      /* The family wall keeps whole careers now: older records are filled in from what the save still has (engine/family) */
+      if (needsFamily(d)) { d = fillFamily(d); try { sSet(d); } catch (e) {} }
+      if (userId && d.family && d.family.some(function (r) { return r.v === 1 && !r.whole; })) loadAchievements(userId).then(function (row) { setS(function (now) { var n = patchEarned(now, row); if (n) { try { sSet(n); } catch (e) {} } return n || now; }); }).catch(function () {});
       setS(d);
       if (d.activeT) { setTS(d.activeT); setScr("tourney"); }
       else if (d.activeF) { setFS(d.activeF); setScr("finals"); }
@@ -308,11 +312,11 @@ export default function Arena(props) {
   var _weekView = useState(null), weekView = _weekView[0], setWeekView = _weekView[1]; /* { s, c }: every event of a past week */
   var _treeView = useState(null), treeView = _treeView[0], setTreeView = _treeView[1]; /* { s, c, idx, focus }: one past draw */
   var _showScout = useState(false), showScout = _showScout[0], setShowScout = _showScout[1];
+  var _reader = useState(null), reader = _reader[0], setReader = _reader[1]; /* opened over Home: "paper" | "knitter" | "crowd" */
   var _paper = useState(null), paper = _paper[0], setPaper = _paper[1];
   var _interview = useState(null), interview = _interview[0], setInterview = _interview[1];
-  var _newsIdx = useState(0), newsIdx = _newsIdx[0], setNewsIdx = _newsIdx[1];
   /* the tabs that hold more than one place (Segments): which one is open in each */
-  var _seg = useState({ train: "skills", season: "calendar", news: "paper", more: "career" }), seg = _seg[0], setSeg = _seg[1];
+  var _seg = useState({ train: "skills", season: "calendar", more: "career" }), seg = _seg[0], setSeg = _seg[1];
   var _gala = useState(null), gala = _gala[0], setGala = _gala[1];
   var _trainFx = useState(null), trainFx = _trainFx[0], setTrainFx = _trainFx[1];
   var _showLb = useState(false), showLb = _showLb[0], setShowLb = _showLb[1];
@@ -1116,7 +1120,7 @@ export default function Arena(props) {
     );
   }
 
-  /* ─── HUB ─── (tabs: home · train · season · news = Social · rankings · more = Career, with a bottom nav; Segments inside) */
+  /* ─── HUB ─── (tabs: home · train · season · rankings · more = Career, with a bottom nav; Segments inside) */
   if (scr === "hub" || scr === "training") {
     var hubTab = scr === "training" ? "train" : tab;
     var tpNow = (S.player.tr && S.player.tr.tp) || 0;
@@ -1129,8 +1133,10 @@ export default function Arena(props) {
     var affordable = ["r","p","f","s","g","b"].filter(function(k){ var lv = (S.player.tr[k]||0); return lv < statCap(S.player, k) && tpNow >= trainCost(lv); }).length;
     /* t: the tab; part: the place inside it (Segments), or whichever was open last */
     function goTab(t, part) {
-      var at = part || seg[t]; if (part && seg[t] !== part) setSeg(function(o){ var n = Object.assign({}, o); n[t] = part; return n; });
-      setScr("hub"); setTab(t); if (t === "news") { setNewsIdx(0); see(at); } try { window.scrollTo(0, 0); } catch (e) {} if (shouldShowAdOnTab(t)) { try { setActiveAd(nextAd()); } catch (e) {} } }
+      if (part && seg[t] !== part) setSeg(function(o){ var n = Object.assign({}, o); n[t] = part; return n; });
+      setScr("hub"); setTab(t); try { window.scrollTo(0, 0); } catch (e) {} if (shouldShowAdOnTab(t)) { try { setActiveAd(nextAd()); } catch (e) {} } }
+    /* from Home: a place in a tab, or something that opens over it */
+    function go(t, part) { if (t === "paper" || t === "knitter" || t === "crowd") { setReader(t); see(t); } else goTab(t, part); }
     var newsUnread = !!(S.news && S.news[0] && S.newsSeenAt !== S.news[0].at);
     var newKnits = S.news && S.news[0] && S.knitSeenAt !== S.news[0].at ? (S.news[0].knits || []).length : 0;
     /* opening the paper or the Knitter clears its own mark, not the other's */
@@ -1139,11 +1145,11 @@ export default function Arena(props) {
       else if (part === "knitter" && newKnits) save(Object.assign({}, S, { knitSeenAt: S.news[0].at }));
     }
     var hubTip = null;
-    if (!paper && !interview && !gala && !showAch && !prof && !showHelp) {
+    if (!paper && !reader && !interview && !gala && !showAch && !prof && !showHelp) {
       if (picking) hubTip = tipOn("tiers") ? "tiers" : tipOn("lanes") ? "lanes" : null;
       else if (prep) hubTip = tipOn("prep") ? "prep" : null;
-      else if (hubTab === "home") hubTip = tipOn("welcome") ? "welcome" : (S.player.inj || []).length && tipOn("injury") ? "injury" : S.player.fitEnd && Math.min(S.player.fitEnd.g, S.player.fitEnd.r) < 80 && tipOn("fitness") ? "fitness" : S.player.rival && tipOn("rival") ? "rival" : null;
-      else if (["train", "season", "rankings", "news"].indexOf(hubTab) >= 0 && tipOn(hubTab)) hubTip = hubTab;
+      else if (hubTab === "home") hubTip = tipOn("welcome") ? "welcome" : (S.player.inj || []).length && tipOn("injury") ? "injury" : S.player.fitEnd && Math.min(S.player.fitEnd.g, S.player.fitEnd.r) < 80 && tipOn("fitness") ? "fitness" : S.player.rival && tipOn("rival") ? "rival" : S.news && S.news[0] && tipOn("news") ? "news" : null;
+      else if (["train", "season", "rankings"].indexOf(hubTab) >= 0 && tipOn(hubTab)) hubTip = hubTab;
     }
     function sectionTitle(txt, sub) {
       return (<div style={{margin:"2px 2px 8px"}}><div style={display(24)}>{txt}</div>{sub && (<div style={{fontSize:13,color:C.textSoft,marginTop:2}}>{sub}</div>)}</div>);
@@ -1164,7 +1170,7 @@ export default function Arena(props) {
         {gala && (<SeasonGala S={S} champ={gala.champ} runnerUp={gala.runnerUp} champRank={gala.champRank} awards={gala.awards} you={gala.you} hall={gala.hall} goal={gala.goal} farewell={gala.farewell} retire={gala.retire} pName={S.pName} onDone={finishGala} />)}
         {achQ.length > 0 && (<AchToast queue={achQ} onShown={function(){ setAchQ(function(q){ return q.slice(1); }); }} onOpen={function(){ setAchQ([]); setShowAch(true); }} />)}
         {showAch && (<AchievementsSheet S={S} onClose={function(){ setShowAch(false); }} />)}
-        {showFamily && (<FamilyWall S={S} myMasters={playerTitles(S)[4] || 0} candidates={hofCandidates(S)} onClose={function(){ setShowFamily(false); }} />)}
+        {showFamily && (<FamilyWall S={S} candidates={hofCandidates(S)} onClose={function(){ setShowFamily(false); }} />)}
         {practice && (<PracticeLane tr={effTr(S.player)} diff={roundDiff(bestOpenTier(), 0)} tierName={TIERS[bestOpenTier()].name} hm={S.player.hm} onClose={function(){ setPractice(false); }} />)}
         {showGuide && (<GameGuide onClose={function(){ setShowGuide(false); }} />)}
         {showLb && createPortal(
@@ -1174,6 +1180,10 @@ export default function Arena(props) {
             </div>
             <Leaderboard />
           </div>, document.body)}
+        {reader === "paper" && (<DailyCluck issues={S.news && S.news.length ? S.news : [buildSpecialEdition(S)]} onDraws={function(wk){ setWeekView(wk); }} onClose={function(){ setReader(null); }} />)}
+        {reader === "knitter" && (<KnitterFeed issues={S.news || []} kit={S.player.kit} name={S.pName} followers={followersOf(Object.assign({}, S.player, { isP: true }))} gain={(S.player.fansWeek || {}).fol} onClose={function(){ setReader(null); }}
+          onLike={function(i, j){ save(Object.assign({}, S, { news: S.news.map(function(it, a){ return a !== i ? it : Object.assign({}, it, { knits: it.knits.map(function(k, b){ return b !== j ? k : Object.assign({}, k, { mine: !k.mine }); }) }); }) })); }} />)}
+        {reader === "crowd" && (<CrowdSheet player={S.player} rank={pRank} onClose={function(){ setReader(null); }} />)}
         {paper && (<DailyCluck issue={paper} onDraws={function(wk){ setWeekView(wk); }} onClose={function(){ setPaper(null); markNewsSeen(); }} />)}
         {interview && (<Interview coach={tipOn("interview")} iv={interview.iv} recentTones={S.player.lastTones || []} fans={fansOf(S.player)}
           onAnswer={onInterviewAnswer} onDone={function(issue){ setInterview(null); setPaper(issue || interview.issue); }} />)}
@@ -1185,7 +1195,7 @@ export default function Arena(props) {
           {hubTab === "home" && (
             <HomeTab S={S} pRank={pRank} curEvent={curEvent} seasonDone={seasonDone}
               onPlay={playCurrent} onFinals={startFinals} onNextSeason={openGala}
-              go={goTab} ready={affordable} next={Math.min.apply(null, STAT_KEYS.filter(function(k){ return (S.player.tr[k] || 0) < statCap(S.player, k); }).map(function(k){ return trainCost(S.player.tr[k] || 0); }).concat([1e9])) % 1e9} newKnits={newKnits} unread={newsUnread} topTier={seasonDone ? 0 : Math.max.apply(null, [0].concat(avTiers.filter(function(t){ return t < 5; })))}
+              go={go} ready={affordable} next={Math.min.apply(null, STAT_KEYS.filter(function(k){ return (S.player.tr[k] || 0) < statCap(S.player, k); }).map(function(k){ return trainCost(S.player.tr[k] || 0); }).concat([1e9])) % 1e9} newKnits={newKnits} unread={newsUnread} topTier={seasonDone ? 0 : Math.max.apply(null, [0].concat(avTiers.filter(function(t){ return t < 5; })))}
               rival={S.player.rival ? { p: S.player.rival, rank: rankMap(S)[S.player.rival.id], rec: rivalRecord(S.player) } : null}
               onRival={function(){ var rp = S.npcs.filter(function(n){ return n.id === S.player.rival.id; })[0]; if (rp) setProf({ p: rp, rank: rankMap(S)[rp.id] }); }}
               onOpenProfile={function(){ setProf({ p: Object.assign({}, S.player, { name: S.pName, emoji: "👵" }), rank: pRank }); }} />
@@ -1339,36 +1349,6 @@ export default function Arena(props) {
             </div>
           )}
 
-          {hubTab === "news" && (function(){
-            var issues = S.news || [];
-            var idx = Math.min(newsIdx, Math.max(0, issues.length - 1));
-            var issue = issues.length ? issues[idx] : buildSpecialEdition(S);
-            return (
-              <div>
-                <Segments value={seg.news} onChange={function(x){ goTab("news", x); }} items={[{ id: "paper", icon: "paper", label: "Paper", badge: newsUnread ? "!" : null }, { id: "knitter", icon: "yarn", label: "Knitter", badge: newKnits || null }, { id: "fans", icon: "heart", label: "Fans" }]} />
-                {seg.news === "knitter" && (<KnitterFeed issues={issues} kit={S.player.kit} />)}
-                {seg.news === "fans" && (<FansCard player={S.player} rank={pRank} />)}
-                {seg.news === "paper" && (<>
-                {issues.length > 0 && (
-                  <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 6, marginBottom: 6 }}>
-                    {issues.map(function (it, i) {
-                      var on = i === idx;
-                      return (
-                        <button key={it.at || i} onClick={function(){ setNewsIdx(i); }}
-                          style={{ flexShrink: 0, fontFamily: "Georgia, 'Times New Roman', serif", fontWeight: 900, fontSize: 12, padding: "6px 10px", borderRadius: 8, cursor: "pointer",
-                            background: on ? "#1c1917" : "#f4ecd8", color: on ? "#f4ecd8" : "#1c1917", border: "1.5px solid #1c1917" }}>
-                          {i === 0 ? "Latest · " : ""}S{it.s} {it.wk}
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-                <CluckPaper issue={issue} inline={true} onDraws={function(wk){ setWeekView(wk); }} onKnitter={function(){ goTab("news", "knitter"); }} />
-                </>)}
-              </div>
-            );
-          })()}
-
           {hubTab === "rankings" && (function(){
             var pIdx = -1; for (var pi = 0; pi < ranked.length; pi++) { if (ranked[pi].isP) { pIdx = pi; break; } }
             var showTop = 50;
@@ -1508,7 +1488,7 @@ export default function Arena(props) {
           })()}
         </div>
 
-        <BottomNav tab={hubTab} onTab={goTab} badges={{ train: affordable || null, news: newsUnread || newKnits ? "!" : null }} />
+        <BottomNav tab={hubTab} onTab={goTab} badges={{ train: affordable || null }} />
         {activeAd && (<AdPopup ad={activeAd} onDone={function () { setActiveAd(null); }} />)}
       </motion.div>
     );

@@ -1,7 +1,6 @@
 /* ═══ DailyCluck ═══ The weekly cartoon newspaper: you, your tournament, riders at your level, the world's best */
 
 import * as React from "react";
-import { fmtFollowers as fmtK } from "../engine/social";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { TIERS } from "../models/constants";
@@ -10,11 +9,14 @@ import { quote } from "../models/persona";
 import { Face, Rider, PLAYER_PALETTE as BASE_PAL, paletteFor, withKit } from "./Rider";
 import { REDUCED_MOTION } from "./fx";
 import { playPaperFold } from "../sounds";
+import { runFold } from "./paperFold";
+import { paperBits } from "./paperBits";
+import { arenaName } from "./artSprites";
 
 const { useState, useRef, useLayoutEffect } = React;
 
 var PAPER = "#f4ecd8", INK = "#1c1917", SOFT = "#4a4038", RULE = "#2a211b";
-var SERIF = "Georgia, 'Times New Roman', serif";
+var SERIF = "'PT Serif', Georgia, 'Times New Roman', serif", DISP = "'Playfair Display', Georgia, 'Times New Roman', serif", BLACKLETTER = "'UnifrakturCook', 'Playfair Display', Georgia, serif";
 
 function money(m) { m = m || 0; return m >= 1000000 ? "$" + (m / 1000000).toFixed(1) + "M" : m >= 1000 ? "$" + Math.round(m / 1000) + "K" : "$" + m; }
 function up(s) { return (s || "").toUpperCase(); }
@@ -34,26 +36,46 @@ function Photo(props) {
   );
 }
 
+/* The front-page photograph: the rider on the ground it happened on, printed on newsprint */
+function FrontPhoto(props) {
+  var G = props.arena, pic = { position: "absolute", left: 0, width: "100%", maxWidth: "none", display: "block" };
+  return (
+    <figure style={{ margin: "2px 0 10px" }}>
+      <div style={{ position: "relative", height: 212, overflow: "hidden", border: "1.5px solid " + INK, background: "#cfc3a4", filter: "sepia(0.42) saturate(0.72) contrast(1.06)" }}>
+        <div aria-hidden style={{ position: "absolute", left: 0, width: "100%", top: -52, aspectRatio: "1.25" }}>
+          {G && G.full && (<img src={"/art/grounds/" + G.full + ".webp"} alt="" style={Object.assign({}, pic, { top: 0, height: "100%" })} />)}
+          {G && !G.full && (<><img src={"/art/grounds/" + G.lane + ".webp"} alt="" style={Object.assign({}, pic, { top: "50%", height: "55%" })} /><img src={"/art/grounds/" + G.backdrop + ".webp"} alt="" style={Object.assign({}, pic, { top: 0, height: "100%" })} /></>)}
+        </div>
+        <div style={{ position: "absolute", left: "50%", bottom: 6, marginLeft: -106 }}>{props.children}</div>
+        <div aria-hidden style={{ position: "absolute", inset: 0, backgroundImage: "radial-gradient(rgba(28,25,23,0.26) 0.9px, transparent 1.2px)", backgroundSize: "3.5px 3.5px", mixBlendMode: "multiply" }} />
+      </div>
+      <figcaption style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 11.5, color: SOFT, marginTop: 4, lineHeight: 1.3 }}>{props.caption}</figcaption>
+    </figure>
+  );
+}
+
+/* a pulled quote, between two rules */
 function Bubble(props) {
   return (
-    <div style={{ position: "relative", margin: "8px 0 2px 10px", background: "#fff", border: "2px solid " + INK, borderRadius: 14, padding: "6px 10px", fontFamily: SERIF, fontStyle: "italic", fontSize: 13, color: INK, boxShadow: "2px 2px 0 " + INK }}>
+    <blockquote style={{ margin: "10px 0 4px", padding: "9px 6px 10px", borderTop: "2px solid " + INK, borderBottom: "1px solid " + RULE, fontFamily: DISP, fontStyle: "italic", fontWeight: 700, fontSize: props.small ? 14 : 17, lineHeight: 1.25, color: INK, textAlign: "center", textWrap: "balance" }}>
       “{props.children}”
-      {props.by && (<span style={{ fontStyle: "normal", fontWeight: 700, fontSize: 11, color: SOFT }}> — {props.by}</span>)}
-      <span aria-hidden style={{ position: "absolute", left: -9, top: 10, width: 0, height: 0, borderTop: "7px solid transparent", borderBottom: "7px solid transparent", borderRight: "9px solid " + INK }} />
-      <span aria-hidden style={{ position: "absolute", left: -6, top: 11, width: 0, height: 0, borderTop: "6px solid transparent", borderBottom: "6px solid transparent", borderRight: "7px solid #fff" }} />
-    </div>
+      {props.by && (<div style={{ fontFamily: SERIF, fontStyle: "normal", fontWeight: 400, fontSize: 12, color: SOFT, marginTop: 4 }}>{props.by}</div>)}
+    </blockquote>
   );
 }
 
 function Kicker(props) {
-  return (<div style={{ fontFamily: SERIF, fontSize: 10, fontWeight: 700, letterSpacing: 2.5, color: props.col || "#9a3412", textTransform: "uppercase", borderTop: "1px solid " + RULE, paddingTop: 7, marginTop: 12 }}>{props.children}</div>);
+  return (<div style={{ borderTop: "3px double " + RULE, marginTop: 16, paddingTop: 8, fontFamily: SERIF, fontSize: 13, fontWeight: 700, color: props.col || "#9a3412" }}>{props.children}</div>);
 }
 
+/* Capitals for the front page only; the rest of the paper is set like a paper */
 function Headline(props) {
-  return (<h2 style={{ fontFamily: SERIF, fontWeight: 900, fontSize: props.big ? 27 : 19, lineHeight: 1.05, letterSpacing: -0.4, margin: "3px 0 5px", color: INK, textTransform: "uppercase" }}>{props.children}</h2>);
+  var t = props.children;
+  return (<h2 style={{ fontFamily: DISP, fontWeight: 900, fontSize: props.big ? 32 : 22, lineHeight: props.big ? 1.02 : 1.1, margin: props.big ? "4px 0 8px" : "2px 0 6px", color: INK, textAlign: props.big ? "center" : "left", textWrap: "balance" }}>{t}</h2>);
 }
+function Deck(props) { return (<div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: props.big ? 15 : 13.5, lineHeight: 1.35, color: SOFT, marginBottom: 9, textAlign: props.big ? "center" : "left", textWrap: "balance" }}>{props.children}</div>); }
 
-function Body(props) { return (<p style={{ fontFamily: SERIF, fontSize: 13.5, lineHeight: 1.45, color: INK, margin: "0 0 6px" }}>{props.children}</p>); }
+function Body(props) { return (<p className={props.drop ? "cluck-drop" : undefined} style={{ fontFamily: SERIF, fontSize: 14.5, lineHeight: 1.45, color: INK, margin: "0 0 7px", hyphens: "auto" }}>{props.children}</p>); }
 
 function Arrow(props) {
   var d = (props.from || props.to) - props.to;
@@ -121,6 +143,14 @@ function leadStory(y, v) {
     say: pk(["Small steps, dear. Small, determined steps.", "Rome wasn't built in a day. Neither was my left knee.", "Next week, the big one. Or the medium one.",
       "Good enough for a Tuesday, dear.", "Slow and steady. Like my pension.", "I'm saving the best for later. Much later.", "Every match is a chance to wear my nice cardigan.",
       "I'm not getting older, I'm getting craftier.", "Back to the gym. Well, back to the garden. Same thing.", "My rooster says well done. I think. He mostly clucks.", "Not quite, but closer than last week.", "Somebody put the kettle on. I've earned a cup."], v, 1) };
+}
+
+/* Where the front page's picture was taken: your own event when you lead, otherwise the winner's */
+function leadGround(is) {
+  var y = is.you || {}, L = is.lead;
+  if (is.special || !L || L.type === "you") return arenaName(is.special ? 0 : y.tierIdx || 0, "classic", y.tierName || "");
+  var tier = L.type === "slam" ? 5 : L.type === "no1" ? 4 : L.type === "shock" ? L.shock.tier : L.tier || 0;
+  return arenaName(tier, "classic", (L.winner && L.winner.event) || (y.tierIdx === tier ? y.tierName : "") || "");
 }
 
 /* Front-page stories that aren't about you: Grand Slam champions, a new #1, Cinderella titles, giant-killings, big titles */
@@ -203,67 +233,55 @@ function WorldLead(props) {
     <section>
       <Kicker col="#7c2d12">{s.kick}</Kicker>
       <Headline big>{s.h}</Headline>
-      <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 14, color: SOFT, marginBottom: 8 }}>{s.deck}</div>
+      <Deck big>{s.deck}</Deck>
+      <FrontPhoto arena={props.arena} caption={sh(s.p.name) + pk([" takes a bow", " on her lap of honour", " soaks it up", " basks in the glory", " waves to the crowd", " poses for posterity", " with a rather smug rooster", ", all smiles", " before the tea party", " salutes the stands", " in her finest hour", ", still a bit breathless"], v, 1)}><Rider palette={paletteFor(s.p.id, L.type === "no1" ? 1 : L.type === "upsetTitle" ? L.upset.wRank : L.type === "shock" ? L.shock.wRank : s.p.rank)} width={212} pose={s.pose} crown={s.crown} /></FrontPhoto>
       <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-        <Photo w={118} tilt={-2.5} caption={sh(s.p.name) + pk([" takes a bow", " on her lap of honour", " soaks it up", " basks in the glory", " waves to the crowd", " poses for posterity", " with a rather smug rooster", ", all smiles", " before the tea party", " salutes the stands", " in her finest hour", ", still a bit breathless"], v, 1)}>
-          <div style={{ marginBottom: -4 }}><Rider palette={paletteFor(s.p.id, L.type === "no1" ? 1 : L.type === "upsetTitle" ? L.upset.wRank : L.type === "shock" ? L.shock.wRank : s.p.rank)} width={112} pose={s.pose} crown={s.crown} /></div>
-        </Photo>
-        <div style={{ minWidth: 0 }}>
-          <Body>{s.body}</Body>
-          {s.fallen && (<Photo w={84} tilt={3} caption={sh(s.fallen.name) + ", in the hay"}><div style={{ marginBottom: -4 }}><Rider palette={paletteFor(s.fallen.id, L.shock.lRank)} width={78} pose="knocked" hatOff={true} flip={true} /></div></Photo>)}
-        </div>
+        <div style={{ minWidth: 0 }}><Body drop>{s.body}</Body></div>
+        {s.fallen && (<Photo w={98} tilt={3} caption={sh(s.fallen.name) + ", in the hay"}><div style={{ marginBottom: -4 }}><Rider palette={paletteFor(s.fallen.id, L.shock.lRank)} width={92} pose="knocked" hatOff={true} flip={true} /></div></Photo>)}
       </div>
       <Bubble by={sh(s.p.name)}>{quote(s.p.id, v)}</Bubble>
     </section>
   );
 }
 
-/* After a tournament: the paper spins onto the screen over everything, and folds itself away when you're done */
+/* The paper over everything. After a tournament it spins onto the screen; opened from Home (issues) it unfolds, with the
+   last weeks' issues to pick from. Either way it's folded up again (paperFold) when you're done */
 export default function DailyCluck(props) {
-  var _f = useState(false), folding = _f[0], setFolding = _f[1];
-  var closed = useRef(false);
-  function close() { if (closed.current) return; closed.current = true; props.onClose(); }
+  var list = props.issues, _i = useState(0), idx = _i[0], setIdx = _i[1], issue = list ? list[idx] : props.issue;
+  var opens = !!list && !REDUCED_MOTION, _s = useState(opens ? "opening" : "open"), state = _s[0], setState = _s[1];
+  var box = useRef(null), art = useRef(null), stop = useRef(null), closing = useRef(false);
+  useLayoutEffect(function () {
+    if (!opens) return;
+    playPaperFold(true);
+    stop.current = runFold(art.current, box.current, { open: true, title: frontHeadline(issue), done: function () { stop.current = null; setState("open"); } });
+  }, []); // eslint-disable-line
+  useLayoutEffect(function () { return function () { if (stop.current) stop.current(true); stop.current = null; }; }, []);
   function fold() {
-    if (folding) return;
-    if (REDUCED_MOTION) { close(); return; }
-    playPaperFold(); setFolding(true);
-    setTimeout(close, 1600); /* safety net if the animation never reports back */
+    if (closing.current || state !== "open") return; closing.current = true;
+    if (REDUCED_MOTION) { props.onClose(); return; }
+    playPaperFold();
+    stop.current = runFold(art.current, box.current, { title: frontHeadline(issue), done: function () { stop.current = null; props.onClose(); } });
+    setState("folding");
   }
+  var away = state !== "open";
   return createPortal(
-    <motion.div onClick={fold} animate={{ opacity: folding ? 0 : 1 }} transition={{ duration: 0.35, delay: folding ? 0.85 : 0 }}
-      style={{ position: "fixed", inset: 0, zIndex: 960, background: "rgba(28,25,23,0.6)", overflowY: folding ? "hidden" : "auto", overflowX: "hidden", padding: "14px 10px 30px", boxSizing: "border-box" }}>
-      <CluckPaper issue={props.issue} onClose={fold} folding={folding} onFolded={close} onDraws={props.onDraws} />
-    </motion.div>,
+    <div style={{ position: "fixed", inset: 0, zIndex: 960 }}>
+      <motion.div aria-hidden initial={{ opacity: 0 }} animate={{ opacity: state === "folding" ? 0 : 1 }} transition={state === "folding" ? { duration: 0.5, delay: 1.1 } : { duration: 0.3 }}
+        style={{ position: "absolute", inset: 0, background: "radial-gradient(120% 90% at 50% 20%, #6b4527, #3a2413 75%)" }} />
+      <div ref={box} onClick={fold} style={{ position: "absolute", inset: 0, overflowY: away ? "hidden" : "auto", overflowX: "hidden", overscrollBehavior: "contain", padding: (list && list.length > 1 ? 58 : 14) + "px 8px 96px", boxSizing: "border-box" }}>
+        <CluckPaper key={issue.at} issue={issue} artRef={art} still={!!list} away={away} onDraws={props.onDraws} />
+      </div>
+      {list && list.length > 1 && !away && (<div style={{ position: "absolute", left: 0, right: 0, top: 0, padding: "9px 10px", display: "flex", gap: 7, overflowX: "auto", background: "linear-gradient(180deg,#3a2413 70%,rgba(58,36,19,0))" }}>
+        {list.map(function (it, i) {
+          var on = i === idx;
+          return (<button key={it.at || i} aria-pressed={on} onClick={function () { setIdx(i); if (box.current) box.current.scrollTop = 0; }} style={{ flexShrink: 0, minHeight: 38, padding: "0 13px", border: "none", borderRadius: 4, cursor: "pointer", fontFamily: SERIF, fontWeight: 700, fontSize: 13.5, background: on ? PAPER : "rgba(244,236,216,0.2)", color: on ? INK : PAPER }}>{i ? "S" + it.s + " " + it.wk : "This week"}</button>);
+        })}
+      </div>)}
+      {!away && (<div style={{ position: "absolute", left: 0, right: 0, bottom: 0, display: "flex", justifyContent: "center", padding: "26px 0 calc(16px + env(safe-area-inset-bottom))", background: "linear-gradient(0deg,rgba(58,36,19,0.92) 30%,rgba(58,36,19,0))", pointerEvents: "none" }}>
+        <button onClick={fold} style={{ pointerEvents: "auto", minHeight: 48, padding: "0 30px", border: "none", borderRadius: 24, cursor: "pointer", fontFamily: SERIF, fontWeight: 700, fontSize: 17, background: PAPER, color: INK, boxShadow: "0 6px 18px rgba(0,0,0,0.45)" }}>Fold it up</button>
+      </div>)}
+    </div>,
     document.body
-  );
-}
-
-/* The fold: bottom half over the top (horizontal crease), then left over right (vertical crease), then tossed off-screen.
-   Creases sit on the middle of what's on screen, wherever the reader has scrolled to. */
-var FOLD = { duration: 1.15, times: [0, 0.32, 0.36, 0.66, 0.7, 1], ease: "easeInOut" };
-function foldAnim() {
-  return {
-    scale: 1, /* hold the entry scale, or it falls back to its tiny starting value */
-    scaleY: [1, 0.5, 0.5, 0.5, 0.5, 0.32], scaleX: [1, 1, 1, 0.5, 0.5, 0.32],
-    rotateX: [0, 28, 0, 0, 0, 0], rotateY: [0, 0, 0, -28, 0, 0],
-    rotate: [-1, -1, -1, -2, -2, -24], y: [0, 0, 0, 0, 0, 520], opacity: [1, 1, 1, 1, 1, 0]
-  };
-}
-
-function Creases(props) {
-  /* Shading that sweeps over the folding half, plus the crease lines that stay once folded */
-  var t = { duration: FOLD.duration, times: FOLD.times };
-  return (
-    <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 5 }}>
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: [0, 0.55, 0.15, 0.15, 0.15, 0.15] }} transition={t}
-        style={{ position: "absolute", left: 0, right: 0, top: props.y, height: "50vh", background: "linear-gradient(180deg, rgba(60,40,20,0.55), rgba(60,40,20,0.05))" }} />
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 1, 1, 1, 1] }} transition={t}
-        style={{ position: "absolute", left: 0, right: 0, top: props.y - 3, height: 6, background: "linear-gradient(180deg, transparent, rgba(40,25,10,0.45), rgba(255,255,255,0.5), transparent)" }} />
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: [0, 0, 0, 0.5, 0.15, 0.15] }} transition={t}
-        style={{ position: "absolute", top: 0, bottom: 0, left: "50%", width: "50%", background: "linear-gradient(90deg, rgba(60,40,20,0.05), rgba(60,40,20,0.55))" }} />
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: [0, 0, 0, 1, 1, 1] }} transition={t}
-        style={{ position: "absolute", top: 0, bottom: 0, left: "calc(50% - 3px)", width: 6, background: "linear-gradient(90deg, transparent, rgba(40,25,10,0.45), rgba(255,255,255,0.5), transparent)" }} />
-    </div>
   );
 }
 
@@ -273,44 +291,32 @@ export function frontHeadline(is) {
   return (s || leadStory(is.you, v)).h;
 }
 
-/* The paper itself — also shown inline in the Social tab (inline: no spin, no close button) */
+/* The paper itself (still: it was unfolded, so no spin; away: a fold is being drawn in its place) */
 export function CluckPaper(props) {
   var is = props.issue, y = is.special ? null : is.you, w = is.world, pe = is.peers || {}, ev = is.myEvent || {};
   var PLAYER_PALETTE = withKit(BASE_PAL, y && y.kit);
   var v = is.v != null ? is.v : Math.floor((is.at || 0) / 1000) % 997;
-  var lead = y ? leadStory(y, v) : null;
+  var lead = y ? leadStory(y, v) : null, bits = paperBits(v);
   var youLead = !is.lead || is.lead.type === "you";
   var ledWith = is.lead && is.lead.winner ? is.lead.winner.id : null;
   var rankLine = !y ? "" : !y.rankBefore || y.rankBefore === y.rankAfter
     ? "In the world rankings she holds steady at #" + y.rankAfter + "."
     : "In the world rankings she " + (y.rankAfter < y.rankBefore ? "climbs" : "slips") + " from #" + y.rankBefore + " to #" + y.rankAfter + ".";
   var top1 = w.top[0];
-  var art = useRef(null);
-  var _oy = useState(null), oy = _oy[0], setOy = _oy[1];
-  /* Fold around the middle of what's on screen */
-  useLayoutEffect(function () {
-    if (!props.folding || !art.current) return;
-    var r = art.current.getBoundingClientRect();
-    setOy(Math.max(0, Math.min(r.height, window.innerHeight / 2 - r.top)));
-  }, [props.folding]);
-  var folding = props.folding && oy != null;
 
   return (
-      <motion.article ref={art} onClick={function (e) { e.stopPropagation(); }}
-        initial={props.inline ? false : REDUCED_MOTION ? { opacity: 0 } : { rotate: -720, scale: 0.05, opacity: 0 }}
-        animate={folding ? foldAnim() : { rotate: props.inline ? 0 : -1, scale: 1, opacity: 1 }}
-        transition={folding ? FOLD : { duration: REDUCED_MOTION ? 0.2 : 0.85, ease: [0.2, 0.8, 0.3, 1] }}
-        onAnimationComplete={function () { if (folding && props.onFolded) props.onFolded(); }}
-        style={{ position: "relative", transformPerspective: 900, transformOrigin: "50% " + (oy != null ? oy + "px" : "50%"), maxWidth: 520, margin: "0 auto", background: PAPER, color: INK, padding: "14px 16px 18px", boxShadow: "0 18px 40px rgba(0,0,0,0.45)", border: "1px solid #d6c7a1",
-          backgroundImage: "radial-gradient(circle at 20% 10%, rgba(255,255,255,0.5), transparent 40%), radial-gradient(circle at 80% 90%, rgba(120,90,40,0.10), transparent 45%)" }}>
-        {folding && (<Creases y={oy} />)}
+      <motion.article ref={props.artRef} lang="en" className="cluck" onClick={function (e) { e.stopPropagation(); }}
+        initial={props.still ? false : REDUCED_MOTION ? { opacity: 0 } : { rotate: -720, scale: 0.05, opacity: 0 }}
+        animate={{ rotate: 0, scale: 1, opacity: 1 }} transition={{ duration: REDUCED_MOTION ? 0.2 : 0.85, ease: [0.2, 0.8, 0.3, 1] }}
+        style={{ position: "relative", transformOrigin: "50% 340px", visibility: props.away ? "hidden" : "visible", maxWidth: 520, margin: "0 auto", background: PAPER, color: INK, padding: "14px 16px 20px", boxShadow: "0 14px 34px rgba(0,0,0,0.45)",
+          backgroundImage: "radial-gradient(circle 62px at 88% 340px, transparent 52px, rgba(120,72,28,0.13) 54px, rgba(120,72,28,0.05) 59px, transparent 62px), linear-gradient(180deg, transparent calc(50% - 1px), rgba(80,55,25,0.1) 50%, transparent calc(50% + 2px)), radial-gradient(circle at 80% 90%, rgba(120,90,40,0.12), transparent 45%)" }}>
+        <style>{".cluck>*:not(style){display:flow-root}.cluck-drop::first-letter{float:left;font-family:'Playfair Display',Georgia,serif;font-weight:900;font-size:52px;line-height:42px;padding:3px 7px 0 0}"}</style>
         {/* Masthead */}
-        <header style={{ textAlign: "center", borderBottom: "3px double " + RULE, paddingBottom: 6 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", fontFamily: SERIF, fontSize: 9.5, letterSpacing: 1, color: SOFT, textTransform: "uppercase" }}>
-            <span>Est. 1952</span><span>Season {is.s} · {is.wk}</span><span>2 corn kernels</span>
+        <header style={{ textAlign: "center" }}>
+          <div style={{ fontFamily: BLACKLETTER, fontWeight: 700, fontSize: "clamp(40px, 13.4vw, 58px)", lineHeight: 0.95, margin: "2px 0 7px", whiteSpace: "nowrap" }}>The Daily Cluck</div>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, borderTop: "1px solid " + RULE, borderBottom: "3px double " + RULE, padding: "5px 2px", fontFamily: SERIF, fontSize: 12, color: SOFT }}>
+            <span style={{ whiteSpace: "nowrap" }}>Season {is.s}{is.special ? "" : ", " + is.wk}</span><span style={{ fontStyle: "italic", textAlign: "right" }}>{bits.weather}</span>
           </div>
-          <div style={{ fontFamily: SERIF, fontWeight: 900, fontSize: "clamp(30px, 10vw, 44px)", letterSpacing: -1, lineHeight: 1, margin: "4px 0 2px" }}>The Daily Cluck</div>
-          <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 11, color: SOFT }}>All the jousting news that's fit to peck</div>
         </header>
 
         {/* Special edition lead: before your first tournament */}
@@ -318,11 +324,11 @@ export function CluckPaper(props) {
           <section>
             <Kicker>Special edition</Kicker>
             <Headline big>{up(is.you.name)} SADDLES UP</Headline>
-            <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 14, color: SOFT, marginBottom: 8 }}>A new granny joins a tour of a thousand. The roosters are restless.</div>
-            <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-              <Photo w={118} tilt={-2.5} caption={is.you.name + " at the stables"}><div style={{ marginBottom: -4 }}><Rider palette={PLAYER_PALETTE} width={112} pose="idle" /></div></Photo>
+            <Deck big>A new granny joins a tour of a thousand. The roosters are restless.</Deck>
+            <FrontPhoto arena={leadGround(is)} caption={is.you.name + " on the village green"}><Rider palette={PLAYER_PALETTE} width={212} pose="idle" /></FrontPhoto>
+            <div>
               <div style={{ minWidth: 0 }}>
-                <Body>Ranked <b>#{is.you.rankAfter}</b> in the world, {is.you.name} sets out to climb from the dusty Futures lanes to the golden helmets of the top ten.</Body>
+                <Body drop>Ranked <b>#{is.you.rankAfter}</b> in the world, {is.you.name} sets out to climb from the dusty Futures lanes to the golden helmets of the top ten.</Body>
                 <Body>Every tournament earns a fresh issue of this paper: your results, your rivals, and the gossip from the gym.</Body>
               </div>
             </div>
@@ -331,33 +337,34 @@ export function CluckPaper(props) {
         )}
 
         {/* Front page: the week's biggest story, when it isn't you */}
-        {y && !youLead && (<WorldLead lead={is.lead} v={v} />)}
+        {y && !youLead && (<WorldLead lead={is.lead} v={v} arena={leadGround(is)} />)}
 
         {/* You: the lead story, or your own column further down */}
         {y && (<section>
           <Kicker>{!youLead ? pk(["Meanwhile, your week", "And how did our granny do?", "Your week on the tour", "Closer to home", "Back at our stables", "Our own correspondent reports", "Your granny's diary", "On the home front", "Your tour this week", "News from your corner", "Our granny's progress", "Elsewhere on the lanes"], v, 2) : y.champion ? pk(["Extra! Extra!", "Stop the presses!", "Hold the front page!", "Special souvenir edition", "Ring the church bells!", "Cancel the bingo!", "Read all about it!", "Champion edition", "Put the bunting up!", "Late extra", "Breaking news from the stables", "Front-page splash"], v, 0) : pk(["This week on the tour", "From the jousting lanes", "Our granny of the week", "Dispatches from the stables", "Our woman on the lanes", "Saddle report", "Tour diary", "The weekly jousting round-up", "Notes from the tilt yard", "Hot off the henhouse press", "Ringside report", "This week's joust"], v, 0)}</Kicker>
           <Headline big={youLead}>{lead.h}</Headline>
-          <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: youLead ? 14 : 13, color: SOFT, marginBottom: 8 }}>{lead.deck}</div>
+          <Deck big={youLead}>{lead.deck}</Deck>
+          {youLead && (<FrontPhoto arena={leadGround(is)} caption={y.name + (y.champion ? " with the spoils" : " after the dust settled")}><Rider palette={PLAYER_PALETTE} width={212} pose={lead.pose === "fallen" ? "knocked" : lead.pose} crown={y.champion} hatOff={lead.pose === "fallen"} /></FrontPhoto>)}
           <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
-            <Photo w={youLead ? 118 : 92} tilt={-2.5} caption={y.name + (y.champion ? " with the spoils" : " after the dust settled")}>
-              <div style={{ marginBottom: -4 }}><Rider palette={PLAYER_PALETTE} width={youLead ? 112 : 88} pose={lead.pose === "fallen" ? "knocked" : lead.pose} crown={y.champion} hatOff={lead.pose === "fallen"} /></div>
-            </Photo>
+            {!youLead && (<Photo w={104} tilt={-2.5} caption={y.name + (y.champion ? " with the spoils" : " after the dust settled")}>
+              <div style={{ marginBottom: -4 }}><Rider palette={PLAYER_PALETTE} width={100} pose={lead.pose === "fallen" ? "knocked" : lead.pose} crown={y.champion} hatOff={lead.pose === "fallen"} /></div>
+            </Photo>)}
             <div style={{ minWidth: 0 }}>
-              <Body>{y.away === "slam" ? y.name + " wasn't in the top 64, so she sat out " + y.tierName + " and rested." : y.away ? y.name + " rested this week: no points, double the recovery." : (<span>{y.name} collected <b>{y.pts} points</b>{y.money ? " and " + money(y.money) + " in prize money" : ""} at {y.tierName}.</span>)} {rankLine}</Body>
+              <Body drop={youLead}>{y.away === "slam" ? y.name + " wasn't in the top 64, so she sat out " + y.tierName + " and rested." : y.away ? y.name + " rested this week: no points, double the recovery." : (<span>{y.name} collected <b>{y.pts} points</b>{y.money ? " and " + money(y.money) + " in prize money" : ""} at {y.tierName}.</span>)} {rankLine}</Body>
               {y.bestWin && (<Body>Highlight of the week: victory over {y.bestWin.foe.emoji} {sh(y.bestWin.foe.name)}{y.bestWin.foeRank ? " (world #" + y.bestWin.foeRank + ")" : ""} in the {y.bestWin.round}.</Body>)}
               {y.lostTo && (<Body>{y.lostTo.foe.emoji} {sh(y.lostTo.foe.name)} ended the run in the {y.lostTo.round}{y.rivalry ? " — the head-to-head now reads " + y.rivalry.w + "–" + y.rivalry.l + (y.rivalry.l > y.rivalry.w ? ". A rivalry is brewing." : ".") : "."}</Body>)}
             </div>
           </div>
           {is.interview ? (
             <div>
-              <div style={{ fontFamily: SERIF, fontSize: 11.5, color: SOFT, marginTop: 6 }}>Asked by {is.interview.outlet.icon} <i>{is.interview.outlet.name}</i>: “{is.interview.question}”</div>
+              <div style={{ fontFamily: SERIF, fontSize: 13, color: SOFT, marginTop: 6 }}>Asked by {is.interview.outlet.icon} <i>{is.interview.outlet.name}</i>: “{is.interview.question}”</div>
               <Bubble by={y.name}>{is.interview.quote}</Bubble>
             </div>
           ) : (<Bubble by={y.name}>{lead.say}</Bubble>)}
           {is.fans && (
-            <div style={{ marginTop: 10, border: "2px solid " + INK, background: "rgba(255,255,255,0.55)", padding: "7px 10px", fontFamily: SERIF }}>
+            <div style={{ marginTop: 12, border: "1.5px solid " + INK, padding: "9px 12px", fontFamily: SERIF }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-                <b style={{ fontSize: 12, letterSpacing: 2, textTransform: "uppercase" }}>❤️ The crowd</b>
+                <b style={{ fontFamily: DISP, fontWeight: 900, fontSize: 17 }}>❤️ Crowd love</b>
                 <span style={{ fontSize: 18, fontWeight: 900 }}>{is.fans.after}<span style={{ fontSize: 12, color: SOFT }}> / 100</span></span>
               </div>
               <div style={{ fontSize: 12.5, color: SOFT, lineHeight: 1.5, marginTop: 2 }}>
@@ -393,9 +400,9 @@ export function CluckPaper(props) {
                   ev.champ.emoji + " " + sh(ev.champ.name) + " made the " + ev.tierName + " final look like a gentle stroll round the garden centre.",
                   "Several knitting circles have already started on a scarf for " + ev.champ.emoji + " " + sh(ev.champ.name) + ".",
                   ev.champ.emoji + " " + sh(ev.champ.name) + " thanked the crowd, the stewards and, rather pointedly, her rooster."], v, 1)}</Body>
-                <Bubble by={sh(ev.champ.name)}>{quote(ev.champ.id, v)}</Bubble>
+                <Bubble small by={sh(ev.champ.name)}>{quote(ev.champ.id, v)}</Bubble>
               </div>
-              <Photo w={86} tilt={2.5} caption="Champion's lap"><div style={{ marginBottom: -3 }}><Rider palette={paletteFor(ev.champ.id)} width={82} pose="cheer" flip={true} /></div></Photo>
+              <Photo w={98} tilt={2.5} caption="Champion's lap"><div style={{ marginBottom: -3 }}><Rider palette={paletteFor(ev.champ.id)} width={94} pose="cheer" flip={true} /></div></Photo>
             </div>
           </section>
         )}
@@ -429,11 +436,11 @@ export function CluckPaper(props) {
                   <Body>{R.p.emoji} <b>{R.p.name}</b> {R.to ? "is world #" + R.to : ""}{moved > 0 ? ", up " + moved + " this week" : moved < 0 ? ", down " + (-moved) + " this week" : ""}. Head-to-head: <b>{R.h2h.w}–{R.h2h.l}</b>{R.h2h.w > R.h2h.l ? " to our granny." : R.h2h.w < R.h2h.l ? " to her." : ", dead level."}
                     {R.lv > 0 ? " She was spotted at the gym too: +" + R.lv + (R.lv === 1 ? " level." : " levels.") : ""}
                     {R.settled ? " Lead a rival by three and she stops bothering you — " + (R.isNew ? "but " + n + " has already stepped into the role." : "for now.") : ""}</Body>
-                  <Bubble by={n}>{pk(["I've been practising. Mostly glaring.", "Tell her I said hello. Rudely.", "I'll see her on the lanes, dear.", "She knows what she did.",
+                  <Bubble small by={n}>{pk(["I've been practising. Mostly glaring.", "Tell her I said hello. Rudely.", "I'll see her on the lanes, dear.", "She knows what she did.",
                     "I've seen better jousting at the church fete.", "She can keep her trophies. I'll take her next.", "Tell her the knitting needles are out.", "I don't hold grudges. I knit them into scarves.",
                     "Lovely woman. Terrible jouster.", "My rooster doesn't like her rooster. Neither do I.", "She'll get hers. Mark my words.", "I've circled the date on the parish calendar."], v, R.h2h.l)}</Bubble>
                 </div>
-                <Photo w={86} tilt={2.5} caption={pk(["Seen sharpening her lance", "Not amused", "Plotting", "Muttering darkly", "Glaring at the camera", "Polishing her glove", "Arms very firmly folded", "Unimpressed, as usual", "Taking notes", "Lips pursed", "Biding her time", "Pretending not to care"], v, 1)}><div style={{ marginBottom: -3 }}><Rider palette={paletteFor(R.p.id, R.to)} width={82} pose={R.met === "won" ? "knocked" : "idle"} flip={true} /></div></Photo>
+                <Photo w={98} tilt={2.5} caption={pk(["Seen sharpening her lance", "Not amused", "Plotting", "Muttering darkly", "Glaring at the camera", "Polishing her glove", "Arms very firmly folded", "Unimpressed, as usual", "Taking notes", "Lips pursed", "Biding her time", "Pretending not to care"], v, 1)}><div style={{ marginBottom: -3 }}><Rider palette={paletteFor(R.p.id, R.to)} width={94} pose={R.met === "won" ? "knocked" : "idle"} flip={true} /></div></Photo>
               </div>
             </section>
           );
@@ -449,7 +456,7 @@ export function CluckPaper(props) {
               return (
                 <div key={r.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 0", borderBottom: "1px dotted " + RULE }}>
                   <Face palette={paletteFor(r.id, r.rank)} size={34} />
-                  <div style={{ fontFamily: SERIF, fontSize: 13.5, flex: 1, minWidth: 0, lineHeight: 1.3 }}>
+                  <div style={{ fontFamily: SERIF, fontSize: 14, flex: 1, minWidth: 0, lineHeight: 1.3 }}>
                     <b>{r.emoji} {r.name}</b>{r.loud ? (<span style={{ marginLeft: 5, fontSize: 11, fontWeight: 900, color: "#b91c1c" }}>📣 OUTSPOKEN</span>) : null}<br />
                     <span style={{ color: SOFT }}>#{r.rank} · talent {r.talent} · potential {r.pot}</span>
                   </div>
@@ -470,7 +477,7 @@ export function CluckPaper(props) {
                 <Face palette={paletteFor(R.p.id, R.to)} size={46} />
                 <div style={{ minWidth: 0, flex: 1 }}>
                   <Headline>{hd}</Headline>
-                  <Body>{R.p.emoji} <b>{R.p.name}</b>, in her first season on tour, is now world <b>#{R.to}</b>{R.from && R.from !== R.to ? " (from #" + R.from + ")" : ""}. Talent {R.talent}, potential {R.pot}.{R.loud ? " She hasn't been shy about saying so, either: see her latest on Knitter." : ""}</Body>
+                  <Body>{R.p.emoji} <b>{R.p.name}</b>, in her first season on tour, is now world <b>#{R.to}</b>{R.from && R.from !== R.to ? " (from #" + R.from + ")" : ""}. Talent {R.talent}, potential {R.pot}.{R.loud ? " She hasn't been shy about saying so, either: her latest is on Knitter." : ""}</Body>
                 </div>
               </div>
             </section>
@@ -488,7 +495,7 @@ export function CluckPaper(props) {
               return (
                 <div key={r.m.p.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 0", borderBottom: "1px dotted " + RULE }}>
                   <Face palette={paletteFor(r.m.p.id, r.m.to)} size={34} />
-                  <div style={{ fontFamily: SERIF, fontSize: 13.5, flex: 1, minWidth: 0 }}><b>{r.m.p.emoji} {r.m.p.name}</b> {r.txt}: #{r.m.from} → #{r.m.to}</div>
+                  <div style={{ fontFamily: SERIF, fontSize: 14, flex: 1, minWidth: 0 }}><b>{r.m.p.emoji} {r.m.p.name}</b> {r.txt}: #{r.m.from} → #{r.m.to}</div>
                   <Arrow from={r.m.from} to={r.m.to} />
                 </div>
               );
@@ -496,16 +503,6 @@ export function CluckPaper(props) {
             {pe.gym && (
               <Body><span style={{ display: "inline-block", marginTop: 6 }}><b>Gym gossip:</b> {pe.gym.p.emoji} {pe.gym.p.name} (#{pe.gym.rank}) {pk(["spent the week training", "was spotted lifting feed sacks at dawn", "has been sprinting her rooster up hills", "skipped bingo to practise", "did squats with a hay bale", "jogged three laps of the village green", "practised her lance work on the washing line", "has been doing yoga with her rooster", "swapped the biscuits for porridge", "trained by torchlight on the allotment", "hired a personal trainer from the bowls club", "did lunges all the way to the post office"], v, 1)} — <b>+{pe.gym.lv} {pe.gym.lv === 1 ? "level" : "levels"}</b>. {pk(["The rivals aren't resting, dear.", "Best get to the gym yourself.", "Consider yourself warned.", "Something to think about over your cocoa.", "Put that biscuit down.", "Your rooster's looking a bit soft, dear.", "Time to dust off the leg warmers.", "Don't say we didn't tell you.", "The gym's open till nine, you know.", "Just saying.", "Worth mulling over with a custard cream.", "Your knees won't train themselves."], v, 3)}</span></Body>
             )}
-          </section>
-        )}
-
-        {/* Knitter lives in its own feed (News → 🧶 Knitter); the paper just points there */}
-        {is.knits && is.knits.length > 0 && (
-          <section>
-            <div onClick={props.onKnitter} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", border: "1.5px solid " + RULE, borderRadius: 8, background: "rgba(255,255,255,0.55)", cursor: props.onKnitter ? "pointer" : "default", fontFamily: SERIF, fontSize: 13.5 }}>
-              <span style={{ fontSize: 18 }}>🧶</span>
-              <span style={{ flex: 1 }}><b>{is.knits.length} new knits this week</b>{is.knits[0] && is.knits[0].isP ? " — including yours" : ""}. {props.onKnitter ? "Read them on Knitter ›" : "Read them on Knitter, in the Social tab."}</span>
-            </div>
           </section>
         )}
 
@@ -523,7 +520,7 @@ export function CluckPaper(props) {
           <div style={{ border: "2px solid " + INK, background: "rgba(255,255,255,0.45)", marginTop: 4 }}>
             {w.top.map(function (t) {
               return (
-                <div key={t.p.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 8px", borderTop: t.rank > 1 ? "1px solid " + RULE : "none", fontFamily: SERIF, fontSize: 13.5 }}>
+                <div key={t.p.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 8px", borderTop: t.rank > 1 ? "1px solid " + RULE : "none", fontFamily: SERIF, fontSize: 14 }}>
                   <b style={{ width: 22 }}>{t.rank}.</b>
                   <Face palette={t.p.isP ? PLAYER_PALETTE : paletteFor(t.p.id, t.rank)} size={28} />
                   <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.p.emoji} {t.p.name}{t.rank === 1 ? " 👑" : ""}</span>
@@ -555,21 +552,20 @@ export function CluckPaper(props) {
           </section>
         )}
 
-        <footer style={{ marginTop: 14, borderTop: "3px double " + RULE, paddingTop: 10, textAlign: "center" }}>
-          {props.onDraws && is.hw && (
-            <div style={{ marginBottom: 10 }}>
-              <button onClick={function () { props.onDraws(is.hw); }} style={{ fontFamily: SERIF, fontWeight: 900, fontSize: 13.5, background: PAPER, color: INK, border: "2px solid " + INK, padding: "8px 16px", cursor: "pointer", boxShadow: "2px 2px 0 " + INK }}>
-                📋 Every draw of the week →
-              </button>
-            </div>
-          )}
-          {props.onClose ? (
-            <button onClick={props.onClose} style={{ fontFamily: SERIF, fontWeight: 900, fontSize: 15, letterSpacing: 1, textTransform: "uppercase", background: INK, color: PAPER, border: "none", padding: "11px 22px", cursor: "pointer", boxShadow: "3px 3px 0 #9a3412" }}>
-              Fold the paper →
-            </button>
-          ) : (
-            <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 11, color: SOFT }}>Printed on recycled hen-house paper · Next issue after your next tournament</div>
-          )}
+        <section>
+          <Kicker>Small ads</Kicker>
+          <div style={{ marginTop: 4 }}>
+            {bits.ads.map(function (a, i) { return (<p key={i} style={{ fontFamily: SERIF, fontSize: 13.5, lineHeight: 1.4, color: INK, margin: 0, padding: "5px 0", borderTop: i ? "1px solid rgba(42,33,27,0.3)" : "none" }}><b>{a[0]}.</b> {a[1]}</p>); })}
+          </div>
+          <div style={{ marginTop: 10, border: "5px solid " + INK, padding: "10px 14px 12px", textAlign: "center", fontFamily: SERIF }}>
+            <b style={{ fontFamily: DISP, fontWeight: 900, fontSize: 17 }}>Deaths &amp; Near Misses</b>
+            <div style={{ fontSize: 14, lineHeight: 1.4, marginTop: 4, textWrap: "balance" }}>{bits.notice}</div>
+          </div>
+        </section>
+
+        <footer style={{ marginTop: 16, borderTop: "3px double " + RULE, paddingTop: 12, textAlign: "center" }}>
+          {props.onDraws && is.hw && (<button onClick={function () { props.onDraws(is.hw); }} style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 14.5, background: "none", color: INK, border: "1.5px solid " + INK, padding: "10px 18px", cursor: "pointer", marginBottom: 10 }}>Every draw of the week →</button>)}
+          <div style={{ fontFamily: SERIF, fontStyle: "italic", fontSize: 12, color: SOFT }}>Printed on recycled hen-house paper. Please don't eat it again.</div>
         </footer>
       </motion.article>
   );

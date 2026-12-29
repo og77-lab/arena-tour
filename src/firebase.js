@@ -54,6 +54,12 @@ export async function syncAchievements(userId, playerName, avatar, seasonData) {
   });
 }
 
+// Firestore: this player's own row on the leaderboard
+export async function loadAchievements(userId) {
+  const snap = await getDoc(doc(db, "achievements", userId));
+  return snap.exists() ? snap.data() : null;
+}
+
 // Firestore: save full game state to cloud
 export async function saveGameToCloud(userId, gameState) {
   if (!userId) return;

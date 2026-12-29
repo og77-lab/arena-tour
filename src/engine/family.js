@@ -1,0 +1,53 @@
+/* ═══ Engine / Family ═══ What the family wall remembers of a career. Everything is written down the moment she retires,
+   because the counters start again with the next granny. Records from before that was so are filled in once from what the
+   save still has: the tour's history (titles by tournament) and the last 120 tournaments (wins and prize money). */
+
+import { TIERS } from "../models/constants";
+import { riderPast, riderWeeks } from "./history";
+import { playerTitles, titleCount } from "./titles";
+
+/* the moments of a career, from its timeline: first title, first of the biggest kind she won, the season she peaked */
+function momentsOf(P, peak) {
+  var tl = P.timeline || [], wins = tl.filter(function (e) { return e.type === "title" || (e.type === "gs" && e.pRound >= TIERS[5].rounds); }).map(function (e) { return { s: e.s, t: e.type === "gs" ? 5 : e.tier }; });
+  var m = {}, best = null, pk = tl.filter(function (e) { return e.type === "peak" && e.rank === peak; })[0];
+  /* the timeline keeps the last 200 entries and is younger than some careers: firsts only count when no title is missing */
+  if (wins.length && wins.length >= ((P.best || {}).titles || 0)) { m.first = wins[0]; wins.forEach(function (w) { if (!best || w.t > best.t) best = w; }); if (best.t > wins[0].t) m.big = best; }
+  if (pk) m.peakS = pk.s;
+  return m;
+}
+
+/* the numbers of the career that is ending now */
+export function careerNumbers(S, peak) {
+  var P = S.player, st = P.stats || {}, b = P.best || {}, o = { v: 2, tt: playerTitles(S), earned: P.earned != null ? P.earned : P.money || 0, wins: st.wins || 0, pts: b.peakS || 0, m: momentsOf(P, peak) };
+  if (st.finals) o.fin = st.finals;
+  if (b.finals) o.crowns = b.finals;
+  if (st.beatNo1) o.no1 = st.beatNo1;
+  return o;
+}
+
+export function needsFamily(S) { return !!(S && S.family && S.family.some(function (r) { return !r.v; })); }
+export function fillFamily(S) {
+  return Object.assign({}, S, { family: S.family.map(function (r) {
+    if (r.v) return r;
+    var o = Object.assign({}, r, { v: 1 }), inside = function (s) { return s >= r.s0 && s <= r.s1; }, tt = {};
+    riderPast(S.hist, 1).forEach(function (x) { var a = Array.isArray(x.s) ? x.s : [x.s, x.s]; if (inside(a[0]) && inside(a[1])) x.tiers.forEach(function (t) { if (t.titles) tt[t.tier] = (tt[t.tier] || 0) + t.titles; }); });
+    riderWeeks(S.hist, 1).forEach(function (w) { if (!w.none && inside(w.s) && w.won >= TIERS[w.tier].rounds) tt[w.tier] = (tt[w.tier] || 0) + 1; });
+    tt[4] = Math.max(tt[4] || 0, r.mst || 0); tt[5] = Math.max(tt[5] || 0, r.gsTitles || 0);
+    [4, 5].forEach(function (t) { if (!tt[t]) delete tt[t]; });
+    if (titleCount(tt) <= (r.titles || 0) || !r.titles) o.tt = tt; else o.tt = { 4: r.mst || 0, 5: r.gsTitles || 0 };
+    var H = (S.tHist || []).filter(function (h) { return inside(h.season || 0); });
+    if (H.length) {
+      o.earned = H.reduce(function (a, h) { return a + (h.money || 0); }, 0);
+      o.wins = H.reduce(function (a, h) { return a + (h.winner && h.winner.isP ? TIERS[h.tier].rounds : h.roundName === "Rested" || h.roundName === "Not qualified" ? 0 : Math.max(0, h.pRound || 0)); }, 0);
+      var from = Math.min.apply(null, H.map(function (h) { return h.season; }));
+      if (from > r.s0 || H.length >= 115) o.from = from;   /* only the last seasons are still on record */
+    }
+    return o;
+  }) });
+}
+/* the world leaderboard still has the prize money of a granny who retired this season, until the next one is synced */
+export function patchEarned(S, row) {
+  var F = S && S.family, r = F && F[F.length - 1];
+  if (!r || r.v !== 1 || !row || row.playerName !== r.name || (row.totalTitles || 0) !== (r.titles || 0) || !(row.careerMoney > (r.earned || 0))) return null;
+  return Object.assign({}, S, { family: F.slice(0, -1).concat([Object.assign({}, r, { earned: row.careerMoney, whole: 1 })]) });
+}

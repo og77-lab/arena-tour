@@ -126,10 +126,13 @@ export function playWhoosh() {
 }
 
 /* Newspaper fold — two crisp paper crinkles and a soft swish as it's tossed aside */
-export function playPaperFold() {
-  noise({ filter: "highpass", freq: 2400, duration: 0.16, volume: 0.12, attack: 0.02 });
-  setTimeout(function () { noise({ filter: "highpass", freq: 3000, duration: 0.14, volume: 0.11, attack: 0.02 }); }, 380);
-  setTimeout(function () { noise({ filter: "bandpass", freq: 1800, freqEnd: 500, duration: 0.3, volume: 0.1, q: 0.7, attack: 0.08 }); }, 720);
+/* the two folds and the toss (components/paperFold); open: the same, the other way round */
+export function playPaperFold(open) {
+  function rustle(at, f, d, v) { setTimeout(function () { noise({ filter: "highpass", freq: f, duration: d, volume: v, attack: 0.05 }); }, at); }
+  function pat(at) { setTimeout(function () { noise({ filter: "lowpass", freq: 700, freqEnd: 180, duration: 0.09, volume: 0.16 }); }, at); }
+  if (open) { rustle(60, 2600, 0.2, 0.08); rustle(380, 3000, 0.28, 0.11); rustle(760, 2300, 0.36, 0.12); return; }
+  rustle(60, 2300, 0.42, 0.12); pat(590); rustle(720, 3000, 0.3, 0.11); pat(1090);
+  setTimeout(function () { noise({ filter: "bandpass", freq: 1800, freqEnd: 500, duration: 0.3, volume: 0.1, q: 0.7, attack: 0.08 }); }, 1250);
 }
 
 export function playImpact(heavy) {

@@ -19,7 +19,8 @@ import { fistAt } from "./ArtRider";
 import { CountUp, REDUCED_MOTION, vibrate } from "./fx";
 import { TIERS } from "../models/constants";
 import { sh } from "../models/formulas";
-import { titleMix } from "../engine/titles";
+import { careerNumbers } from "../engine/family";
+import CareerRecord from "./CareerRecord";
 import { hushGala } from "../music";
 import { playVictoryBig, playTitle, playWhoosh, playClang, playCluck, playDrum, playImpact, playFlame, playHeartbeat, playCrowdRoar, playFanfare, playRankUp } from "../sounds";
 
@@ -112,7 +113,7 @@ function Years(props) {
   var col = TIERS[t].col || GOLD;
   useClock([[0, function () { playWhoosh(); }]].concat(L.slice(1).map(function (x, j) { return [(j + 1) * PER_LEVEL, function () { playWhoosh(); playDrum(x >= 4); vibrate(20); }]; }), L.map(function (x, j) { return [j * PER_LEVEL + 0.45, function () { if (props.story.tt[x]) { playImpact(x >= 4); if (x === 5) playCrowdRoar(); } }]; })));
   return (<div style={FILL}>
-    <div key={"g" + t} style={FILL}><GroundShot arena={arenaName(t, "classic", t === 5 ? props.story.slamName : TIERS[t].name + " " + c.s0)} tier={t} crowd={[0.2, 0.4, 0.6, 0.8, 1, 1][t]} cheer={t >= 2 ? "cheer" : null} pan={PER_LEVEL * 1.5} zoom={1.2} dark={0.08} /></div>
+    <div key={"g" + t} style={FILL}><GroundShot arena={arenaName(t, "classic", t === 5 ? props.story.slamName : TIERS[t].name + " " + c.s0)} tier={t} crowd={[0.2, 0.4, 0.6, 0.8, 1, 1][t]} cheer={t >= 2 ? "cheer" : null} pan={PER_LEVEL * 1.5} zoom={1.06} near={true} dark={0.08} /></div>
     <Lines W={W} H={H} />
     <Stand palette={props.palette} x={W * 0.46} up={H * 0.13} width={rw} phase="charge" />
     <div style={{ position: "absolute", left: 0, right: 0, top: H * 0.075, textAlign: "center", zIndex: 6 }}>
@@ -148,7 +149,7 @@ function Last(props) {
   /* the guard of honour: two each side, lances in the air, further back */
   var spots = [[0.13, 0.33, 0], [0.87, 0.33, 1], [0.3, 0.375, 0], [0.7, 0.375, 1]];
   return (<div style={FILL}>
-    <GroundShot arena={props.arena} tier={S.top} cheer={n >= 1 ? "party" : "cheer"} dark={0.22} zoom={1.1} />
+    <GroundShot arena={props.arena} tier={S.top} cheer={n >= 1 ? "party" : "cheer"} dark={0.22} zoom={1} near={true} />
     <div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: 0, height: "34%", background: "linear-gradient(180deg,rgba(8,6,20,0.72),rgba(8,6,20,0))", opacity: n >= 1 ? 1 : 0, transition: "opacity 0.4s" }} />
     <Beams on={true} colors={["#fde68a", "#fda4af", "#fde68a", "#fda4af"]} />
     <Pyro cues={cues} paperZ={8} />
@@ -186,7 +187,7 @@ function TorchScene(props) {
   var dark = lit ? "none" : "brightness(0.62) sepia(0.35) saturate(1.2)";
   return (<div style={Object.assign({}, FILL, { background: "#080614" })}>
     <Jolt at={[ARRIVE]}>
-      <GroundShot arena={props.arena} tier={props.story.top} cheer={lit ? "party" : null} dark={lit ? 0.12 : 0.93} fade={lit ? 0.25 : 0.01} zoom={1.1} />
+      <GroundShot arena={props.arena} tier={props.story.top} cheer={lit ? "party" : null} dark={lit ? 0.12 : 0.93} fade={lit ? 0.25 : 0.01} zoom={1} near={true} />
       {lit && <Beams on={true} colors={["#fde68a", "#fb923c", "#fde68a", "#fb923c"]} />}
       <Pyro cues={cues} />
       {/* the flame's own light on whoever holds it */}
@@ -222,22 +223,25 @@ function Frame(props) {
       </div></div></div>);
 }
 function Wall(props) {
-  var W = props.W, H = props.H, c = props.c, n = useStep([0.5, 1.15, 1.8]), fam = props.family, before = fam.slice(-4).reverse(), w = Math.min(W * 0.48, H * 0.27), small = Math.min(W * 0.235, H * 0.14), rw = Math.min(W * 0.5, H * 0.27);
-  var me = { name: props.name, look: props.lookId, kit: props.kit, s0: c.s0, s1: c.s1, peak: c.peak }, mix = titleMix(props.story.tt);
+  var W = props.W, H = props.H, c = props.c, n = useStep([0.5, 1.15, 1.8]), fam = props.family, before = fam.slice(-2).reverse(), w = Math.min(W * 0.46, H * 0.23), small = Math.min(W * 0.235, H * 0.14), rw = Math.min(W * 0.44, H * 0.22);
+  var me = { name: props.name, look: props.lookId, kit: props.kit, s0: c.s0, s1: c.s1, peak: c.peak }, rec = Object.assign({ titles: c.titles, peak: c.peak }, props.S ? careerNumbers(props.S, c.peak) : {}, { tt: props.story.tt });
   useClock([[0.5, function () { playClang(); }], [0.82, function () { playClang(); }], [1.15, function () { playImpact(true); vibrate(40); }], [1.8, c.hof ? playVictoryBig : playRankUp]]);
-  /* four old frames around hers at most, the nearest generation closest */
-  var spots = [[0.13, 0.17], [0.87, 0.17], [0.13, 0.37], [0.87, 0.37]];
+  /* the two generations before her on either side */
+  var spots = [[0.13, 0.14], [0.87, 0.14]], under = H * 0.118 + w * 1.25;
   return (<div style={Object.assign({}, FILL, { background: "repeating-linear-gradient(90deg,#7c2d3c 0 26px,#702636 26px 52px)" })}>
     <div aria-hidden style={Object.assign({}, FILL, { background: "radial-gradient(ellipse 80% 48% at 50% 30%,rgba(255,214,130,0.5),rgba(255,190,90,0.12) 55%,rgba(24,8,10,0.62) 100%)" })} />
-    <div aria-hidden style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: H * 0.3, background: "linear-gradient(180deg,#6b3f1d,#4a2a12)", borderTop: "7px solid #8a5426", boxShadow: "0 -3px 0 " + INK }}><div style={Object.assign({}, FILL, { background: "repeating-linear-gradient(90deg,transparent 0 62px,rgba(28,18,8,0.35) 62px 65px)" })} /></div>
+    <div aria-hidden style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: H * 0.24, background: "linear-gradient(180deg,#6b3f1d,#4a2a12)", borderTop: "7px solid #8a5426", boxShadow: "0 -3px 0 " + INK }}><div style={Object.assign({}, FILL, { background: "repeating-linear-gradient(90deg,transparent 0 62px,rgba(28,18,8,0.35) 62px 65px)" })} /></div>
     <div style={{ position: "absolute", left: 0, right: 0, top: H * 0.035, textAlign: "center", zIndex: 3 }}><Year size={27}>The family wall</Year></div>
     {before.map(function (r, i) { var p = spots[i]; return (<div key={i} style={{ position: "absolute", left: W * p[0] - small / 2, top: H * p[1], transform: "rotate(" + [-2, 2.5, 1.5, -2][i] + "deg)" }}><Frame r={r} w={small} /></div>); })}
-    {n >= 1 && (<motion.div initial={REDUCED_MOTION ? false : { y: -H * 0.6, rotate: 0 }} animate={{ y: 0, rotate: n >= 2 ? [-7, 5, -3, 1.5, 0] : -7 }} transition={{ y: { duration: 0.55, ease: [0.5, 0, 0.8, 0.7] }, rotate: { duration: 1.5, ease: "easeOut" } }} style={{ position: "absolute", left: (W - w) / 2, top: H * 0.15, zIndex: 4, transformOrigin: "50% -14%" }}><Frame r={me} w={w} fresh={true} /></motion.div>)}
-    {n >= 3 && mix && (<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} style={{ position: "absolute", left: W * 0.14, right: W * 0.14, top: H * 0.15 + w * 1.17, zIndex: 3, textAlign: "center", fontFamily: TITLE, fontSize: 16, fontWeight: 500, lineHeight: 1.35, color: "#fde68a", textWrap: "balance" }}>{mix}</motion.div>)}
-    {n >= 3 && c.hof && (<motion.div initial={{ scale: 2.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.25 }} style={{ position: "absolute", left: 20, right: 20, top: H * 0.15 + w * 1.17 + (mix ? 54 : 0), zIndex: 5, textAlign: "center" }}><span style={{ display: "inline-block", padding: "6px 14px", borderRadius: 10, background: GOLD, color: INK, fontFamily: TITLE, fontWeight: 700, fontSize: 16, lineHeight: 1.2, boxShadow: "0 4px 0 " + INK }}>Hall of Fame<span style={{ display: "block", fontSize: 13, fontWeight: 500 }}>{c.hof}</span></span></motion.div>)}
+    {n >= 1 && (<motion.div initial={REDUCED_MOTION ? false : { y: -H * 0.6, rotate: 0 }} animate={{ y: 0, rotate: n >= 2 ? [-7, 5, -3, 1.5, 0] : -7 }} transition={{ y: { duration: 0.55, ease: [0.5, 0, 0.8, 0.7] }, rotate: { duration: 1.5, ease: "easeOut" } }} style={{ position: "absolute", left: (W - w) / 2, top: H * 0.118, zIndex: 4, transformOrigin: "50% -14%" }}><Frame r={me} w={w} fresh={true} /></motion.div>)}
+    {/* her whole career, on a plaque under the portrait */}
+    {n >= 3 && (<motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15, duration: 0.35 }} style={{ position: "absolute", left: 0, right: 0, margin: "0 auto", width: Math.min(W - 28, 440), top: under, zIndex: 4, boxSizing: "border-box", padding: "11px 14px 10px", borderRadius: 14, background: "linear-gradient(180deg,#3f2413,#2a1609)", boxShadow: "inset 0 0 0 2px #b45309, 0 8px 18px rgba(20,6,2,0.5)" }}>
+      {c.hof && (<div style={{ textAlign: "center", fontFamily: TITLE, fontWeight: 700, fontSize: 15, lineHeight: 1.25, color: GOLD, marginBottom: 7 }}>Hall of Fame<span style={{ display: "block", fontSize: 13, fontWeight: 500, color: "#fcd9a0" }}>{c.hof}</span></div>)}
+      <CareerRecord r={rec} dark={true} short={H < 690 || !!c.hof} />
+    </motion.div>)}
     {/* the next one, under it, with the first broom of her own */}
-    <motion.div initial={REDUCED_MOTION ? false : { x: W * 0.9 }} animate={{ x: 0 }} transition={{ delay: 1.7, duration: 1.3, ease: [0.2, 0.6, 0.3, 1] }} style={Object.assign({}, FILL, { zIndex: 5, pointerEvents: "none" })}><Stand palette={props.heirPal} x={W * 0.73} up={H * 0.185} width={rw} flip={true} phase={null} /></motion.div>
-    {n >= 3 && (<motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 }} style={{ position: "absolute", left: 18, width: W * 0.46, bottom: H * 0.195, zIndex: 6, color: "#fffbeb", fontFamily: TITLE }}>
+    <motion.div initial={REDUCED_MOTION ? false : { x: W * 0.9 }} animate={{ x: 0 }} transition={{ delay: 1.7, duration: 1.3, ease: [0.2, 0.6, 0.3, 1] }} style={Object.assign({}, FILL, { zIndex: 5, pointerEvents: "none" })}><Stand palette={props.heirPal} x={W * 0.73} up={H * 0.125} width={rw} flip={true} phase={null} /></motion.div>
+    {n >= 3 && (<motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 }} style={{ position: "absolute", left: 18, width: W * 0.46, bottom: H * 0.145, zIndex: 6, color: "#fffbeb", fontFamily: TITLE }}>
       <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.28 }}>{props.heir} starts at number 1,000, with 10 points of talent and a broom.</div></motion.div>)}
     <motion.div initial={{ y: 200 }} animate={{ y: n >= 3 ? 0 : 200 }} transition={{ delay: 0.6, type: "spring", stiffness: 260, damping: 24 }} style={{ position: "absolute", left: 16, right: 16, bottom: "calc(env(safe-area-inset-bottom) + " + Math.round(H * 0.045) + "px)", zIndex: 8 }}>
       <button onClick={function (e) { e.stopPropagation(); props.onDone(); }} style={{ display: "block", width: "100%", maxWidth: 440, margin: "0 auto", padding: "16px 14px", border: "none", borderRadius: 16, cursor: "pointer", fontFamily: TITLE, fontWeight: 700, fontSize: fitType(props.heir + "'s career begins", Math.min(W, 440) - 40, 21), color: INK, background: "linear-gradient(180deg,#ffd75e,#f5a311)", boxShadow: "0 5px 0 " + INK + ", 0 0 0 2.5px " + INK }}>{props.heir}'s career begins</button></motion.div>
@@ -265,7 +269,7 @@ export default function RetireCeremony(props) {
     <div onClick={function () { if (i >= 0 && at !== "wall") setI(i + 1); }} style={{ position: "fixed", inset: 0, zIndex: 980, overflow: "hidden", background: "#0b0713", color: "#fffbeb", userSelect: "none", WebkitUserSelect: "none", cursor: at === "wall" ? "default" : "pointer" }}>
       {i >= 0 && (<motion.div key={at} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: at === "years" ? 0.12 : 0.5 }} style={FILL}>
         {at === "first" ? <First {...P} /> : at === "years" ? <Years {...P} /> : at === "last" ? <Last {...P} /> : at === "torch" ? <TorchScene {...P} />
-          : <Wall {...P} kit={props.kit} lookId={props.look || 0} family={(props.S && props.S.family) || []} onDone={props.onDone} />}
+          : <Wall {...P} S={props.S} kit={props.kit} lookId={props.look || 0} family={(props.S && props.S.family) || []} onDone={props.onDone} />}
       </motion.div>)}
       {at !== "wall" && (<button onClick={function (e) { e.stopPropagation(); setI(4); }} style={{ position: "absolute", right: 10, top: "calc(env(safe-area-inset-top) + 8px)", zIndex: 20, border: "none", borderRadius: 999, padding: "8px 14px", background: "rgba(20,11,5,0.6)", color: "#fffbeb", fontFamily: TITLE, fontWeight: 500, fontSize: 14, cursor: "pointer" }}>Skip</button>)}
     </div>,

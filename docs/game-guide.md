@@ -25,10 +25,9 @@ Every one of the 999 other grannies is a full rider too: she plays her own tourn
 
 | Tab | What's there |
 |---|---|
-| 🏠 **Home** | Your granny on this week's ground (tap her for your profile), the next event and its button, and a card into each place: Condition, Training, Fans, Knitter, the paper and your rival. The gear opens the settings. |
+| 🏠 **Home** | Your granny on this week's ground (tap her for your profile), the next event and its button, and a card into each place: Condition, Training, Crowd love (your score, why it moved and what it gives you) and your rival. The paper and Knitter are here too, for something to read. The gear opens the settings. |
 | 🏋️ **Train** | **Skills**: training points on six stats (tap one to see what it does), the practice lane, the coach and the pedigree. **Condition**: both fitness meters, injuries, the physio and the season contract. A red badge shows how many skills you can afford. |
 | 📅 **Season** | **Calendar**: the four blocks, what's next and what you're chasing. **My results**: every tournament you rode. **Tour**: every draw of every week, last week's champions, the newcomers and the farewells. |
-| 🧶 **Social** | **Paper**: The Daily Cluck, a fresh issue after every tournament, plus the archive. **Knitter**: the grannies' network. **Fans**: your crowd love, why it moved and what it gives you. A badge means something new. |
 | 🏆 **Ranks** | The world rankings, opening on your own row (*Around me* / *Top 50*; tap any granny for her profile), and the leaderboard of real players. |
 | 👵 **Career** | **My career**: your record, rank trend, the family wall and Hall of Fame, and achievements. **Settings**: your account, the game guide, the rules, the tutorial, music and sound switches, and saves. |
 
@@ -361,7 +360,7 @@ The world leaderboard counts everything you've ever earned, so spending never co
 
 ## 13. Crowd love, Knitter & the press
 
-Your **crowd love** (❤️, 0–100, starting at 0) is a score of how much the crowd loves you — not a head count; your Knitter **followers** are the people. **Social → Fans** (or the Fans card on Home) shows your crowd love, how much they moved this week and why (*riding +6 · interview +3 · weekly drift −1*), and your Knitter followers.
+Your **crowd love** (❤️, 0–100, starting at 0) is a score of how much the crowd loves you — not a head count. The **Crowd love** card on Home opens the score, how much it moved this week and why (*riding +6 · interview +3 · weekly drift −1*).
 
 **What crowd love gives you** (the card shows each in numbers, and 📜 opens all the rules)
 - **Sponsors:** one training point every week for each 10 ❤️.
@@ -373,9 +372,9 @@ Your **crowd love** (❤️, 0–100, starting at 0) is a score of how much the 
 - **Interviews:** see below.
 - **Promises:** a bold answer is a promise for the next tournament — reach the semifinals and it's +6; fall short and it's −5.
 - **Revenge:** beating your rival +3.
-- **Drift:** each week fans drift a little towards a baseline set by your fame (0 outside the top 500, 30 inside it, up to 60 in the top 10) — **raised by your Knitter followers** (1K followers +3, 10K +6, 100K +9).
+- **Drift:** each week fans drift a little towards a baseline set by your fame (0 outside the top 500, 30 inside it, up to 60 in the top 10) — **raised by your fame**, which grows with wins, titles and good interviews (+3 once you're known, +6 famous, +9 a star).
 
-**🧶 Knitter** is the granny social network, where posts are called *knits*. Everyone on tour has followers. Yours grow with wins, titles (a Slam title brings thousands), well-liked interviews and viral moments, faster the more famous you are. Read them on **Social → Knitter**: the newest knits show there, and a tap opens the whole feed with selfies, replies and what's trending. The paper points there each week.
+**🧶 Knitter** is the granny social network, where posts are called *knits*. It opens from Home: selfies, comments, hashtags to tap, and a follower count that grows as you win. It's there for a laugh and changes nothing in the game.
 
 **The press conference.** Before you answer you see what this outlet's readers love and dislike, and every answer is labelled: 😏 cheeky dig, 🙈 daft excuse, 😇 good sport, 💪 bold promise. There's no dice: the result comes from the readers' taste, the moment (a humble winner, a gracious loser, a dig at your rival…) and whether you repeat last week's kind of answer. A well-liked answer can go viral and double. Afterwards the screen shows every point and why.
 
@@ -383,7 +382,7 @@ Your **crowd love** (❤️, 0–100, starting at 0) is a score of how much the 
 
 ## 14. The Daily Cluck
 
-A new issue prints after every tournament, and you can read it any time in the Social tab (with the archive of recent issues).
+A new issue prints after every tournament, and you can read it any time from Home (with the last eight issues).
 - **The front page** goes to the week's biggest story — a Slam champion, a new world #1, a Cinderella title, a giant-killing, or you if you earned it.
 - **Your week:** points, prize money, your best win, who knocked you out, and your interview quote with the crowd's verdict.
 - **The feud:** what your rival did this week and your head-to-head.
@@ -409,7 +408,7 @@ Your **arch-rival** is the granny you keep meeting — preferably the one who ke
 
 The Ranks tab lists all 1,000 riders by season points and opens on your own row, with 25 above and below ("show 25 more" to see further). Switch to **Top 50** to see the leaders. Golden helmets mark the top ten; the world #1 wears the crown.
 
-**Profiles.** Tap any granny for her profile: her rider and rooster, trait and quote, ranks and points, crowd love and followers (and what they mean when you meet), natural talent (her hands) and potential — or, on yours, your measured hands — training levels, titles, and your head-to-head — every match with its result in sets and each set's score.
+**Profiles.** Tap any granny for her profile: her rider and rooster, trait and quote, ranks and points, crowd love (and what it means when you meet), natural talent (her hands) and potential — or, on yours, your measured hands — training levels, titles, and your head-to-head — every match with its result in sets and each set's score.
 
 Tap your granny on Home for your profile. The ✏️ buttons rename your granny and your rooster.
 
@@ -455,7 +454,7 @@ A top rider's five stats together (out of 100), typically:
 **Your own retirement**
 1. From season 15 on the tour, the gala's last page lets you retire. It's always your choice.
 2. A retirement ceremony follows: a lap of honour, your career in numbers, and the family torch passed to the granny who takes over.
-3. Your career goes up on the **family wall** (Career tab): your portrait, best world rank, Grand Slams and Masters titles.
+3. Your career goes up on the **family wall** (Career tab): your portrait and the whole career: best rank, wins, prize money, titles by tournament, and the big moments.
 4. The next granny of your family starts from nothing, in the same tour with the same rivals: #1000, first season, 10 starting points. You pick her look from the same seven and give her a name. Your badges stay yours.
 
 **The Hall of Fame.** Very hard to enter. A career is counted in Hall of Fame points:

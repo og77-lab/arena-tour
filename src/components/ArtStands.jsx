@@ -58,6 +58,10 @@ export default function ArtStands(props) {
   var big = tier >= 4, rows = fill < SPARSE_BELOW ? SPARSE : ROWS.filter(function (_, r) { return tier >= 3 || fill >= [0.7, 0.55, 0][r]; });
   var bands = tier >= 3 ? BANDS[G.key] || [] : [];
   var still = REDUCED_MOTION;
+  /* view: the part of the picture a narrow screen shows ([from, to], shares of the width). The television and the press
+     stand inside it, or on a phone they would all be working just off the edge */
+  var V = props.view, vx = V ? V[0] * aw : 0, vw = V ? (V[1] - V[0]) * aw : aw, near = vw < aw * 0.75;
+  var crane = near ? vw * 0.4 : aw * 0.2, press = near ? Math.min(aw * 0.34, vw * 0.68) : aw * 0.34;
   var img = { position: "absolute", display: "block", maxWidth: "none", pointerEvents: "none", userSelect: "none" };
   return (
     <div aria-hidden style={{ position: "absolute", inset: 0, overflow: "hidden" }}>
@@ -112,9 +116,9 @@ export default function ArtStands(props) {
         });
       })}
       {/* television at the big events: the crane at the side, the cable camera over the lane, the press at the rail */}
-      {big && (<img src="/art/grounds/prop-tv-crane.webp" alt="" style={Object.assign({}, img, { right: aw * 0.01, top: rail - aw * 0.15, width: aw * 0.2, height: aw * 0.2, transformOrigin: "70% 92%", animation: still ? "none" : "craneSwing 7s ease-in-out infinite" })} />)}
+      {big && (<img src="/art/grounds/prop-tv-crane.webp" alt="" style={Object.assign({}, img, { right: near ? aw - vx - vw - crane * 0.06 : aw * 0.01, top: rail - crane * 0.75, width: crane, height: crane, transformOrigin: "70% 92%", animation: still ? "none" : "craneSwing 7s ease-in-out infinite" })} />)}
       {big && !props.clear && (<img src="/art/grounds/prop-spidercam.webp" alt="" style={Object.assign({}, img, { left: aw * 0.46, top: ah * 0.12, width: aw * 0.07, height: aw * 0.07, animation: still ? "none" : "spiderHover 11s ease-in-out infinite" })} />)}
-      {big && (<img key={"press" + (happy ? "f" : "")} src="/art/grounds/prop-photographers.webp" alt="" style={Object.assign({}, img, { left: aw * 0.04, top: ah * 0.5 - aw * 0.035, width: aw * 0.34, height: aw * 0.068, animation: happy && !still ? "pressFlash 0.9s ease-out 1" : "none" })} />)}
+      {big && (<img key={"press" + (happy ? "f" : "")} src="/art/grounds/prop-photographers.webp" alt="" style={Object.assign({}, img, { left: near ? vx + vw * 0.01 : aw * 0.04, top: ah * 0.5 - press * 0.103, width: press, height: press * 0.2, animation: happy && !still ? "pressFlash 0.9s ease-out 1" : "none" })} />)}
     </div>
   );
 }
