@@ -131,10 +131,14 @@ export function loadOpening(tier) {
 }
 /* Start now, so that the tune's hit comes `cue` seconds from now: a late hit is brought forward by skipping into the
    tune, an early one by waiting. Not loaded in time: the show goes on with its own sounds. */
+/* An iPhone's silent switch mutes Web Audio but not the <audio> tunes around it, so a film would go quiet after music that
+   didn't. While a title tune plays it counts as playback, like the rest of the music. */
+function asPlayback(on) { try { if (navigator.audioSession) navigator.audioSession.type = on ? "playback" : "auto"; } catch (e) {} }
 export function startOpening(tier, cue, soft) {
   stopOpening(soft || 0.05);
   var o = OPENINGS[tier], ctx = enabled && !hidden() && o && o.buffer ? getCtx() : null;
   if (!ctx) return;
+  asPlayback(true);
   try {
     var src = ctx.createBufferSource(), gain = ctx.createGain(), t = ctx.currentTime, lead = cue - o.hit;
     src.buffer = o.buffer; src.connect(gain); gain.connect(ctx.destination);
@@ -142,11 +146,12 @@ export function startOpening(tier, cue, soft) {
     gain.gain.setValueAtTime(0, at); gain.gain.linearRampToValueAtTime(o.vol || OPENING_VOLUME, at + (soft || 0.04));
     src.start(at, Math.max(0, -lead));
     var me = opening = { src: src, gain: gain, id: tier, zero: at - Math.max(0, -lead) };
-    src.onended = function () { if (opening === me) opening = null; };
+    src.onended = function () { if (opening === me) { opening = null; asPlayback(false); } };
   } catch (e) { opening = null; }
 }
 export function stopOpening(seconds) {
   var o = opening; if (!o) return; opening = null;
+  setTimeout(function () { if (!opening) asPlayback(false); }, (seconds || 1) * 1000 + 100);
   try {
     var t = getCtx().currentTime, g = o.gain.gain, v = g.value, s = seconds || 1;
     g.cancelScheduledValues(0); g.setValueAtTime(v, t); g.linearRampToValueAtTime(0, t + s);

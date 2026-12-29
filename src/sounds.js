@@ -10,8 +10,8 @@ export function getCtx() {
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     } catch (e) { return null; }
   }
-  // Browsers suspend the context until a user gesture — resume if needed.
-  if (audioCtx && audioCtx.state === "suspended") {
+  // Browsers suspend the context until a user gesture (iPhones also "interrupt" it after a call or a locked screen) — resume if needed.
+  if (audioCtx && audioCtx.state !== "running" && audioCtx.state !== "closed") {
     audioCtx.resume().catch(function(){});
   }
   return audioCtx;

@@ -41,14 +41,15 @@ function Torch(props) {
 
 export default function OpeningsPreview() {
   var _s = useState(null), show = _s[0], setShow = _s[1];
-  var _t = useState(new URLSearchParams(window.location.search).has("torch")), torch = _t[0], setTorch = _t[1];
+  var _t = useState(false), torch = _t[0], setTorch = _t[1], only = new URLSearchParams(window.location.search).has("torch"); /* never by itself: browsers keep a page silent until the first tap */
   useEffect(function () { SHOWS.forEach(function (s) { loadOpening(s.tier); }); loadOpening("torch"); }, []);
   return (
     <div style={{ minHeight: "calc(100dvh / var(--z, 1))", background: "#fff8e7", color: C.ink, fontFamily: BODY, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, padding: 20, boxSizing: "border-box" }}>
-      <div style={title2(26)}>The films</div>
-      <div style={{ fontSize: 14, fontWeight: 700, color: C.textSoft, textAlign: "center" }}>{isMusicOn() ? "Turn the sound on and pick one. Tap during a show to skip it." : "Music is off in this browser. Turn it on in the game, under Career, Settings, to hear the tunes."}</div>
-      {SHOWS.map(function (s) { return (<button key={s.tier} onClick={function () { setShow(s); }} style={button2("gold", { width: 240 })}>{s.label}</button>); })}
-      <button onClick={function () { setTorch(true); }} style={button2("ghost", { width: 240 })}>Passing the torch</button>
+      <div style={title2(26)}>{only ? "Passing the torch" : "The films"}</div>
+      <div style={{ fontSize: 14, fontWeight: 700, color: C.textSoft, textAlign: "center" }}>{isMusicOn() ? (only ? "Turn the sound on. A tap goes on to the next scene." : "Turn the sound on and pick one. Tap during a show to skip it.") : "Music is off in this browser. Turn it on in the game, under Career, Settings, to hear the tunes."}</div>
+      {only && (<button onClick={function () { setTorch(true); }} style={button2("gold", { width: 260, minHeight: 64, fontSize: 21 })}>▶ Play the film</button>)}
+      {!only && SHOWS.map(function (s) { return (<button key={s.tier} onClick={function () { setShow(s); }} style={button2("gold", { width: 240 })}>{s.label}</button>); })}
+      {!only && <button onClick={function () { setTorch(true); }} style={button2("ghost", { width: 240 })}>Passing the torch</button>}
       {torch && (<Torch onDone={function () { setTorch(false); }} />)}
       {show && (<TournamentOpening tier={show.tier} arena={arenaName(show.tier, "classic", show.eventName)} eventName={show.eventName} size={show.size} first={false}
         climb={{ rank: 13, seasons: 4, wins: 120, titles: 6 }} groups={show.tier === 6 ? GROUPS : undefined} you={{ name: "You", rank: 13 }} onDone={function () { setShow(null); }} />)}
