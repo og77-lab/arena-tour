@@ -1,4 +1,4 @@
-/* ═══ Fitness ═══ The two meters (granny, rooster), big on Home and small everywhere else */
+/* ═══ Fitness ═══ The two meters (granny, rooster), big under Train › Condition, small everywhere else */
 
 import { careOf, fitOf, fatigueFx, fitColor, fitWord, recoveryOf, injuryText, INJURY_LINE } from "../engine/fitness";
 import { effectsOf, EffectList } from "./Effect";
@@ -21,7 +21,7 @@ function Meter(props) {
   );
 }
 
-/* Home card: both meters on their own rows, what tiredness does right now (as chips), and what comes back */
+/* The full card: both meters on their own rows, what tiredness does right now (as chips), and what comes back */
 export function FitnessCard(props) {
   var p = props.player, f = fitOf(p), b = (p.tr && p.tr.b) || 0, x = fatigueFx(f), care = careOf(p, props.sNum);
   var gChips = effectsOf({ zone: Math.round(x.zone * 10) / 10, miss: Math.round(x.miss) });
@@ -55,7 +55,7 @@ export function FitnessMini(props) {
   );
 }
 
-/* Home card: your fans (and why they moved this week), your Knitter following, and what fans are for */
+/* Social › Fans: your fans (and why they moved this week), your Knitter following, and what fans are for */
 /* What your crowd love gives you right now, and where it's heading — plain lines, real numbers */
 export function FanChain(props) {
   var c = props.c, k = props.k, e = c.edge, row = { fontSize: 12.5, lineHeight: 1.4, marginTop: 3 };

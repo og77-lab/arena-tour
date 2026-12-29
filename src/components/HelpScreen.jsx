@@ -102,7 +102,7 @@ export default function HelpScreen(props) {
           <Text>Win matches to earn points — <B>a first-round loss earns nothing</B>. Winning a tier is worth about reaching the quarterfinal of the tier above; the cards and the match header show what each round is worth.</Text>
           <Rows rows={TIERS.map(function (t, i) { return [i ? t.name : t.name + " champion", champTotal(i).toLocaleString()]; }).concat([["Beating a higher rank", "no extra points"]])} />
           <Text>Your rank is your season points; from season 2 you <B>defend</B> last season's points at each week of the calendar.</Text>
-          <Text>For every rule and number, open the <B>Game Guide</B> in the More tab.</Text>
+          <Text>For every rule and number, open the <B>Game Guide</B> in the Career tab, under Settings.</Text>
         </Section>
 
         <button onClick={props.onClose} style={{ width: "100%", marginTop: 4, padding: "14px", borderRadius: 14, border: "none", cursor: "pointer", fontFamily: HF, fontSize: 18, fontWeight: 600, color: C.ink, background: "linear-gradient(180deg,#ffd75e 0%,#f5a311 100%)", boxShadow: "0 2px 0 #c97a06, 0 8px 18px rgba(245,158,11,0.3)" }}>Got it!</button>

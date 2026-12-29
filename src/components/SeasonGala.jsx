@@ -116,7 +116,7 @@ export default function SeasonGala(props) {
   var climbed = ys.rankStart - ys.rankEnd;
 
   /* retiring: the gala hands over to the ceremony, which starts the new granny's career at its end */
-  if (ceremony && ret) return (<RetireCeremony name={props.pName} heir={heir.trim()} heirLook={heirLook} career={ret.career} kit={ret.kit} generation={ret.generation} onDone={function () { props.onDone(heir.trim(), heirLook); }} />);
+  if (ceremony && ret) return (<RetireCeremony name={props.pName} heir={heir.trim()} heirLook={heirLook} career={ret.career} kit={ret.kit} look={S.player.look || 0} S={S} onDone={function () { props.onDone(heir.trim(), heirLook); }} />);
 
   return createPortal(
     <div onClick={next} style={{ position: "fixed", inset: 0, zIndex: 970, fontFamily: FONT, overflow: "hidden", userSelect: "none", WebkitUserSelect: "none", cursor: last ? "default" : "pointer",

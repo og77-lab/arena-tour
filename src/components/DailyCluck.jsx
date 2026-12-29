@@ -124,8 +124,8 @@ function leadStory(y, v) {
 }
 
 /* Front-page stories that aren't about you: Grand Slam champions, a new #1, Cinderella titles, giant-killings, big titles */
-function WorldLead(props) {
-  var L = props.lead, v = props.v, s;
+function worldStory(L, v) {
+  var s;
   var nm = function (p) { return p.emoji + " " + sh(p.name); };
   if (L.type === "slam") {
     var N = up(sh(L.winner.name)), u = L.upset;
@@ -193,6 +193,12 @@ function WorldLead(props) {
         "The trophy is going straight on top of the telly.", "She thanked her chiropodist in her victory speech.", "Her lucky brooch has been put away for safe keeping.",
         "She has promised the grandchildren a trip to the garden centre.", "The tea tent stayed open late in her honour.", "She waved her walking stick at the crowd, who waved back."], v, 2) };
   }
+  return s;
+}
+function WorldLead(props) {
+  var L = props.lead, v = props.v, s = worldStory(L, v);
+  var nm = function (p) { return p.emoji + " " + sh(p.name); };
+
   return (
     <section>
       <Kicker col="#7c2d12">{s.kick}</Kicker>
@@ -261,7 +267,13 @@ function Creases(props) {
   );
 }
 
-/* The paper itself — also shown inline in the News tab (inline: no spin, no close button) */
+/* the headline on an issue's front page, for Home */
+export function frontHeadline(is) {
+  var v = is.v != null ? is.v : Math.floor((is.at || 0) / 1000) % 997, s = is.lead && is.lead.type !== "you" ? worldStory(is.lead, v) : null;
+  return (s || leadStory(is.you, v)).h;
+}
+
+/* The paper itself — also shown inline in the Social tab (inline: no spin, no close button) */
 export function CluckPaper(props) {
   var is = props.issue, y = is.special ? null : is.you, w = is.world, pe = is.peers || {}, ev = is.myEvent || {};
   var PLAYER_PALETTE = withKit(BASE_PAL, y && y.kit);
@@ -492,7 +504,7 @@ export function CluckPaper(props) {
           <section>
             <div onClick={props.onKnitter} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 10px", border: "1.5px solid " + RULE, borderRadius: 8, background: "rgba(255,255,255,0.55)", cursor: props.onKnitter ? "pointer" : "default", fontFamily: SERIF, fontSize: 13.5 }}>
               <span style={{ fontSize: 18 }}>🧶</span>
-              <span style={{ flex: 1 }}><b>{is.knits.length} new knits this week</b>{is.knits[0] && is.knits[0].isP ? " — including yours" : ""}. {props.onKnitter ? "Read them on Knitter ›" : "Read them on Knitter, from Home."}</span>
+              <span style={{ flex: 1 }}><b>{is.knits.length} new knits this week</b>{is.knits[0] && is.knits[0].isP ? " — including yours" : ""}. {props.onKnitter ? "Read them on Knitter ›" : "Read them on Knitter, in the Social tab."}</span>
             </div>
           </section>
         )}

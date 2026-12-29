@@ -77,19 +77,19 @@ var FILL = { position: "absolute", inset: 0 };
 
 /* ── the pieces ── */
 /* the announcer, along the bottom like a television caption */
-function Caption(props) {
+export function Caption(props) {
   return (<AnimatePresence mode="wait">{props.text && (
     <motion.div key={props.text} initial={{ y: 26, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.24, delay: 0.12 }}
       style={{ position: "absolute", left: 14, right: 14, bottom: "7.5%", zIndex: 12, display: "flex", justifyContent: "center" }}>
       <div style={{ maxWidth: 560, padding: "11px 18px 12px", background: "rgba(20,11,5,0.93)", borderLeft: "5px solid " + props.color, borderRadius: 6, fontFamily: TITLE, fontSize: 19, fontWeight: 500, lineHeight: 1.25, textAlign: "left", boxShadow: "0 8px 22px rgba(0,0,0,0.45)", textWrap: "balance" }}>{props.text}</div>
     </motion.div>)}</AnimatePresence>);
 }
-function Ribbon(props) {
+export function Ribbon(props) {
   return (<motion.div initial={{ scaleX: 0, opacity: 0 }} animate={{ scaleX: 1, opacity: 1 }} transition={{ delay: props.delay || 0, duration: 0.28, ease: "easeOut" }} style={{ marginTop: props.top == null ? 18 : props.top }}>
     <span style={{ display: "inline-block", padding: "6px 20px", background: props.color, color: props.ink || "#fff", fontFamily: TITLE, fontSize: props.size || 18, fontWeight: 700, letterSpacing: 1, transform: "skewX(-10deg)", boxShadow: "0 5px 0 rgba(0,0,0,0.5)" }}>{props.children}</span></motion.div>);
 }
 /* lettering that lands one letter after another */
-function Slam3(props) {
+export function Slam3(props) {
   var words = String(props.text || "").split(/\s+/).filter(Boolean), room = Math.min(props.W - 30, 900), long = Math.max.apply(null, words.map(function (w) { return w.length; }));
   var size = Math.round(Math.min(props.max || 72, room / long / 0.68, props.W > props.H ? room / words.join(" ").length / 0.6 : 999)), n = 0;
   return (<div aria-label={props.text} style={{ fontFamily: TITLE, fontSize: size, fontWeight: 700, lineHeight: 0.98, color: props.color || "#fffbeb", textShadow: OUTLINE + ", 0 " + Math.round(size * 0.11) + "px 0 " + props.edge + ", 0 " + Math.round(size * 0.2) + "px 22px rgba(0,0,0,0.55)" }}>
@@ -112,7 +112,7 @@ function Rays(props) {
 }
 function Dots() { return (<div aria-hidden style={Object.assign({}, FILL, { background: "radial-gradient(circle,rgba(20,10,4,0.3) 27%,transparent 30%) 0 0/13px 13px", WebkitMaskImage: "linear-gradient(200deg,#000 0,transparent 42%,transparent 62%,#000 100%)", maskImage: "linear-gradient(200deg,#000 0,transparent 42%,transparent 62%,#000 100%)" })} />); }
 /* flat bars sweeping over the whole screen; the picture changes behind them. "at" is when they cover it */
-function Wipe(props) {
+export function Wipe(props) {
   if (REDUCED_MOTION) return null;
   var w = props.W + props.H * 0.6;
   return (<div aria-hidden style={Object.assign({}, FILL, { overflow: "hidden", zIndex: 15, pointerEvents: "none" })}>{props.colors.map(function (c, i) {
@@ -126,7 +126,7 @@ function Burst(props) {
     <polygon points={pts.join(" ")} fill={props.c} stroke={INK} strokeWidth="1.6" strokeLinejoin="round" /><polygon points={pts.join(" ")} fill="#fffbeb" transform="translate(50 50) scale(0.62) rotate(9) translate(-50 -50)" /></svg>);
 }
 /* light beams hanging from the roof, sweeping */
-function Beams(props) {
+export function Beams(props) {
   if (REDUCED_MOTION) return null;
   return (<div aria-hidden style={{ position: "absolute", inset: 0, zIndex: 2, overflow: "hidden", opacity: props.on ? 1 : 0, transition: "opacity 0.3s" }}>
     <style>{"@keyframes beamSweep{from{transform:rotate(var(--a))}to{transform:rotate(var(--b))}}"}</style>
@@ -138,9 +138,9 @@ function Beams(props) {
   </div>);
 }
 /* one hard flash of white */
-function Flash(props) { return REDUCED_MOTION ? null : (<motion.div aria-hidden initial={{ opacity: 0 }} animate={{ opacity: [0, props.max || 0.85, 0] }} transition={{ delay: props.at || 0, duration: 0.55, times: [0, 0.04, 1] }} style={{ position: "absolute", inset: 0, background: "#fff", zIndex: 10, pointerEvents: "none" }} />); }
+export function Flash(props) { return REDUCED_MOTION ? null : (<motion.div aria-hidden initial={{ opacity: 0 }} animate={{ opacity: [0, props.max || 0.85, 0] }} transition={{ delay: props.at || 0, duration: 0.55, times: [0, 0.04, 1] }} style={{ position: "absolute", inset: 0, background: "#fff", zIndex: 10, pointerEvents: "none" }} />); }
 /* the whole picture jumps when something lands; "at" lists the moments */
-function Jolt(props) {
+export function Jolt(props) {
   var el = useRef(null);
   useEffect(function () {
     if (REDUCED_MOTION) return;

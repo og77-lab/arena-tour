@@ -63,6 +63,8 @@ export default function ArtRider(props) {
   var lw = LANCE_LEN * w / LANCE_SPAN, lh = lw * 0.2, gripAt = LANCE_FROM + LANCE_GRIP * LANCE_SPAN;
   var at = rig.fist || rig.drop;
   function lanceImg(p, tilt) {
+    /* something else in her fist instead of the lance (the family torch): it stands on that point */
+    if (props.hold !== undefined) return props.hold ? (<span style={{ position: "absolute", left: p[0] * w, top: p[1] * h, width: 0, height: 0 }}>{props.hold}</span>) : null;
     return (<img src={"/art/lance-" + lance + ".webp"} alt="" draggable={false} style={Object.assign({}, img, { left: p[0] * w - lw * gripAt, top: p[1] * h - lh * (SHAFT_Y[lance] || 0.5), width: lw, height: lh, transformOrigin: (gripAt * 100) + "% " + ((SHAFT_Y[lance] || 0.5) * 100) + "%", transform: "rotate(" + tilt + "deg)" })} />);
   }
   function mount(file, seat, size) {
@@ -118,6 +120,9 @@ export default function ArtRider(props) {
     </span>
   );
 }
+
+/* where a painted granny's fist closes in a pose, as shares of her picture */
+export function fistAt(key, pose) { var r = rigOf(key, pose); return r ? r.poses[pose].fist : [0.64, 0.34]; }
 
 /* every picture a rider needs, fetched ahead so no pose blinks in late */
 export function artFiles(key, kit) {

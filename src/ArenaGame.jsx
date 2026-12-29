@@ -15,7 +15,13 @@ import { pack, unpack } from "./engine/codec";
 import { addHands, simMatch, handsTalent, riderBar, BASE } from "./engine/joust";
 import { shapePotentials, liftTalent } from "./engine/npcGenerator";
 import StartTalent from "./components/StartTalent";
-import { KnitterSheet } from "./components/KnitterFeed";
+import KnitterFeed from "./components/KnitterFeed";
+import Segments from "./components/Segments";
+import StatRow from "./components/StatRow";
+import TourTab from "./components/TourTab";
+import CareerCard from "./components/CareerCard";
+import RankSparkline from "./components/RankSparkline";
+import { FitnessCard, FansCard } from "./components/Fitness";
 import { followersOf, followersGain, followersLift, crowdLove, weekKnits, fmtFollowers, fanChain } from "./engine/social";
 import { rookieClass, rookieWatch, rookieKnit } from "./engine/rookies";
 import { mkSeason, passTheLance } from "./engine/seasonManager";
@@ -24,13 +30,13 @@ import Profile from "./components/Profile";
 import Confetti from "./components/Confetti";
 import BracketView from "./components/BracketView";
 import HelpScreen from "./components/HelpScreen";
-import HomeTab from "./components/HomeTab";
+import HomeTab, { Row } from "./components/HomeTab";
 import SeasonTab from "./components/SeasonTab";
 import SeasonGala from "./components/SeasonGala";
 import { seasonAwards, yourSeason, hallOfHelmets, nextGoal } from "./engine/awards";
 import TierSheet from "./components/TierSheet";
 import PrepScreen from "./components/PrepScreen";
-import { EffectList, statEffect } from "./components/Effect";
+import { statEffect } from "./components/Effect";
 import { BY_ID as GEAR_BY_ID } from "./engine/gear";
 import { careOf, signContract, contractPrice, CONTRACTS, CARE_SHARE, fitOf, putFit, afterMatches, afterSets, setsOf, recover, recoveryOf, STAFF, rollInjury, addInjury, tickInjuries, treatInjuries, effTr, injuryText } from "./engine/fitness";
 import { npcKit, npcStaff, npcContract, prizeFor, kitStrength } from "./engine/npcBrain";
@@ -305,7 +311,8 @@ export default function Arena(props) {
   var _paper = useState(null), paper = _paper[0], setPaper = _paper[1];
   var _interview = useState(null), interview = _interview[0], setInterview = _interview[1];
   var _newsIdx = useState(0), newsIdx = _newsIdx[0], setNewsIdx = _newsIdx[1];
-  var _knitter = useState(false), showKnitter = _knitter[0], setShowKnitter = _knitter[1]; /* Knitter, the granny social network (opened from Home or the paper) */
+  /* the tabs that hold more than one place (Segments): which one is open in each */
+  var _seg = useState({ train: "skills", season: "calendar", news: "paper", more: "career" }), seg = _seg[0], setSeg = _seg[1];
   var _gala = useState(null), gala = _gala[0], setGala = _gala[1];
   var _trainFx = useState(null), trainFx = _trainFx[0], setTrainFx = _trainFx[1];
   var _showLb = useState(false), showLb = _showLb[0], setShowLb = _showLb[1];
@@ -954,9 +961,8 @@ export default function Arena(props) {
         /* her career, for the retirement ceremony: the same numbers the family wall will keep */
         var b = S.player.best || {}, y = S.player.y || S.sNum, myRank = 1001; ranked2.forEach(function(p, i){ if (p.isP) myRank = i + 1; });
         var peak = Math.min.apply(null, [b.rank || 1001, myRank].concat((S.player.rankHist || []).filter(function(x){ return x > 0; })));
-        var fam = (S.family || []).length;
-        return { y: y, hof: hofReason(Object.assign({}, b, { rank: peak, tt: playerTitles(S) }), S2.yearEnd, 1, S2.champs), career: { y: y, s0: Math.max(1, S.sNum - y + 1), s1: S.sNum, peak: peak, titles: b.titles || 0, gs: b.gsTitles || 0, mst: playerTitles(S)[4] || 0, hof: hofReason(Object.assign({}, b, { rank: peak, tt: playerTitles(S) }), S2.yearEnd, 1, S2.champs) },
-          kit: S.player.kit || null, generation: fam ? (fam === 1 ? "the granny" : "the " + fam + " grannies") : null };
+        return { y: y, hof: hofReason(Object.assign({}, b, { rank: peak, tt: playerTitles(S) }), S2.yearEnd, 1, S2.champs), career: { y: y, s0: Math.max(1, S.sNum - y + 1), s1: S.sNum, peak: peak, titles: b.titles || 0, gs: b.gsTitles || 0, mst: playerTitles(S)[4] || 0, tt: playerTitles(S), hof: hofReason(Object.assign({}, b, { rank: peak, tt: playerTitles(S) }), S2.yearEnd, 1, S2.champs) },
+          kit: S.player.kit || null };
       })() : null
     });
   }
@@ -1110,7 +1116,7 @@ export default function Arena(props) {
     );
   }
 
-  /* ─── HUB ─── (tabs: home · train · season · rankings · more, with a bottom nav) */
+  /* ─── HUB ─── (tabs: home · train · season · news = Social · rankings · more = Career, with a bottom nav; Segments inside) */
   if (scr === "hub" || scr === "training") {
     var hubTab = scr === "training" ? "train" : tab;
     var tpNow = (S.player.tr && S.player.tr.tp) || 0;
@@ -1120,9 +1126,18 @@ export default function Arena(props) {
       var o = {}; STAT_KEYS.forEach(function(k){ o[k] = near.length ? near.reduce(function(a, p){ return a + ((p.tr||{})[k]||0); }, 0) / near.length : 0; });
       return o;
     })();
-    var affordable = ["r","p","f","s","g","b"].filter(function(k){ var lv = (S.player.tr[k]||0); return lv < 20 && tpNow >= trainCost(lv); }).length;
-    function goTab(t) { setScr("hub"); setTab(t); if (t === "news") { setNewsIdx(0); markNewsSeen(); } try { window.scrollTo(0, 0); } catch (e) {} if (shouldShowAdOnTab(t)) { try { setActiveAd(nextAd()); } catch (e) {} } }
+    var affordable = ["r","p","f","s","g","b"].filter(function(k){ var lv = (S.player.tr[k]||0); return lv < statCap(S.player, k) && tpNow >= trainCost(lv); }).length;
+    /* t: the tab; part: the place inside it (Segments), or whichever was open last */
+    function goTab(t, part) {
+      var at = part || seg[t]; if (part && seg[t] !== part) setSeg(function(o){ var n = Object.assign({}, o); n[t] = part; return n; });
+      setScr("hub"); setTab(t); if (t === "news") { setNewsIdx(0); see(at); } try { window.scrollTo(0, 0); } catch (e) {} if (shouldShowAdOnTab(t)) { try { setActiveAd(nextAd()); } catch (e) {} } }
     var newsUnread = !!(S.news && S.news[0] && S.newsSeenAt !== S.news[0].at);
+    var newKnits = S.news && S.news[0] && S.knitSeenAt !== S.news[0].at ? (S.news[0].knits || []).length : 0;
+    /* opening the paper or the Knitter clears its own mark, not the other's */
+    function see(part) {
+      if (part === "paper") markNewsSeen();
+      else if (part === "knitter" && newKnits) save(Object.assign({}, S, { knitSeenAt: S.news[0].at }));
+    }
     var hubTip = null;
     if (!paper && !interview && !gala && !showAch && !prof && !showHelp) {
       if (picking) hubTip = tipOn("tiers") ? "tiers" : tipOn("lanes") ? "lanes" : null;
@@ -1138,7 +1153,6 @@ export default function Arena(props) {
         <style dangerouslySetInnerHTML={{__html:CSS}} />
         {confetti && (<Confetti />)}
         {histLayer()}
-        {showKnitter && (<KnitterSheet issues={S.news || []} kit={S.player.kit} onClose={function(){ setShowKnitter(false); }} />)}
         {S.player.startPts > 0 && (<StartTalent points={S.player.startPts} tr={S.player.tr} onDone={function(add){ var t = Object.assign({}, S.player.tr || {}); Object.keys(add).forEach(function(k){ t[k] = (t[k] || 0) + add[k]; }); var np = Object.assign({}, S.player, { tr: t }); delete np.startPts; save(Object.assign({}, S, { player: np })); }} />)}
         {showHelp && (<HelpScreen S={S} onClose={function(){setHelp(false)}} />)}
         {hubTip && (<CoachCard key={hubTip} id={hubTip} vars={{ name: S.pName, rival: S.player.rival ? S.player.rival.name : null }} onDone={function(all){ markTip(hubTip, all); }} />)}
@@ -1171,24 +1185,51 @@ export default function Arena(props) {
           {hubTab === "home" && (
             <HomeTab S={S} pRank={pRank} curEvent={curEvent} seasonDone={seasonDone}
               onPlay={playCurrent} onFinals={startFinals} onNextSeason={openGala}
-              onReadPaper={function(){ goTab("news"); }} onResults={function(){ setWeekView({ latest: true }); }} onKnitter={function(){ setShowKnitter(true); }}
-              ach={{ n: achCount(S), total: ACHIEVEMENTS.length }} onAch={function(){ setShowAch(true); }}
+              go={goTab} ready={affordable} next={Math.min.apply(null, STAT_KEYS.filter(function(k){ return (S.player.tr[k] || 0) < statCap(S.player, k); }).map(function(k){ return trainCost(S.player.tr[k] || 0); }).concat([1e9])) % 1e9} newKnits={newKnits} unread={newsUnread} topTier={seasonDone ? 0 : Math.max.apply(null, [0].concat(avTiers.filter(function(t){ return t < 5; })))}
               rival={S.player.rival ? { p: S.player.rival, rank: rankMap(S)[S.player.rival.id], rec: rivalRecord(S.player) } : null}
               onRival={function(){ var rp = S.npcs.filter(function(n){ return n.id === S.player.rival.id; })[0]; if (rp) setProf({ p: rp, rank: rankMap(S)[rp.id] }); }}
-              onTrain={function(){ goTab("train"); }}
-              onOpenRider={function(id){ var rp = S.npcs.filter(function(n){ return n.id === id; })[0]; if (rp) setProf({ p: rp, rank: rankMap(S)[rp.id] }); }}
               onOpenProfile={function(){ setProf({ p: Object.assign({}, S.player, { name: S.pName, emoji: "👵" }), rank: pRank }); }} />
           )}
 
           {hubTab === "train" && (
             <div>
-              {sectionTitle("Training Camp", "Spend training points between tournaments. Every level makes your own bar easier.")}
-              {(function(){ var y = S.player.y || S.sNum || 1, old = STATS.filter(function (s) { return riderCap(S.player, s.k) < 20; }); /* each stat ages on its own (engine/aging) */
-                return (<div style={card({ padding: "8px 12px", marginBottom: 10, fontSize: 13, color: C.textSoft, lineHeight: 1.4 })}><b style={{ color: C.text }}>Season {y} on tour</b> · {old.length ? (<span>ageing has begun: {old.map(function (s, i) { return (<span key={s.k}>{i ? ", " : ""}{s.label} up to <b style={{ color: C.redInk }}>{riderCap(S.player, s.k)}</b></span>); })}. Each stat ages on its own, and a ceiling only goes down.</span>) : (<span>every stat can still be trained to <b style={{ color: C.text }}>20</b>. Somewhere after season 9–13 each stat starts to age, each at its own time and pace.</span>)}</div>); })()}
-              <div style={card({textAlign:"center",marginBottom:10,padding:"10px 12px"})}>
-                <div style={label()}>Training points</div>
-                <div style={display(30, C.goldInk)}>{tpNow} TP</div>
+              <Segments value={seg.train} onChange={function(x){ goTab("train", x); }} items={[{ id: "skills", icon: "dumbbell", label: "Skills", badge: affordable || null }, { id: "condition", icon: "battery", label: "Condition", badge: (S.player.inj || []).length ? "!" : null }]} />
+              {seg.train === "condition" && (<div style={{marginBottom:10}}><FitnessCard sNum={S.sNum} player={S.player} /></div>)}
+              {seg.train === "skills" && (<>
+              <div style={card({display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,marginBottom:10,padding:"10px 14px",background:"linear-gradient(160deg,#eef2ff,#d9e0ff)"})}>
+                <div><div style={display(28, "#3730a3")}>{tpNow.toLocaleString()} <span style={{fontSize:15}}>training points</span></div>
+                  <div style={{fontSize:12.5,fontWeight:700,color:C.textSoft,marginTop:3}}>{affordable ? "Enough for " + affordable + (affordable === 1 ? " skill" : " skills") + ". Tap a skill to see what it does." : "Every tournament earns more, and the deeper you go the more you get."}</div></div>
               </div>
+              {STAT_GROUPS.map(function(g){
+                return (
+                  <div key={g.who} style={card({marginBottom:10,padding:"10px 12px 4px"})}>
+                    <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:4}}>
+                      <TrainStage who={g.who} fx={trainFx && trainFx.who === g.who ? trainFx : null} w={112} h={80} />
+                      <div>
+                        <div style={Object.assign(display(20), {display:"flex",alignItems:"center",gap:6})}><Icon name={g.who === "granny" ? "granny" : g.who === "rooster" ? "rooster" : "battery"} size={24} />{g.title}</div>
+                        <div style={label(C.textSoft)}>{g.who === "rooster" ? (S.player.roosterName || roosterName(1)) + " · " + g.sub : g.sub}</div>
+                      </div>
+                    </div>
+                    {STATS.filter(function(st){ return st.who === g.who; }).map(function(st, si){
+                      var lv=S.player.tr[st.k]||0,cap=statCap(S.player,st.k),cost=trainCost(lv),can=tpNow>=cost&&lv<cap;
+                      return (<StatRow key={st.k} st={st} lv={lv} cap={cap} own={riderCap(S.player, st.k)} rival={rivalTr[st.k]} cost={cost} can={can} effect={lv < cap ? statEffect(st.k, lv) : null} onTrain={function(){ doTrain(st.k); }} />);
+                    })}
+                  </div>
+                );
+              })}
+              {(function(){
+                var tr = S.player.tr;
+                var total = (tr.r||0)+(tr.p||0)+(tr.f||0)+(tr.s||0)+(tr.g||0);
+                return (
+                  <div style={card({padding:"10px 12px",background:C.cardWarm})}>
+                    <div style={label(C.goldInk)}>How training works</div>
+                    <div style={{fontSize:13,color:C.textSoft,lineHeight:1.5,marginTop:4}}>
+                      Your levels build <b style={{color:C.text}}>your own bar</b> — slower, a wider gold zone, more points. Hers build hers, never yours. Each level gives a little less than the one before. The dark tick on each bar is the average of riders ranked near you. Rivals train too, with points they earn just like you.
+                    </div>
+                    <div style={{fontSize:12,color:C.textMuted,marginTop:6,fontWeight:700}}>Total {total}/100{total>=100?" · fully trained — the rest is your timing":""}</div>
+                  </div>
+                );
+              })()}
               <div style={card({display:"flex",alignItems:"center",gap:10,marginBottom:10,padding:"10px 12px"})}>
                 <IconTile name="target" tint="#fef3c7" size={40} />
                 <div style={{flex:1,minWidth:0}}>
@@ -1197,6 +1238,7 @@ export default function Arena(props) {
                 </div>
                 <button onClick={function(){ setPractice(true); }} style={button("gold",{padding:"7px 14px",fontSize:13,flexShrink:0})}>Practise</button>
               </div>
+              </>)}
               {(function(){
                 /* This week's investment: pick one */
                 var used = weekInvestment(S), cash = S.player.money || 0, cp = coachPrice(bestOpenTier()), ped = nextPedigree(S.player);
@@ -1221,11 +1263,11 @@ export default function Arena(props) {
                     </div>
                     <div style={{fontSize:12,color:C.textSoft,margin:"3px 0 4px",lineHeight:1.35}}>
                       {used ? (<span><Icon name="check" size={14} style={{ verticalAlign: "-2px", marginRight: 3 }} />Done for this week ({used.kind === "coach" ? "private session" : used.kind === "entry" ? "paid entry" : used.kind === "staff" ? "physio booked" : "pedigree certificate"}). Play this week's tournament to unlock the next one.</span>)
-                        : "Pick one per tournament week: a private session, physio for fitness, a paid entry (from the tournament list), or a pedigree certificate."}
+                        : seg.train === "skills" ? "One a week, and it's shared with the physio (under Condition) and a paid entry (in the tournament list)." : "One a week, and it's shared with the coach (under Skills) and a paid entry (in the tournament list)."}
                     </div>
-                    {row("whistle", "Private session with Coach Hettie", "+" + coachTP(bestOpenTier()) + " training points. Price and lesson grow with your level.", cp, bookCoach, "+" + coachTP(bestOpenTier()) + " TP", "coach")}
-                    {STAFF.map(function(st){ var f = fitOf(S.player); return row(st.id === "nurse" ? "cross" : st.id === "doctor" ? "bone" : "tub", st.name, st.sub + " " + [st.g ? "granny +" + st.g + "%" : "", st.r ? "rooster +" + st.r + "%" : ""].filter(Boolean).join(", ") + " fitness now (you're at " + f.g + "% / " + f.r + "%).", staffPrice(st), function(){ bookStaff(st.id); }, "Book", st.id); })}
-                    {ped && (function(){
+                    {seg.train === "skills" && row("whistle", "Private session with Coach Hettie", "+" + coachTP(bestOpenTier()) + " training points. Price and lesson grow with your level.", cp, bookCoach, "+" + coachTP(bestOpenTier()) + " TP", "coach")}
+                    {seg.train === "condition" && STAFF.map(function(st){ var f = fitOf(S.player); return row(st.id === "nurse" ? "cross" : st.id === "doctor" ? "bone" : "tub", st.name, st.sub + " " + [st.g ? "granny +" + st.g + "%" : "", st.r ? "rooster +" + st.r + "%" : ""].filter(Boolean).join(", ") + " fitness now (you're at " + f.g + "% / " + f.r + "%).", staffPrice(st), function(){ bookStaff(st.id); }, "Book", st.id); })}
+                    {seg.train === "skills" && ped && (function(){
                       /* sold only once it does something: a rooster stat has started to age (or sits at its cap) */
                       var on = pedigreeStats(S.player), next = Object.assign({}, S.player, { pedigree: (S.player.pedigree || 0) + 1 });
                       var lifts = on.map(function(k){ return STATS.filter(function(x){ return x.k === k; })[0].label + " " + statCap(S.player, k) + " → " + statCap(next, k); }).join(", ");
@@ -1240,7 +1282,7 @@ export default function Arena(props) {
                   </div>
                 );
               })()}
-              {(function(){
+              {seg.train === "condition" && (function(){
                 /* Season contracts: they run until the season ends and don't use the week's investment */
                 var left = S.cal.length - S.calIdx; if (left < 1) return null;
                 var care = careOf(S.player, S.sNum), cash = S.player.money || 0, price = contractPrice(bestOpenTier(), left);
@@ -1261,69 +1303,18 @@ export default function Arena(props) {
                   </div>
                 );
               })()}
-              {STAT_GROUPS.map(function(g){
-                return (
-                  <div key={g.who} style={card({marginBottom:10,padding:"10px 12px 4px"})}>
-                    <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:4}}>
-                      <TrainStage who={g.who} fx={trainFx && trainFx.who === g.who ? trainFx : null} w={112} h={80} />
-                      <div>
-                        <div style={Object.assign(display(20), {display:"flex",alignItems:"center",gap:6})}><Icon name={g.who === "granny" ? "granny" : g.who === "rooster" ? "rooster" : "battery"} size={24} />{g.title}</div>
-                        <div style={label(C.textSoft)}>{g.who === "rooster" ? (S.player.roosterName || roosterName(1)) + " · " + g.sub : g.sub}</div>
-                      </div>
-                    </div>
-                    {STATS.filter(function(st){ return st.who === g.who; }).map(function(st, si){
-                      var lv=S.player.tr[st.k]||0,cap=statCap(S.player,st.k),cost=trainCost(lv),can=tpNow>=cost&&lv<cap;
-                      return (
-                        <div key={st.k} style={{padding:"9px 0",borderTop:"1px dashed "+C.line}}>
-                          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:6,gap:8}}>
-                            <div><span style={{color:C.text,fontWeight:900,fontSize:15}}><StatIcon k={st.k} size={19} style={{ marginRight: 4, verticalAlign: "-4px" }} />{st.label}</span>{st.el && (<span style={{color:C.goldInk,fontSize:12,fontWeight:900,marginLeft:5}}>({st.el})</span>)}<span style={{color:C.textSoft,fontSize:13,marginLeft:6,fontWeight:700}}>Lv {lv}/{cap}{cap > riderCap(S.player, st.k) ? " 🧬" : ""}</span></div>
-                            <button onClick={function(){doTrain(st.k)}} disabled={!can} style={button(can?"gold":"ghost",{padding:"6px 12px",fontSize:13,opacity:can?1:0.6,cursor:can?"pointer":"default"})}>{lv>=cap?"MAX":cost+" TP"}</button>
-                          </div>
-                          {(function(){
-                            var rv = rivalTr[st.k] || 0;
-                            return (
-                              <div style={{position:"relative",display:"flex",gap:2,marginBottom:5}}>
-                                {Array.from({length:cap}).map(function(_,i){return(<div key={i} style={{flex:1,height:7,borderRadius:2,background:i<lv?st.col:i>=riderCap(S.player,st.k)?"#e9d5ff":"#efe3c4"}}/>);})}
-                                <div title="Average of riders ranked near you" style={{position:"absolute",top:-3,height:13,width:3,borderRadius:2,background:C.ink,left:"calc("+Math.min(100,rv/cap*100)+"% - 1.5px)"}} />
-                              </div>
-                            );
-                          })()}
-                          <div style={{fontSize:13,color:C.text,fontWeight:700,lineHeight:1.4}}>{st.what}.</div>
-                          <div style={{display:"grid",gridTemplateColumns:"auto 1fr",columnGap:8,rowGap:2,fontSize:12.5,color:C.textSoft,marginTop:4,lineHeight:1.35}}>
-                            <span style={{fontWeight:900,color:C.goldInk}}>{lv >= cap ? "At max" : "Next level"}</span><span>{lv >= cap ? "Lv " + lv + " — no more levels" : (<EffectList list={statEffect(st.k, lv)} />)}</span>
-                            <span style={{fontWeight:900,color:C.goldInk}}>Train it if</span><span>{st.best.charAt(0).toLowerCase() + st.best.slice(1)}</span>
-                            <span style={{fontWeight:900,color:C.goldInk}}>Vs rivals</span>
-                            <span>{(function(){ var rv = rivalTr[st.k] || 0, gap = Math.round((lv - rv) * 10) / 10;
-                              return (<span>You <b style={{color:C.text}}>{lv}</b> · riders near you ≈ <b style={{color:C.text}}>{rv.toFixed(1)}</b> <b style={{color: gap > 0.4 ? C.greenInk : gap < -0.4 ? C.redInk : C.textMuted}}>{gap > 0.4 ? "▲ ahead" : gap < -0.4 ? "▼ behind" : "level"}</b></span>); })()}</span>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                );
-              })}
-              {(function(){
-                var tr = S.player.tr;
-                var total = (tr.r||0)+(tr.p||0)+(tr.f||0)+(tr.s||0)+(tr.g||0);
-                return (
-                  <div style={card({padding:"10px 12px",background:C.cardWarm})}>
-                    <div style={label(C.goldInk)}>How training works</div>
-                    <div style={{fontSize:13,color:C.textSoft,lineHeight:1.5,marginTop:4}}>
-                      Your levels build <b style={{color:C.text}}>your own bar</b> — slower, a wider gold zone, more points. Hers build hers, never yours. Each level gives a little less than the one before. The dark tick on each bar is the average of riders ranked near you. Rivals train too, with points they earn just like you.
-                    </div>
-                    <div style={{fontSize:12,color:C.textMuted,marginTop:6,fontWeight:700}}>Total {total}/100{total>=100?" · fully trained — the rest is your timing":""}</div>
-                  </div>
-                );
-              })()}
+              {seg.train === "skills" && (function(){ var y = S.player.y || S.sNum || 1, old = STATS.filter(function (s) { return riderCap(S.player, s.k) < 20; }); /* each stat ages on its own (engine/aging) */
+                return (<div style={card({ padding: "8px 12px", marginBottom: 10, fontSize: 13, color: C.textSoft, lineHeight: 1.4 })}><b style={{ color: C.text }}>Season {y} on tour</b> · {old.length ? (<span>ageing has begun: {old.map(function (s, i) { return (<span key={s.k}>{i ? ", " : ""}{s.label} up to <b style={{ color: C.redInk }}>{riderCap(S.player, s.k)}</b></span>); })}. Each stat ages on its own, and a ceiling only goes down.</span>) : (<span>every stat can still be trained to <b style={{ color: C.text }}>20</b>. Somewhere after season 9–13 each stat starts to age, each at its own time and pace.</span>)}</div>); })()}
             </div>
           )}
 
           {hubTab === "season" && (
             <div>
-              <SeasonTab S={S} pRank={pRank} onWeek={function(i){ if (findWeek(S.hist, S.sNum, i)) setWeekView({ s: S.sNum, c: i }); }} curEvent={curEvent} seasonDone={seasonDone} avail={seasonDone ? [] : availableTiers(S)} wildcard={wildcardTier(S)} stepDown={stepDownTier(pRank)}
-                gsOk={pRank <= 64 || hasSlamWildcard(fansOf(S.player), pRank)} onPlay={playCurrent} onFinals={startFinals} onNextSeason={openGala} />
-              <div style={Object.assign(label(C.textSoft), {margin:"14px 2px 6px"})}>Career results</div>
-              <div style={card({padding:6})}>
+              <Segments value={seg.season} onChange={function(x){ goTab("season", x); }} items={[{ id: "calendar", icon: "calendar", label: "Calendar" }, { id: "results", icon: "trophy", label: "My results" }, { id: "tour", icon: "globe", label: "Tour" }]} />
+              {seg.season === "tour" && (<TourTab S={S} onResults={function(){ setWeekView({ latest: true }); }} onOpenRider={openProfileOf} />)}
+              {seg.season === "calendar" && <SeasonTab S={S} pRank={pRank} onWeek={function(i){ if (findWeek(S.hist, S.sNum, i)) setWeekView({ s: S.sNum, c: i }); }} curEvent={curEvent} seasonDone={seasonDone} avail={seasonDone ? [] : availableTiers(S)} wildcard={wildcardTier(S)} stepDown={stepDownTier(pRank)}
+                gsOk={pRank <= 64 || hasSlamWildcard(fansOf(S.player), pRank)} onPlay={playCurrent} onFinals={startFinals} onNextSeason={openGala} />}
+              {seg.season === "results" && (<div style={card({padding:6})}>
                 {(S.tHist||[]).length===0?(<div style={{color:C.textMuted,fontSize:13,padding:6}}>No events yet.</div>):
                 (S.tHist||[]).slice().reverse().map(function(t,i){
                   var tier = TIERS[t.tier]||TIERS[0];
@@ -1344,7 +1335,7 @@ export default function Arena(props) {
                   );
                 })}
                 {(S.champs||[]).length>0&&(<div style={{marginTop:6,borderTop:"1px dashed "+C.line,padding:"6px 8px 2px"}}><div style={label(C.goldInk)}>👑 Season champions</div>{S.champs.map(function(c,i){return(<div key={i} style={{fontSize:13,color:c.isP?C.goldInk:C.textSoft,fontWeight:c.isP?900:600,marginTop:2}}>S{c.s}: {c.isP?"🌟 YOU":c.name}</div>);})}</div>)}
-              </div>
+              </div>)}
             </div>
           )}
 
@@ -1354,7 +1345,10 @@ export default function Arena(props) {
             var issue = issues.length ? issues[idx] : buildSpecialEdition(S);
             return (
               <div>
-                {sectionTitle("The Daily Cluck", issues.length ? "A fresh issue after every tournament — your run, your rivals, the world's best." : "A special edition for now. Your first real issue prints after your first tournament.")}
+                <Segments value={seg.news} onChange={function(x){ goTab("news", x); }} items={[{ id: "paper", icon: "paper", label: "Paper", badge: newsUnread ? "!" : null }, { id: "knitter", icon: "yarn", label: "Knitter", badge: newKnits || null }, { id: "fans", icon: "heart", label: "Fans" }]} />
+                {seg.news === "knitter" && (<KnitterFeed issues={issues} kit={S.player.kit} />)}
+                {seg.news === "fans" && (<FansCard player={S.player} rank={pRank} />)}
+                {seg.news === "paper" && (<>
                 {issues.length > 0 && (
                   <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 6, marginBottom: 6 }}>
                     {issues.map(function (it, i) {
@@ -1369,7 +1363,8 @@ export default function Arena(props) {
                     })}
                   </div>
                 )}
-                <CluckPaper issue={issue} inline={true} onDraws={function(wk){ setWeekView(wk); }} onKnitter={function(){ setShowKnitter(true); }} />
+                <CluckPaper issue={issue} inline={true} onDraws={function(wk){ setWeekView(wk); }} onKnitter={function(){ goTab("news", "knitter"); }} />
+                </>)}
               </div>
             );
           })()}
@@ -1404,6 +1399,7 @@ export default function Arena(props) {
             return (
               <div>
                 {sectionTitle("Rankings", "Season points. Top 16 qualify for the Season Finals.")}
+                <div style={{marginBottom:10}}><Row onClick={function(){ setShowLb(true); }} icon="globe" tint="#e0f2fe" title="World Leaderboard" sub="Real players: best ranks, titles and prize money" /></div>
                 <div style={{display:"flex",gap:6,marginBottom:8}}>
                   {[["me","🎯 Around me"],["top","👑 Top 50"]].map(function(v){
                     var on = rankView.mode === v[0];
@@ -1435,7 +1431,20 @@ export default function Arena(props) {
             var hintStyle = {fontSize:12,color:C.textSoft,marginTop:2};
             return (
               <div>
-                {sectionTitle("More")}
+                <Segments value={seg.more} onChange={function(x){ goTab("more", x); }} items={[{ id: "career", icon: "granny", label: "My career" }, { id: "settings", icon: "gear", label: "Settings" }]} />
+                {seg.more === "career" && (<>
+                <CareerCard S={S} rank={pRank} mix={titleMix(playerTitles(S))} onOpen={function(){ openProfileOf(1); }} />
+                <div style={{marginBottom:8}}><RankSparkline history={S.player.rankHist || []} /></div>
+                <button onClick={function(){ setShowFamily(true); }} style={rowStyle}>
+                  <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name="granny" tint="#fef3c7" size={40} /><div style={{minWidth:0}}><div style={labelStyle}>Family wall & Hall of Fame</div><div style={hintStyle}>{(S.family || []).length ? (S.family.length + " grannies of your family before you") : "The grannies before you, and the tour's legends"}{(S.hof || []).length ? " · " + S.hof.length + " in the Hall" : ""}</div></div></div>
+                  <span style={{color:C.goldInk,fontSize:20,fontWeight:900}}>›</span>
+                </button>
+                <button onClick={function(){setShowAch(true)}} style={rowStyle}>
+                  <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name="medal" tint="#fef3c7" size={40} /><div style={{minWidth:0}}><div style={labelStyle}>Achievements</div><div style={hintStyle}>{achCount(S)} of {ACHIEVEMENTS.length} badges earned</div></div></div>
+                  <span style={{color:C.goldInk,fontSize:20,fontWeight:900}}>›</span>
+                </button>
+                </>)}
+                {seg.more === "settings" && (<>
                 {props.account && (
                   <div style={Object.assign(card({padding:"12px 14px",marginBottom:8}), {display:"flex",alignItems:"center",justifyContent:"space-between",gap:10})}>
                     <div style={{minWidth:0}}>
@@ -1447,18 +1456,6 @@ export default function Arena(props) {
                       : (<button onClick={props.account.onLogout} style={button("ghost",{padding:"8px 14px",fontSize:13,color:C.redInk,flexShrink:0})}>Log out</button>)}
                   </div>
                 )}
-                <button onClick={function(){setShowLb(true)}} style={rowStyle}>
-                  <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name="globe" tint="#e0f2fe" size={40} /><div style={{minWidth:0}}><div style={labelStyle}>World Leaderboard</div><div style={hintStyle}>Real players — best ranks, titles and prize money</div></div></div>
-                  <span style={{color:C.goldInk,fontSize:20,fontWeight:900}}>›</span>
-                </button>
-                <button onClick={function(){ setShowFamily(true); }} style={rowStyle}>
-                  <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name="granny" tint="#fef3c7" size={40} /><div style={{minWidth:0}}><div style={labelStyle}>Family wall & Hall of Fame</div><div style={hintStyle}>{(S.family || []).length ? (S.family.length + " grannies of your family before you") : "The grannies before you, and the tour's legends"}{(S.hof || []).length ? " · " + S.hof.length + " in the Hall" : ""}</div></div></div>
-                  <span style={{color:C.goldInk,fontSize:20,fontWeight:900}}>›</span>
-                </button>
-                <button onClick={function(){setShowAch(true)}} style={rowStyle}>
-                  <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name="medal" tint="#fef3c7" size={40} /><div style={{minWidth:0}}><div style={labelStyle}>Achievements</div><div style={hintStyle}>{achCount(S)} of {ACHIEVEMENTS.length} badges earned</div></div></div>
-                  <span style={{color:C.goldInk,fontSize:20,fontWeight:900}}>›</span>
-                </button>
                 <button onClick={function(){ setShowGuide(true); }} style={Object.assign({}, rowStyle, {background:"linear-gradient(180deg,#fff,#fffbeb)",borderColor:C.lineStrong})}>
                   <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name="book" tint="#fef3c7" size={40} /><div style={{minWidth:0}}><div style={labelStyle}>Game Guide</div><div style={hintStyle}>Every tab, rule and number, explained</div></div></div>
                   <span style={{color:C.goldInk,fontSize:20,fontWeight:900}}>›</span>
@@ -1505,12 +1502,13 @@ export default function Arena(props) {
                   <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name="restart" tint="#fee2e2" size={40} /><div style={{minWidth:0}}><div style={Object.assign({},labelStyle,{color:C.redInk})}>Restart Game</div><div style={hintStyle}>Erase this save and start over</div></div></div>
                   <span style={{color:C.redInk,fontSize:20,fontWeight:900}}>›</span>
                 </button>
+                </>)}
               </div>
             );
           })()}
         </div>
 
-        <BottomNav tab={hubTab} onTab={goTab} badges={{ train: affordable || null, news: newsUnread ? "!" : null }} />
+        <BottomNav tab={hubTab} onTab={goTab} badges={{ train: affordable || null, news: newsUnread || newKnits ? "!" : null }} />
         {activeAd && (<AdPopup ad={activeAd} onDone={function () { setActiveAd(null); }} />)}
       </motion.div>
     );

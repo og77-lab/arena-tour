@@ -1,171 +1,273 @@
-/* ═══ RetireCeremony ═══ You retire, and the family carries on. Four scenes inside the gala's velvet:
-   1. a lap of honour — she rides one last time across the arena, roses fly in from the stands;
-   2. her career in numbers, counting up;
-   3. the torch — she stands on the left, the next granny walks in from the right, and a burning torch passes from
-      one hand to the other in a shower of sparks;
-   4. the family wall — her portrait drops into a gold frame with its brass plate, and the new career begins.
-   Tap or NEXT to move on, Skip to the end (same controls as the gala); the last button starts the new granny. */
+/* ═══ RetireCeremony ═══ You retire, and the family carries on: a film in five scenes, from her own record.
+   first   the village green at dawn, where every career starts: number 1,000, a broom, nobody watching.
+   years   the same granny riding through her whole career without stopping: the grounds grow behind her, level by level,
+           only those she really reached, while the seasons count up and her milestones are stamped on the screen.
+   last    her biggest arena, full, at night. The grannies she met most often hold their lances up for her; roses fall.
+   torch   everything goes dark. One flame. It leaves her hand and arrives in another, and the whole arena lights up.
+   wall    the family wall: her portrait is nailed up beside those before her, and the new career begins.
+   Each scene runs on its own clock; a tap goes on to the next, Skip goes to the wall. The last button starts the new granny. */
 
 import * as React from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
-import { FONT } from "../ui/theme";
-import { Rider, PLAYER_PALETTE, withKit, lookPalette } from "./Rider";
-import { Sparks, CountUp, REDUCED_MOTION, vibrate } from "./fx";
-import { playVictoryBig, playRankUp, playTitle, playWhoosh, playClang } from "../sounds";
+import { motion } from "framer-motion";
+import { GroundShot, LiveRider, useScreen, fetchArt, fitType, TITLE, OUTLINE } from "./introKit";
+import { Slam3, Wipe, Beams, Flash, Jolt, Caption, Ribbon } from "./TournamentOpening";
+import Pyro, { flames, salvo } from "./Pyro";
+import { Rider, PLAYER_PALETTE, withKit, lookPalette, paletteFor } from "./Rider";
+import { arenaName } from "./artSprites";
+import { fistAt } from "./ArtRider";
+import { CountUp, REDUCED_MOTION, vibrate } from "./fx";
+import { TIERS } from "../models/constants";
+import { sh } from "../models/formulas";
+import { titleMix } from "../engine/titles";
+import { hushGala } from "../music";
+import { playVictoryBig, playTitle, playWhoosh, playClang, playCluck, playDrum, playImpact, playFlame, playHeartbeat, playCrowdRoar, playFanfare, playRankUp } from "../sounds";
 
-const { useState, useEffect } = React;
-var GOLD = "#fbbf24", CREAM = "#fef3c7", SOFT = "#c4b5fd";
+const { useState, useEffect, useMemo } = React;
+var GOLD = "#fbbf24", INK = "#1c1208", FILL = { position: "absolute", inset: 0 };
+var ROSES = ["#e11d48", "#f43f5e", "#fda4af", "#be123c", "#fff1f2"], FIRE3 = ["#fbbf24", "#fb923c", "#fde68a"];
+var SLAM_NAMES = ["The Coop Open", "The Swamp Slam", "Wimblehen-on-Wold", "The Gale Cup"];
+/* how long each scene holds, in seconds (the last one waits for you) */
+var LAST_FOR = { first: 5.6, last: 9.6, torch: 12.4 }, PER_LEVEL = 1.75;
 
-function Kicker(props) { return (<div style={{ fontSize: 12, fontWeight: 900, letterSpacing: 4, color: SOFT, textTransform: "uppercase" }}>{props.children}</div>); }
-function Big(props) {
-  return (<div style={{ fontSize: props.size || 32, fontWeight: 900, fontStyle: "italic", lineHeight: 1.04, color: CREAM, letterSpacing: 0.5,
-    textShadow: "0 2px 0 #f59e0b, 0 4px 0 #b45309, 0 8px 16px rgba(0,0,0,0.45)" }}>{props.children}</div>);
+function plural(n, w) { return n.toLocaleString() + " " + w + (n === 1 ? "" : "s"); }
+
+/* What the film needs to know, all of it from the save */
+function storyOf(c, S) {
+  var P = (S && S.player) || {}, st = P.stats || {}, tt = c.tt || {}, seen = {};
+  ((S && S.tHist) || []).forEach(function (h) { if ((h.season || 0) >= c.s0) seen[h.tier] = 1; });
+  for (var t = 0; t <= 5; t++) if (tt[t]) seen[t] = 1;
+  seen[0] = 1;
+  var levels = [0, 1, 2, 3, 4, 5].filter(function (x) { return seen[x]; }), top = levels[levels.length - 1];
+  var bits = (P.best || {}).gsSet || 0, slam = 0; for (var b = 0; b < 4; b++) if (bits & (1 << b)) slam = b;
+  /* the grannies she met most often and are still riding; her rival first */
+  var h2h = P.h2h || {}, on = {}; ((S && S.npcs) || []).forEach(function (n) { on[n.id] = n; });
+  var met = Object.keys(h2h).filter(function (id) { return on[id] && h2h[id].length; }).map(function (id) { return { id: +id, name: on[id].name, n: h2h[id].length, w: h2h[id].filter(function (m) { return m.w; }).length, rival: !!(P.rival && P.rival.id === +id) }; })
+    .sort(function (a, z) { return (z.rival - a.rival) || (z.n - a.n); }).slice(0, 4);
+  return { levels: levels, top: top, slamName: SLAM_NAMES[slam], met: met, wins: st.wins || 0, tt: tt };
 }
-function Stage(props) {
-  return (<motion.div key={props.k} initial={{ opacity: 0, y: 24, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -18, scale: 0.98 }}
-    transition={{ duration: REDUCED_MOTION ? 0.15 : 0.45, ease: [0.2, 0.8, 0.3, 1] }} style={{ width: "min(100%, 440px)", margin: "0 auto", textAlign: "center", position: "relative" }}>{props.children}</motion.div>);
+/* what is said about each level as it goes by */
+function lineFor(t, tt) {
+  var n = tt[t] || 0, name = t === 5 ? "Grand Slam" : TIERS[t].name;
+  return n ? { big: "×" + n, small: name + (n === 1 ? " title" : " titles") } : { big: null, small: name };
 }
 
-/* A wooden torch with a flickering flame */
-function Torch(props) {
+/* ── the flame ── a wooden torch standing on the point where her fist holds it */
+export function Torch(props) {
+  var s = props.size, lit = !props.out;
   return (
-    <svg width={props.size || 34} height={(props.size || 34) * 1.9} viewBox="0 0 34 64" aria-hidden style={{ overflow: "visible", display: "block" }}>
-      <motion.path d="M17 2 C 26 12, 27 20, 17 28 C 7 20, 8 12, 17 2 Z" fill="#f97316" stroke="#7c2d12" strokeWidth="1.5"
-        animate={REDUCED_MOTION ? {} : { scaleY: [1, 1.12, 0.94, 1.08, 1], scaleX: [1, 0.92, 1.06, 0.95, 1] }} transition={{ duration: 0.6, repeat: Infinity }} style={{ transformOrigin: "17px 28px" }} />
-      <path d="M17 10 C 22 16, 22 21, 17 26 C 12 21, 12 16, 17 10 Z" fill="#fde047" />
-      <rect x="11" y="27" width="12" height="6" rx="2" fill="#a16207" stroke="#3f2a1d" strokeWidth="1.4" />
-      <rect x="14" y="33" width="6" height="29" rx="2.5" fill="#92400e" stroke="#3f2a1d" strokeWidth="1.4" />
-    </svg>
+    <span aria-hidden style={{ position: "absolute", left: -s * 0.5, top: -s * 1.62, width: s, height: s * 2.4, display: "block", transform: "rotate(" + (props.tilt || 0) + "deg)", transformOrigin: "50% 68%" }}>
+      {lit && (<span style={{ position: "absolute", left: "50%", top: s * 0.42, width: 0, height: 0 }}><span style={{ position: "absolute", left: -s * 2.6, top: -s * 2.6, width: s * 5.2, height: s * 5.2, borderRadius: "50%", background: "radial-gradient(circle,rgba(255,196,84,0.62),rgba(251,146,60,0.24) 34%,rgba(251,146,60,0) 68%)" }} /></span>)}
+      <svg viewBox="0 0 40 96" style={{ position: "absolute", left: 0, top: 0, width: s, height: s * 2.4, overflow: "visible" }}>
+        <path d="M17 40 L23 40 L21.5 94 Q20 96 18.5 94 Z" fill="#92400e" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" />
+        <path d="M16.6 58 L23.4 55 M17 66 L23 63 M17.3 74 L22.6 71" stroke="#fde68a" strokeWidth="2.4" />
+        <path d="M10 30 L30 30 L26 45 L14 45 Z" fill="#b45309" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" /><path d="M11.5 34.5 H28.5" stroke="#fbbf24" strokeWidth="2.6" />
+        {lit && (<g style={{ transformOrigin: "20px 31px", animation: REDUCED_MOTION ? "none" : "torchLick 0.42s ease-in-out infinite alternate" }}>
+          <path d="M20 -8 C31 6 34 18 28 28 Q20 35 12 28 C6 19 12 14 13 7 C16 11 18 9 20 -8 Z" fill="#f2540c" stroke={INK} strokeWidth="2" strokeLinejoin="round" />
+          <path d="M20 5 C27 15 28 22 24 28 Q20 32 16 28 C12 22 16 18 20 5 Z" fill="#fbbf24" /><path d="M20 17 C23 22 23 26 20 29 C17 26 17 22 20 17 Z" fill="#fffbeb" /></g>)}
+      </svg>
+      <style>{"@keyframes torchLick{from{transform:scale(1,0.94) skewX(-4deg)}to{transform:scale(0.93,1.1) skewX(5deg)}}"}</style>
+    </span>
   );
 }
 
-/* The gold frame with the brass plate, as on the family wall */
-function Portrait(props) {
-  return (
-    <div style={{ display: "inline-block", padding: 9, borderRadius: 12, background: "linear-gradient(135deg,#b45309,#fbbf24 40%,#92400e 70%,#fde68a)", boxShadow: "0 10px 26px rgba(0,0,0,0.5)" }}>
-      <div style={{ width: 170, height: 140, borderRadius: 6, background: "linear-gradient(180deg,#e7e5e4,#fef3c7)", display: "flex", alignItems: "flex-end", justifyContent: "center", overflow: "hidden", filter: "sepia(0.45)" }}>
-        <Rider palette={props.palette} width={160} pose="cheer" />
-      </div>
-      <div style={{ margin: "7px auto 0", width: 150, padding: "3px 6px", borderRadius: 3, background: "linear-gradient(180deg,#fde68a,#ca8a04)", border: "1.5px solid #78350f", color: "#3f2a1d", fontSize: 11.5, fontWeight: 900, lineHeight: 1.25 }}>
-        {props.name}<br /><span style={{ fontWeight: 700, fontSize: 10.5 }}>{props.line}</span>
-      </div>
+/* a rider standing in the picture, her feet "up" from the bottom edge */
+function Stand(props) {
+  return (<div style={{ position: "absolute", left: props.x - props.width / 2, bottom: props.up, width: props.width, zIndex: props.z || 4, filter: props.filter, transition: "filter 0.5s" }}>
+    <LiveRider palette={props.palette} width={props.width} flip={props.flip} phase={props.phase} pose={props.pose} hold={props.hold} /></div>);
+}
+/* runs "f" at each of these moments of a scene */
+function useClock(list) {
+  useEffect(function () { var T = list.map(function (c) { return setTimeout(c[1], c[0] * 1000); }); return function () { T.forEach(clearTimeout); }; }, []);
+}
+function useStep(times) {
+  var _n = useState(0), n = _n[0], setN = _n[1];
+  useClock(times.map(function (t, i) { return [t, function () { setN(i + 1); }]; }));
+  return n;
+}
+function Year(props) { return (<div style={{ fontFamily: TITLE, fontWeight: 700, fontSize: props.size || 20, letterSpacing: 1, color: "#fffbeb", textShadow: OUTLINE }}>{props.children}</div>); }
+
+/* ── 1. where it began ── */
+function First(props) {
+  var W = props.W, H = props.H, c = props.c, n = useStep([1.0, 2.5]), rw = Math.min(W * 0.62, H * 0.34);
+  useClock([[0.7, playCluck], [2.5, function () { playImpact(false); }], [4.4, playCluck]]);
+  return (<div style={FILL}>
+    <div style={Object.assign({}, FILL, { filter: "sepia(0.55) saturate(0.8) brightness(1.02)" })}>
+      <GroundShot arena={arenaName(0, "green", "The Allotment Open")} tier={0} empty={true} cam={{ x: 0.5, y: 0.5, z: 1.16, z0: 1, at: 0.5, dur: 5.6, ease: "linear" }} />
+      <Stand palette={withKit(props.look, null)} x={W * 0.5} up={H * 0.15} width={rw} />
     </div>
-  );
+    <div aria-hidden style={Object.assign({}, FILL, { background: "radial-gradient(ellipse 90% 70% at 50% 52%,transparent 45%,rgba(60,30,8,0.55) 100%)" })} />
+    <div style={{ position: "absolute", left: 0, right: 0, top: H * 0.13, textAlign: "center", zIndex: 6 }}>
+      {n >= 1 && <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}><Year size={24}>Season {c.s0}</Year></motion.div>}
+      {n >= 2 && <div style={{ marginTop: 8 }}><Slam3 text="Number 1,000" W={W} H={H} max={58} edge="#92400e" /></div>}
+    </div>
+    <Caption text={n >= 2 ? "One broom. One tea\u2011cosy. Nobody watching." : n >= 1 ? "It starts where it always starts: on a village green." : null} color="#b45309" />
+  </div>);
+}
+
+/* ── 2. the years go by ── she rides on the spot; the grounds, the crowds and the numbers rush past */
+function Years(props) {
+  var W = props.W, H = props.H, c = props.c, L = props.story.levels, k = Math.min(L.length, useStep(L.map(function (_, i) { return i * PER_LEVEL; }))) - 1;
+  var i = Math.max(0, k), t = L[i], say = lineFor(t, props.story.tt), dur = L.length * PER_LEVEL, rw = Math.min(W * 0.74, H * 0.4);
+  var col = TIERS[t].col || GOLD;
+  useClock([[0, function () { playWhoosh(); }]].concat(L.slice(1).map(function (x, j) { return [(j + 1) * PER_LEVEL, function () { playWhoosh(); playDrum(x >= 4); vibrate(20); }]; }), L.map(function (x, j) { return [j * PER_LEVEL + 0.45, function () { if (props.story.tt[x]) { playImpact(x >= 4); if (x === 5) playCrowdRoar(); } }]; })));
+  return (<div style={FILL}>
+    <div key={"g" + t} style={FILL}><GroundShot arena={arenaName(t, "classic", t === 5 ? props.story.slamName : TIERS[t].name + " " + c.s0)} tier={t} crowd={[0.2, 0.4, 0.6, 0.8, 1, 1][t]} cheer={t >= 2 ? "cheer" : null} pan={PER_LEVEL * 1.5} zoom={1.2} dark={0.08} /></div>
+    <Lines W={W} H={H} />
+    <Stand palette={props.palette} x={W * 0.46} up={H * 0.13} width={rw} phase="charge" />
+    <div style={{ position: "absolute", left: 0, right: 0, top: H * 0.075, textAlign: "center", zIndex: 6 }}>
+      <Year size={22}>{c.s0 === c.s1 ? "Season" : "Seasons " + c.s0 + "–" + c.s1}</Year>
+      <div style={{ fontFamily: TITLE, fontWeight: 700, fontSize: 92, lineHeight: 0.95, color: GOLD, textShadow: OUTLINE + ", 0 9px 0 #92400e" }}><Season from={c.s0} to={c.s1} dur={dur} /></div>
+    </div>
+    <div key={"s" + t} style={{ position: "absolute", left: 0, right: 0, top: H * 0.265, textAlign: "center", zIndex: 7 }}>
+      {say.big && (<motion.div initial={{ scale: 3.2, opacity: 0, rotate: -14 }} animate={{ scale: 1, opacity: 1, rotate: -5 }} transition={{ delay: 0.36, duration: 0.18, ease: [0.5, 0, 0.9, 0.6] }} style={{ fontFamily: TITLE, fontWeight: 700, fontSize: 76, lineHeight: 1, color: "#fffbeb", textShadow: OUTLINE + ", 0 8px 0 " + INK }}>{say.big}</motion.div>)}
+      <Ribbon color={INK} top={say.big ? 6 : 26} size={21} delay={0.12}><span style={{ display: "inline-flex", alignItems: "center", gap: 9 }}><span style={{ width: 11, height: 11, borderRadius: 6, background: col }} />{say.small}</span></Ribbon>
+    </div>
+    <Caption text={i === L.length - 1 && L.length > 1 ? (c.peak <= 1000 ? "All the way up to world number " + c.peak + "." : "And never once out of the saddle.") : null} color={GOLD} />
+    {L.slice(1).map(function (x, j) { return (<Wipe key={x} W={W} H={H} at={(j + 1) * PER_LEVEL} colors={[INK, TIERS[x].col || GOLD, INK]} />); })}
+  </div>);
+}
+function Season(props) {
+  var _v = useState(props.from), v = _v[0], setV = _v[1], n = props.to - props.from;
+  useEffect(function () { if (!n) return; var T = []; for (var i = 1; i <= n; i++) (function (i) { T.push(setTimeout(function () { setV(props.from + i); }, i / n * (props.dur - 0.9) * 1000)); })(i); return function () { T.forEach(clearTimeout); }; }, []);
+  return v;
+}
+/* speed streaks along the ground */
+function Lines(props) {
+  if (REDUCED_MOTION) return null;
+  return (<div aria-hidden style={Object.assign({}, FILL, { overflow: "hidden", zIndex: 3 })}><style>{"@keyframes yearsRun{from{transform:translateX(120vw)}to{transform:translateX(-130vw)}}"}</style>
+    {[0.56, 0.63, 0.7, 0.77, 0.84, 0.92].map(function (y, i) { return (<div key={i} style={{ position: "absolute", left: 0, top: y * 100 + "%", width: props.W * (0.3 + (i % 3) * 0.16), height: 3 + (i % 3) * 2, borderRadius: 4, background: "rgba(255,251,235,0.55)", animation: "yearsRun " + (0.42 + (i % 4) * 0.09) + "s linear " + (-i * 0.13) + "s infinite" }} />); })}</div>);
+}
+
+/* ── 3. one last bow ── */
+function Last(props) {
+  var W = props.W, H = props.H, c = props.c, S = props.story, n = useStep([2.1, 3.4, 5.4]), rw = Math.min(W * 0.72, H * 0.4), gw = Math.min(W * 0.34, H * 0.19);
+  var star = S.met[0];
+  var cues = useMemo(function () { return [{ t: 2.2, k: "rain", c: ROSES, n: 110, d: 6, petal: true }].concat(salvo(3.4, 7.4, 7, FIRE3.concat(["#f472b6"])), [{ t: 3.4, k: "cannon", x: 0, y: 0.6, c: ROSES, n: 40, petal: true }, { t: 3.4, k: "cannon", x: 1, y: 0.6, c: ROSES, n: 40, petal: true }]); }, []);
+  useClock([[0.1, playCrowdRoar], [2.1, function () { playVictoryBig(); vibrate([40, 60, 40]); }], [5.4, playCrowdRoar]]);
+  /* the guard of honour: two each side, lances in the air, further back */
+  var spots = [[0.13, 0.33, 0], [0.87, 0.33, 1], [0.3, 0.375, 0], [0.7, 0.375, 1]];
+  return (<div style={FILL}>
+    <GroundShot arena={props.arena} tier={S.top} cheer={n >= 1 ? "party" : "cheer"} dark={0.22} zoom={1.1} />
+    <div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: 0, height: "34%", background: "linear-gradient(180deg,rgba(8,6,20,0.72),rgba(8,6,20,0))", opacity: n >= 1 ? 1 : 0, transition: "opacity 0.4s" }} />
+    <Beams on={true} colors={["#fde68a", "#fda4af", "#fde68a", "#fda4af"]} />
+    <Pyro cues={cues} paperZ={8} />
+    {S.met.map(function (g, i) { var p = spots[i], w = gw * (i > 1 ? 0.82 : 1); return (<motion.div key={g.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 + i * 0.15 }} style={{ position: "absolute", inset: 0, zIndex: i > 1 ? 2 : 3 }}><Stand palette={paletteFor(g.id, 50)} x={W * p[0]} up={H * p[1]} width={w} flip={!!p[2]} pose="cheer" /></motion.div>); })}
+    <motion.div initial={{ x: REDUCED_MOTION ? 0 : -W * 1.05 }} animate={{ x: 0 }} transition={{ duration: 2.1, ease: [0.2, 0.55, 0.35, 1] }} style={Object.assign({}, FILL, { zIndex: 5 })}>
+      <Stand palette={props.palette} x={W * 0.5} up={H * 0.145} width={rw} phase={n >= 1 ? "finale" : "return"} />
+    </motion.div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: H * 0.07, textAlign: "center", zIndex: 9 }}>
+      {n >= 1 && <div><Slam3 text="One last bow" W={W} H={H} max={62} edge="#9f1239" /><Ribbon color="#be123c" top={12} size={fitType(props.name, W * 0.7, 22)} delay={0.45}>{props.name}</Ribbon></div>}
+      {n >= 2 && (<motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} style={{ display: "inline-flex", gap: 7, marginTop: 14 }}>
+        {[["seasons", c.y], c.peak <= 1000 ? ["best rank", c.peak, "#"] : null, S.wins ? ["wins", S.wins] : null, c.titles ? [c.titles === 1 ? "title" : "titles", c.titles] : null].filter(Boolean).map(function (r) {
+          return (<div key={r[0]} style={{ minWidth: 66, padding: "7px 8px 6px", borderRadius: 12, background: "rgba(20,11,5,0.86)", boxShadow: "inset 0 0 0 2px " + GOLD }}><div style={{ fontFamily: TITLE, fontWeight: 700, fontSize: 25, lineHeight: 1, color: GOLD }}><CountUp to={r[1]} prefix={r[2] || ""} duration={900} /></div><div style={{ fontFamily: TITLE, fontSize: 13, fontWeight: 500, marginTop: 3 }}>{r[0]}</div></div>);
+        })}</motion.div>)}
+    </div>
+    <Caption text={n >= 3 && star ? (star.rival ? sh(star.name) + ", her great rival, came too. Something in her eye, she says." : sh(star.name) + " held up a lance. " + (star.n >= 10 ? "They met more often than either would like." : "They met " + (star.n === 1 ? "once" : star.n + " times") + ". It was " + star.w + "–" + (star.n - star.w) + ".")) : n >= 1 ? "The whole arena is on its feet." : null} color="#e11d48" />
+  </div>);
+}
+
+/* ── 4. the torch ── the flame is the only light until it changes hands */
+var PASS = 5.3, ARRIVE = 6.9;
+function TorchScene(props) {
+  var W = props.W, H = props.H, n = useStep([1.0, 2.9, PASS, ARRIVE, 9.0]), lit = n >= 4;
+  var rw = Math.min(W * 0.55, H * 0.33), ts = rw * 0.2, up = H * 0.17, xa = W * 0.25, xb = W * 0.75, heirPose = lit ? "cheer" : "idle";
+  /* where the two fists are on the screen: hers on the left facing right, the heir's mirrored */
+  function fist(key, pose, x, flip) { var f = fistAt(key, pose); return { x: x + (flip ? -1 : 1) * (f[0] - 0.5) * rw, y: H - up - rw * 0.8 * (1 - f[1]) }; }
+  var A = fist(props.palette.art, "idle", xa, false), B = fist(props.heirPal.art, "idle", xb, true), M = { x: (A.x + B.x) / 2, y: Math.min(A.y, B.y) - H * 0.045 };
+  var glow = lit ? 0 : 1, at = n >= 3 ? B : A;
+  var cues = useMemo(function () {
+    return [{ t: 0.8, k: "flies", c: ["#fbbf24", "#fb923c"], n: 22, d: 8 }].concat(flames(ARRIVE, [0.04, 0.2, 0.8, 0.96], { gap: 0.05, d: 1.1, s: 1.2 }), flames(ARRIVE + 1.7, [0.04, 0.96], { d: 0.9, s: 1.3 }), salvo(ARRIVE + 0.2, ARRIVE + 4.6, 11, FIRE3.concat(["#f472b6", "#60a5fa"])),
+      [{ t: ARRIVE, k: "cannon", x: 0, y: 0.62, c: FIRE3, n: 60 }, { t: ARRIVE, k: "cannon", x: 1, y: 0.62, c: FIRE3, n: 60 }, { t: ARRIVE + 0.6, k: "rain", c: FIRE3.concat(["#ffffff"]), n: 70, d: 4 }]);
+  }, []);
+  useEffect(function () { hushGala(true); return function () { hushGala(false); }; }, []);
+  useClock([[0.5, function () { playFlame(0.7); }], [1.6, playHeartbeat], [2.9, playHeartbeat], [4.1, playHeartbeat], [PASS, playWhoosh], [6.1, playHeartbeat],
+    [ARRIVE, function () { hushGala(false); playFanfare(3); playCrowdRoar(); playFlame(1.3); vibrate([60, 40, 140]); }], [9.0, playTitle]]);
+  var dark = lit ? "none" : "brightness(0.62) sepia(0.35) saturate(1.2)";
+  return (<div style={Object.assign({}, FILL, { background: "#080614" })}>
+    <Jolt at={[ARRIVE]}>
+      <GroundShot arena={props.arena} tier={props.story.top} cheer={lit ? "party" : null} dark={lit ? 0.12 : 0.93} fade={lit ? 0.25 : 0.01} zoom={1.1} />
+      {lit && <Beams on={true} colors={["#fde68a", "#fb923c", "#fde68a", "#fb923c"]} />}
+      <Pyro cues={cues} />
+      {/* the flame's own light on whoever holds it */}
+      <motion.div aria-hidden initial={{ x: A.x, y: A.y, opacity: 0 }} animate={{ x: at.x, y: at.y, opacity: glow }} transition={{ x: { duration: ARRIVE - PASS, ease: "easeInOut" }, y: { duration: ARRIVE - PASS }, opacity: { duration: 0.8 } }} style={{ position: "absolute", left: 0, top: 0, width: 0, height: 0, zIndex: 3 }}>
+        <div style={{ position: "absolute", left: -W * 0.75, top: -W * 0.75, width: W * 1.5, height: W * 1.5, borderRadius: "50%", background: "radial-gradient(circle,rgba(251,146,60,0.42),rgba(180,83,9,0.2) 38%,rgba(8,6,20,0) 68%)" }} /></motion.div>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 0.9 }} style={Object.assign({}, FILL, { zIndex: 4 })}><Stand palette={props.palette} x={xa} up={up} width={rw} hold={null} filter={dark} phase={null} /></motion.div>
+      {n >= 1 && (<motion.div initial={{ x: REDUCED_MOTION ? 0 : W * 0.7, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 1.9, ease: [0.2, 0.6, 0.35, 1] }} style={Object.assign({}, FILL, { zIndex: 4 })}>
+        {/* out of the dark as a shape first; she has a face when the light reaches her */}
+        <Stand key={lit ? "lit" : "dim"} palette={props.heirPal} x={xb} up={up} width={rw} flip={true} phase={n < 2 ? "return" : lit ? "finale" : null} pose={heirPose} hold={lit ? (<Torch size={ts} tilt={10} />) : null} filter={lit ? "none" : n >= 3 ? dark : "brightness(0.16) saturate(0.6)"} /></motion.div>)}
+      {/* from one hand to the other */}
+      {!lit && (<motion.div initial={{ x: A.x, y: A.y, opacity: 0 }} animate={n >= 3 ? { x: [A.x, M.x, B.x], y: [A.y, M.y, B.y], opacity: 1 } : { x: A.x, y: A.y, opacity: 1 }} transition={n >= 3 ? { duration: REDUCED_MOTION ? 0 : ARRIVE - PASS, times: [0, 0.5, 1], ease: "easeInOut" } : { delay: 0.5, duration: 0.3 }} style={{ position: "absolute", left: 0, top: 0, width: 0, height: 0, zIndex: 6 }}><Torch size={ts} /></motion.div>)}
+      {lit && <Flash max={0.9} />}
+    </Jolt>
+    <div style={{ position: "absolute", left: 0, right: 0, top: H * 0.09, textAlign: "center", zIndex: 9 }}>
+      {n === 2 && (<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6 }} style={{ fontFamily: TITLE, fontWeight: 600, fontSize: 25, lineHeight: 1.2, color: "#fde68a", padding: "0 26px", textWrap: "balance" }}>“Keep your elbow up, dear.<br />And don't trust the rooster.”</motion.div>)}
+      {lit && <div><Year size={23}>Now riding for the family</Year><div style={{ marginTop: 8 }}><Slam3 text={props.heir} W={W} H={H} max={78} edge="#c2410c" delay={0.15} step={0.06} /></div></div>}
+    </div>
+    <Caption text={n >= 5 ? props.name + " kept the flame for " + plural(props.c.y, "season") + ". It's " + props.heir + "'s now." : null} color="#f97316" />
+  </div>);
+}
+
+/* ── 5. the family wall ── */
+function Frame(props) {
+  var w = props.w, r = props.r;
+  return (<div style={{ width: w, position: "relative" }}>
+    <svg viewBox="0 0 100 26" aria-hidden style={{ position: "absolute", left: "15%", top: -w * 0.17, width: "70%", overflow: "visible" }}><path d="M4 26 L50 3 L96 26" fill="none" stroke="#5b3a1e" strokeWidth="2.4" /><circle cx="50" cy="3" r="4.4" fill="#e7e5e4" stroke={INK} strokeWidth="1.8" /></svg>
+    <div style={{ padding: w * 0.055, borderRadius: w * 0.05, background: "linear-gradient(135deg,#b45309,#fbbf24 40%,#92400e 70%,#fde68a)", boxShadow: "0 10px 20px rgba(40,16,4,0.5), inset 0 0 0 1.5px rgba(28,18,8,0.5)" }}>
+      <div style={{ height: w * 0.76, borderRadius: w * 0.025, overflow: "hidden", display: "flex", alignItems: "flex-end", justifyContent: "center", background: props.fresh ? "radial-gradient(circle at 50% 35%,#fffbeb,#fcd9a0 60%,#d99a52)" : "radial-gradient(circle at 50% 35%,#f5ead2,#cdb58c)", filter: props.fresh ? "none" : "sepia(0.55) brightness(0.93)", boxShadow: "inset 0 0 14px rgba(60,30,8,0.55)" }}>
+        <Rider palette={withKit(lookPalette(r.look), r.kit)} width={w * 0.9} pose="cheer" /></div>
+      <div style={{ margin: w * 0.04 + "px auto 0", borderRadius: 4, padding: "4px 5px 5px", textAlign: "center", background: "linear-gradient(180deg,#fde68a,#ca8a04)", border: "1.5px solid #78350f", color: "#3f2a1d", fontFamily: TITLE }}>
+        <div style={{ fontSize: fitType(r.name, w * 0.8, props.fresh ? 19 : 14), fontWeight: 700, lineHeight: 1.1, overflow: "hidden", whiteSpace: "nowrap", textOverflow: "ellipsis" }}>{r.name}</div>
+        <div style={{ fontSize: props.fresh ? 13 : 11, fontWeight: 600, lineHeight: 1.25 }}>{r.s0 === r.s1 ? "Season " + r.s1 : "Seasons " + r.s0 + "–" + r.s1}{r.peak <= 1000 ? " · best #" + r.peak : ""}</div>
+      </div></div></div>);
+}
+function Wall(props) {
+  var W = props.W, H = props.H, c = props.c, n = useStep([0.5, 1.15, 1.8]), fam = props.family, before = fam.slice(-4).reverse(), w = Math.min(W * 0.48, H * 0.27), small = Math.min(W * 0.235, H * 0.14), rw = Math.min(W * 0.5, H * 0.27);
+  var me = { name: props.name, look: props.lookId, kit: props.kit, s0: c.s0, s1: c.s1, peak: c.peak }, mix = titleMix(props.story.tt);
+  useClock([[0.5, function () { playClang(); }], [0.82, function () { playClang(); }], [1.15, function () { playImpact(true); vibrate(40); }], [1.8, c.hof ? playVictoryBig : playRankUp]]);
+  /* four old frames around hers at most, the nearest generation closest */
+  var spots = [[0.13, 0.17], [0.87, 0.17], [0.13, 0.37], [0.87, 0.37]];
+  return (<div style={Object.assign({}, FILL, { background: "repeating-linear-gradient(90deg,#7c2d3c 0 26px,#702636 26px 52px)" })}>
+    <div aria-hidden style={Object.assign({}, FILL, { background: "radial-gradient(ellipse 80% 48% at 50% 30%,rgba(255,214,130,0.5),rgba(255,190,90,0.12) 55%,rgba(24,8,10,0.62) 100%)" })} />
+    <div aria-hidden style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: H * 0.3, background: "linear-gradient(180deg,#6b3f1d,#4a2a12)", borderTop: "7px solid #8a5426", boxShadow: "0 -3px 0 " + INK }}><div style={Object.assign({}, FILL, { background: "repeating-linear-gradient(90deg,transparent 0 62px,rgba(28,18,8,0.35) 62px 65px)" })} /></div>
+    <div style={{ position: "absolute", left: 0, right: 0, top: H * 0.035, textAlign: "center", zIndex: 3 }}><Year size={27}>The family wall</Year></div>
+    {before.map(function (r, i) { var p = spots[i]; return (<div key={i} style={{ position: "absolute", left: W * p[0] - small / 2, top: H * p[1], transform: "rotate(" + [-2, 2.5, 1.5, -2][i] + "deg)" }}><Frame r={r} w={small} /></div>); })}
+    {n >= 1 && (<motion.div initial={REDUCED_MOTION ? false : { y: -H * 0.6, rotate: 0 }} animate={{ y: 0, rotate: n >= 2 ? [-7, 5, -3, 1.5, 0] : -7 }} transition={{ y: { duration: 0.55, ease: [0.5, 0, 0.8, 0.7] }, rotate: { duration: 1.5, ease: "easeOut" } }} style={{ position: "absolute", left: (W - w) / 2, top: H * 0.15, zIndex: 4, transformOrigin: "50% -14%" }}><Frame r={me} w={w} fresh={true} /></motion.div>)}
+    {n >= 3 && mix && (<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} style={{ position: "absolute", left: W * 0.14, right: W * 0.14, top: H * 0.15 + w * 1.17, zIndex: 3, textAlign: "center", fontFamily: TITLE, fontSize: 16, fontWeight: 500, lineHeight: 1.35, color: "#fde68a", textWrap: "balance" }}>{mix}</motion.div>)}
+    {n >= 3 && c.hof && (<motion.div initial={{ scale: 2.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.25 }} style={{ position: "absolute", left: 20, right: 20, top: H * 0.15 + w * 1.17 + (mix ? 54 : 0), zIndex: 5, textAlign: "center" }}><span style={{ display: "inline-block", padding: "6px 14px", borderRadius: 10, background: GOLD, color: INK, fontFamily: TITLE, fontWeight: 700, fontSize: 16, lineHeight: 1.2, boxShadow: "0 4px 0 " + INK }}>Hall of Fame<span style={{ display: "block", fontSize: 13, fontWeight: 500 }}>{c.hof}</span></span></motion.div>)}
+    {/* the next one, under it, with the first broom of her own */}
+    <motion.div initial={REDUCED_MOTION ? false : { x: W * 0.9 }} animate={{ x: 0 }} transition={{ delay: 1.7, duration: 1.3, ease: [0.2, 0.6, 0.3, 1] }} style={Object.assign({}, FILL, { zIndex: 5, pointerEvents: "none" })}><Stand palette={props.heirPal} x={W * 0.73} up={H * 0.185} width={rw} flip={true} phase={null} /></motion.div>
+    {n >= 3 && (<motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 }} style={{ position: "absolute", left: 18, width: W * 0.46, bottom: H * 0.195, zIndex: 6, color: "#fffbeb", fontFamily: TITLE }}>
+      <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.28 }}>{props.heir} starts at number 1,000, with 10 points of talent and a broom.</div></motion.div>)}
+    <motion.div initial={{ y: 200 }} animate={{ y: n >= 3 ? 0 : 200 }} transition={{ delay: 0.6, type: "spring", stiffness: 260, damping: 24 }} style={{ position: "absolute", left: 16, right: 16, bottom: "calc(env(safe-area-inset-bottom) + " + Math.round(H * 0.045) + "px)", zIndex: 8 }}>
+      <button onClick={function (e) { e.stopPropagation(); props.onDone(); }} style={{ display: "block", width: "100%", maxWidth: 440, margin: "0 auto", padding: "16px 14px", border: "none", borderRadius: 16, cursor: "pointer", fontFamily: TITLE, fontWeight: 700, fontSize: fitType(props.heir + "'s career begins", Math.min(W, 440) - 40, 21), color: INK, background: "linear-gradient(180deg,#ffd75e,#f5a311)", boxShadow: "0 5px 0 " + INK + ", 0 0 0 2.5px " + INK }}>{props.heir}'s career begins</button></motion.div>
+  </div>);
 }
 
 export default function RetireCeremony(props) {
-  var c = props.career, pal = withKit(PLAYER_PALETTE, props.kit), heirPal = lookPalette(props.heirLook);
-  var stages = ["lap", "numbers", "torch", "wall"];
-  var _i = useState(0), i = _i[0], setI = _i[1];
-  var st = stages[i], last = i === stages.length - 1;
+  var c = props.career, s = useScreen(), story = useMemo(function () { return storyOf(c, props.S); }, []);
+  var base = props.look != null ? lookPalette(props.look) : PLAYER_PALETTE, pal = withKit(base, props.kit), heirPal = withKit(lookPalette(props.heirLook), null);
+  var arena = arenaName(story.top, "classic", story.top === 5 ? story.slamName : TIERS[story.top].name + " " + c.s0);
+  var scenes = ["first", "years", "last", "torch", "wall"], _i = useState(-1), i = _i[0], setI = _i[1], at = scenes[i];
+  /* the pictures first, so nothing blinks in late */
   useEffect(function () {
-    if (st === "lap") { playWhoosh(); setTimeout(playVictoryBig, 600); }
-    else if (st === "numbers") playRankUp();
-    else if (st === "torch") { setTimeout(function () { playClang(); vibrate([30, 40, 60]); }, 1900); }
-    else if (st === "wall") setTimeout(playTitle, 900);
-  }, [st]);
-  function next() { if (!last) setI(i + 1); }
-  var years = c.y + (c.y === 1 ? " season" : " seasons");
-
+    var on = true; fetchArt(arena, story.top, [pal, heirPal], 2200).then(function () { if (on) setI(0); });
+    story.levels.forEach(function (t) { fetchArt(arenaName(t, "classic", t === 5 ? story.slamName : TIERS[t].name + " " + c.s0), t, [], 0); });
+    return function () { on = false; };
+  }, []);
+  useEffect(function () {
+    if (i < 0 || at === "wall") return;
+    var t = setTimeout(function () { setI(i + 1); }, (at === "years" ? story.levels.length * PER_LEVEL + 0.5 : LAST_FOR[at]) * 1000);
+    return function () { clearTimeout(t); };
+  }, [i]);
+  var P = { W: s.w, H: s.h, c: c, story: story, palette: pal, look: base, heirPal: heirPal, arena: arena, name: props.name, heir: props.heir };
   return createPortal(
-    <div onClick={next} style={{ position: "fixed", inset: 0, zIndex: 980, fontFamily: FONT, overflow: "hidden", userSelect: "none", WebkitUserSelect: "none", cursor: last ? "default" : "pointer",
-      background: "radial-gradient(circle at 50% 30%,#4c1d95 0%,#2e1065 45%,#0f0a1e 100%)", color: CREAM }}>
-      <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", background: "radial-gradient(ellipse 60% 45% at 50% 40%, rgba(253,230,138,0.22), transparent 70%)" }} />
-      <div style={{ position: "absolute", inset: 0, overflowY: "auto", display: "flex", flexDirection: "column", padding: "calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 96px)" }}>
-        <div style={{ margin: "auto 0", width: "100%" }}>
-          <AnimatePresence mode="wait">
-
-            {st === "lap" && (
-              <Stage k="lap">
-                <Kicker>The last ride</Kicker>
-                <div style={{ marginTop: 6 }}><Big size={30}>A LEGEND HANGS UP<br />HER LANCE</Big></div>
-                {/* she crosses the arena one last time; roses rain down from the stands */}
-                <div style={{ position: "relative", height: 170, marginTop: 10, overflow: "hidden", borderRadius: 14, background: "linear-gradient(180deg,#3b0764 0%,#581c87 55%,#a16207 56%,#78350f 100%)" }}>
-                  {Array.from({ length: 22 }).map(function (_, k) {
-                    return (<motion.div key={"c" + k} aria-hidden initial={{ y: 0 }} animate={REDUCED_MOTION ? {} : { y: [0, -5, 0] }} transition={{ duration: 0.5 + (k % 4) * 0.1, repeat: Infinity, delay: (k % 5) * 0.08 }}
-                      style={{ position: "absolute", left: (k * 4.6) + "%", top: 22 + (k % 3) * 9, width: 10, height: 14, borderRadius: "5px 5px 2px 2px", background: ["#f472b6", "#60a5fa", "#facc15", "#4ade80", "#f87171"][k % 5], opacity: 0.85 }} />);
-                  })}
-                  {!REDUCED_MOTION && Array.from({ length: 9 }).map(function (_, k) {
-                    return (<motion.div key={"r" + k} aria-hidden initial={{ x: 0, y: -10, rotate: 0, opacity: 0 }} animate={{ y: 120 + (k % 3) * 8, rotate: 220 + k * 30, opacity: [0, 1, 1, 0.9] }}
-                      transition={{ duration: 1.6, delay: 0.6 + k * 0.22, ease: "easeIn" }} style={{ position: "absolute", left: (8 + k * 10) + "%", top: 40, fontSize: 16 }}>🌹</motion.div>);
-                  })}
-                  {/* she rides in and pulls up in the middle of the arena, lance raised */}
-                  <motion.div initial={{ x: REDUCED_MOTION ? "0%" : "-140%" }} animate={{ x: "0%" }} transition={{ duration: 2.2, ease: [0.25, 0.6, 0.35, 1] }}
-                    style={{ position: "absolute", bottom: 6, left: "50%", marginLeft: -75, width: 150 }}>
-                    <Rider palette={pal} width={150} pose="cheer" />
-                  </motion.div>
-                </div>
-                <div style={{ fontSize: 15, color: SOFT, marginTop: 12, lineHeight: 1.5 }}>{props.name} retires after {years} on the tour. The whole arena is on its feet.</div>
-              </Stage>
-            )}
-
-            {st === "numbers" && (
-              <Stage k="numbers">
-                <Kicker>{props.name} · {c.s0 === c.s1 ? "Season " + c.s1 : "Seasons " + c.s0 + "–" + c.s1}</Kicker>
-                <div style={{ marginTop: 6 }}><Big size={28}>A CAREER IN NUMBERS</Big></div>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 14 }}>
-                  {[["Seasons", c.y], ["Best world rank", c.peak > 1000 ? "—" : "#" + c.peak], ["Titles", c.titles], ["Grand Slams", c.gs], ["Masters", c.mst], ["Hall of Fame", c.hof ? "YES" : "—"]].map(function (r, k) {
-                    return (<motion.div key={r[0]} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 + k * 0.18 }}
-                      style={{ background: "rgba(255,255,255,0.07)", border: "1.5px solid rgba(253,230,138,0.25)", borderRadius: 14, padding: "9px 6px" }}>
-                      <div style={{ fontSize: 10, fontWeight: 900, letterSpacing: 1.6, color: SOFT, textTransform: "uppercase" }}>{r[0]}</div>
-                      <div style={{ fontSize: 24, fontWeight: 900, color: k >= 3 && r[1] && r[1] !== "—" ? GOLD : CREAM, marginTop: 2 }}>{typeof r[1] === "number" ? <CountUp to={r[1]} /> : r[1]}</div>
-                    </motion.div>);
-                  })}
-                </div>
-                {c.hof && (<div style={{ fontSize: 14, fontWeight: 900, color: GOLD, marginTop: 10 }}>🏛️ Into the Hall of Fame: {c.hof}</div>)}
-              </Stage>
-            )}
-
-            {st === "torch" && (
-              <Stage k="torch">
-                <Kicker>Passing the torch</Kicker>
-                <div style={{ marginTop: 6 }}><Big size={28}>THE FAMILY RIDES ON</Big></div>
-                <div style={{ position: "relative", height: 200, marginTop: 10 }}>
-                  {/* the retiring granny stays left; the heir walks in from the right */}
-                  <div style={{ position: "absolute", left: 0, bottom: 0, width: "48%" }}><Rider palette={pal} width={150} pose="idle" /></div>
-                  <motion.div initial={{ x: 160, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.9, delay: 0.3, ease: "easeOut" }}
-                    style={{ position: "absolute", right: 0, bottom: 0, width: "48%" }}><Rider palette={heirPal} width={150} pose="idle" flip={true} /></motion.div>
-                  {/* the torch crosses from her hand to the heir's */}
-                  <motion.div initial={{ left: "28%", top: 34, rotate: -14 }} animate={REDUCED_MOTION ? { left: "62%" } : { left: ["28%", "28%", "45%", "62%"], top: [34, 34, 4, 34], rotate: [-14, -14, 0, 14] }}
-                    transition={{ duration: 2, times: [0, 0.45, 0.72, 1], ease: "easeInOut" }} style={{ position: "absolute", zIndex: 3 }}>
-                    <Torch size={34} />
-                  </motion.div>
-                  <Sparks count={26} spread={200} delay={1.9} colors={[GOLD, "#ffffff", "#f97316", "#fde68a"]} zIndex={4} />
-                </div>
-                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 14, fontWeight: 900, padding: "0 10px" }}>
-                  <span style={{ color: SOFT }}>{props.name}</span><span style={{ color: GOLD }}>{props.heir}</span>
-                </div>
-                <div style={{ fontSize: 14, color: SOFT, marginTop: 8, lineHeight: 1.5 }}>{props.name} hands the family torch to {props.heir}.</div>
-              </Stage>
-            )}
-
-            {st === "wall" && (
-              <Stage k="wall">
-                <Kicker>The family wall</Kicker>
-                <motion.div initial={{ y: -260, rotate: -8 }} animate={{ y: 0, rotate: [-8, 4, -2, 0] }} transition={{ duration: REDUCED_MOTION ? 0.1 : 1.1, ease: "easeOut" }} style={{ marginTop: 12 }}>
-                  <Portrait palette={pal} name={props.name} line={(c.s0 === c.s1 ? "Season " + c.s1 : "Seasons " + c.s0 + "–" + c.s1) + " · best #" + (c.peak > 1000 ? "—" : c.peak) + (c.gs ? " · " + c.gs + " Slam" + (c.gs > 1 ? "s" : "") : "")} />
-                </motion.div>
-                <div style={{ fontSize: 14, color: SOFT, marginTop: 14, lineHeight: 1.5 }}>Her portrait goes up on the family wall{props.generation ? ", next to " + props.generation + " before her" : ""}. <b style={{ color: CREAM }}>{props.heir}</b> starts at #1000, first season on tour.</div>
-                <button onClick={function (e) { e.stopPropagation(); props.onDone(); }}
-                  style={{ marginTop: 18, width: "100%", fontFamily: FONT, fontWeight: 900, fontSize: 17, letterSpacing: 1, textTransform: "uppercase", padding: "15px 18px", borderRadius: 14, cursor: "pointer",
-                    background: "linear-gradient(180deg,#fde68a,#f59e0b)", color: "#3f2a1d", border: "2px solid #3f2a1d", boxShadow: "0 5px 0 #3f2a1d" }}>
-                  🔥 {props.heir}'s career begins
-                </button>
-              </Stage>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
-      {!last && (
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "10px 16px calc(env(safe-area-inset-bottom) + 14px)", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, zIndex: 8 }}>
-          <button onClick={function (e) { e.stopPropagation(); setI(stages.length - 1); }} style={{ background: "none", border: "none", color: SOFT, fontFamily: FONT, fontWeight: 800, fontSize: 13, cursor: "pointer", padding: 8 }}>Skip</button>
-          <div style={{ display: "flex", gap: 5 }}>
-            {stages.map(function (_, j) { return (<span key={j} style={{ width: j === i ? 16 : 6, height: 6, borderRadius: 3, background: j <= i ? GOLD : "rgba(255,255,255,0.25)", transition: "width 0.2s" }} />); })}
-          </div>
-          <button onClick={function (e) { e.stopPropagation(); next(); }} style={{ fontFamily: FONT, fontWeight: 900, fontSize: 14, letterSpacing: 1, padding: "10px 16px", borderRadius: 12, cursor: "pointer", background: GOLD, color: "#3f2a1d", border: "2px solid #3f2a1d", boxShadow: "0 3px 0 #3f2a1d" }}>NEXT ›</button>
-        </div>
-      )}
+    <div onClick={function () { if (i >= 0 && at !== "wall") setI(i + 1); }} style={{ position: "fixed", inset: 0, zIndex: 980, overflow: "hidden", background: "#0b0713", color: "#fffbeb", userSelect: "none", WebkitUserSelect: "none", cursor: at === "wall" ? "default" : "pointer" }}>
+      {i >= 0 && (<motion.div key={at} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: at === "years" ? 0.12 : 0.5 }} style={FILL}>
+        {at === "first" ? <First {...P} /> : at === "years" ? <Years {...P} /> : at === "last" ? <Last {...P} /> : at === "torch" ? <TorchScene {...P} />
+          : <Wall {...P} kit={props.kit} lookId={props.look || 0} family={(props.S && props.S.family) || []} onDone={props.onDone} />}
+      </motion.div>)}
+      {at !== "wall" && (<button onClick={function (e) { e.stopPropagation(); setI(4); }} style={{ position: "absolute", right: 10, top: "calc(env(safe-area-inset-top) + 8px)", zIndex: 20, border: "none", borderRadius: 999, padding: "8px 14px", background: "rgba(20,11,5,0.6)", color: "#fffbeb", fontFamily: TITLE, fontWeight: 500, fontSize: 14, cursor: "pointer" }}>Skip</button>)}
     </div>,
     document.body
   );

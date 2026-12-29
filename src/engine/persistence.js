@@ -3,7 +3,12 @@
 import { SK } from "../models/constants";
 import { pack, unpack } from "./codec";
 
+/* The demo career (?demo) lives in memory only: the save on this device is never read or written */
+var demo = null;
+export function startDemo(raw) { demo = { raw: JSON.stringify(raw) }; }
+
 export function sSet(v) {
+  if (demo) { demo.raw = v === null ? null : JSON.stringify(pack(v)); return; }
   try {
     if (v === null) { localStorage.removeItem(SK); }
     else { localStorage.setItem(SK, JSON.stringify(pack(v))); } /* compact on disk */
@@ -12,7 +17,7 @@ export function sSet(v) {
 
 export function sGet() {
   try {
-    var r = localStorage.getItem(SK);
+    var r = demo ? demo.raw : localStorage.getItem(SK);
     return r ? unpack(JSON.parse(r)) : null;
   } catch (e) { return null; }
 }

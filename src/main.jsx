@@ -20,12 +20,16 @@ fitScale();
 window.addEventListener('resize', fitScale);
 window.addEventListener('orientationchange', fitScale);
 
-/* ?openings on the address: the tournament title sequences on buttons, instead of the game */
+/* ?openings on the address: the films on buttons, instead of the game */
 const OpeningsPreview = lazy(() => import('./components/OpeningsPreview.jsx'))
-const previewOpenings = new URLSearchParams(window.location.search).has('openings')
+const address = new URLSearchParams(window.location.search)
+const previewOpenings = address.has('openings')
+/* ?demo: the game itself with a ready-made career in its fifteenth season. Kept in memory: no sign-in, nothing saved */
+const Demo = lazy(() => Promise.all([import('./ArenaGame.jsx'), import('./engine/persistence.js'), fetch('/demo/career.json').then(r => r.json())])
+  .then(([game, saves, career]) => { saves.startDemo(career); const Arena = game.default; return { default: () => <Arena account={{ guest: true, onSignIn: () => { window.location.href = '/' } }} /> } }))
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {previewOpenings ? <Suspense fallback={null}><OpeningsPreview /></Suspense> : <App />}
+    {previewOpenings ? <Suspense fallback={null}><OpeningsPreview /></Suspense> : address.has('demo') ? <Suspense fallback={null}><Demo /></Suspense> : <App />}
   </StrictMode>,
 )

@@ -18,19 +18,19 @@ Every one of the 999 other grannies is a full rider too: she plays her own tourn
 
 > 🧠 **Why it works this way.** The game is a serious sports simulation wearing a silly costume, and the joke only works if the sport is real. So nothing is faked for you: all 999 rivals are full riders on the same engine, the ranking is earned week by week, and the comedy (grannies, roosters, a tabloid, solemn farewell notices) never bends a rule. The match is the heart of it, so matches are long, cinematic events and are never simulated for you. The STRIKE button never moves on the screen, so the only thing between you and the centre line is your eye and your finger.
 
-![Home: your granny, the next event, fitness and crowd](guide-img/home.jpg)
-![More: family wall, leaderboard, guide and saves](guide-img/more.jpg)
+![Home: your granny on the week's ground, the next event, and a card into each place](guide-img/home.jpg)
+![Career: your record, rank trend, family wall and achievements](guide-img/more.jpg)
 
 ## 2. Getting around
 
 | Tab | What's there |
 |---|---|
-| 🏠 **Home** | Your granny card (tap it for your profile), the next event and its button, your **fitness** (both meters, injuries, what tiredness is doing), your rival, achievements, the latest newspaper, **Tour results** (every draw of every week) and your ranking chart. At the start of a season, the off-season's **farewells**. |
-| 🏋️ **Train** | The practice lane, spending training points on six stats, this week's investment (private coach, physio, pedigree), the season contract, and how you compare with the riders near your rank. A red badge shows how many stats you can afford. |
-| 📅 **Season** | The season road map: progress through the four blocks, what's up next, what you're chasing (Grand Slam entry, the Finals), and every week's result. |
-| 📰 **News** | The Daily Cluck — a fresh issue after every tournament, plus the archive. A **!** badge means an unread issue. |
-| 🏆 **Ranks** | The world rankings, opening on your own row. Toggle *Around me* / *Top 50*, and tap any granny for her profile. |
-| ⚙️ **More** | Your account, the **family wall & Hall of Fame**, the world leaderboard, the game guide, achievements, replaying the tutorial, the rules, music and sound switches, and saves. |
+| 🏠 **Home** | Your granny on this week's ground (tap her for your profile), the next event and its button, and a card into each place: Condition, Training, Fans, Knitter, the paper and your rival. The gear opens the settings. |
+| 🏋️ **Train** | **Skills**: training points on six stats (tap one to see what it does), the practice lane, the coach and the pedigree. **Condition**: both fitness meters, injuries, the physio and the season contract. A red badge shows how many skills you can afford. |
+| 📅 **Season** | **Calendar**: the four blocks, what's next and what you're chasing. **My results**: every tournament you rode. **Tour**: every draw of every week, last week's champions, the newcomers and the farewells. |
+| 🧶 **Social** | **Paper**: The Daily Cluck, a fresh issue after every tournament, plus the archive. **Knitter**: the grannies' network. **Fans**: your crowd love, why it moved and what it gives you. A badge means something new. |
+| 🏆 **Ranks** | The world rankings, opening on your own row (*Around me* / *Top 50*; tap any granny for her profile), and the leaderboard of real players. |
+| 👵 **Career** | **My career**: your record, rank trend, the family wall and Hall of Fame, and achievements. **Settings**: your account, the game guide, the rules, the tutorial, music and sound switches, and saves. |
 
 ## 3. The season
 
@@ -310,7 +310,7 @@ After you pick a tournament you land on **Get ready**. Choose a lance and a sadd
 
 ## 11. Fitness & physio
 
-You have **two fitness meters**, 0–100%: 👵 the granny's and 🐓 the rooster's. They're on Home, in the Get ready screen, in the match header and in the tale of the tape (hers too).
+You have **two fitness meters**, 0–100%: 👵 the granny's and 🐓 the rooster's. They're on Home (Condition), in the Get ready screen, in the match header and in the tale of the tape (hers too).
 
 - **Every match tires both of you:** −3.4% granny and −4% rooster for every set you ride, so a three-set match tires you more than a two-set one, and a long tournament more than a short one. A deep run leaves you tired in the later rounds — and so is the rider who got there with you.
 - **A tired granny:** the gold zone gets narrower (up to −4% at 0) and misses score less (up to −10). The strike breakdown shows it as **Tired**.
@@ -318,9 +318,9 @@ You have **two fitness meters**, 0–100%: 👵 the granny's and 🐓 the rooste
 - **How it adds up:** tiredness carries from week to week. A rider who loses early stays fairly fresh (a typical rival starts her week at about 80%); one who keeps going deep week after week sits around half — unless she trains Bounce-back, books the physio or rests.
 - **Fitness only comes back between tournaments:** 36% of whatever is missing comes back after every tournament, plus about 0.5% per level of 🔋 **Bounce-back** (each level a little less). A **rest week** brings back 75% of what's missing (and double the Bounce-back): tap **😴 Rest this week** at the bottom of the tournament list, or skip a Grand Slam you can't enter. You score no points that week and last season's points for it drop off. Only part comes back, so tiredness builds up for anyone who keeps going deep.
 - **🔋 Bounce-back** is the sixth stat (0–20). Unlike the others it counts on its own, not against your opponent.
-- **Physio staff** (Train tab, as the week's one investment): 👩‍⚕️ Nurse Nellie +25% granny, 🩺 Dr. Featherby the rooster chiropractor +25% rooster, 🛁 a spa weekend at Bingo-on-Sea +14% both — straight away, and it heals injuries on that side a tournament sooner.
-- **Season contract** (Train tab): hire Nurse Nellie for the granny **or** Dr. Featherby for the rooster until the season ends. Every week, played or rested, that side gets back another 16% of what it's missing, and its injuries heal a tournament sooner. One contract a season; it doesn't use the week's investment. It costs about 1.5 champion's prizes for a full season ($690K at Masters level), less for every week already gone. Rivals can hire too.
-- **On Home** the fitness card shows both meters, chips for what tiredness is doing right now, how tired you finished your last tournament, how much comes back next time, your injuries, and a warning under 35%.
+- **Physio staff** (Train → Condition, as the week's one investment): 👩‍⚕️ Nurse Nellie +25% granny, 🩺 Dr. Featherby the rooster chiropractor +25% rooster, 🛁 a spa weekend at Bingo-on-Sea +14% both — straight away, and it heals injuries on that side a tournament sooner.
+- **Season contract** (Train → Condition): hire Nurse Nellie for the granny **or** Dr. Featherby for the rooster until the season ends. Every week, played or rested, that side gets back another 16% of what it's missing, and its injuries heal a tournament sooner. One contract a season; it doesn't use the week's investment. It costs about 1.5 champion's prizes for a full season ($690K at Masters level), less for every week already gone. Rivals can hire too.
+- **Train → Condition** shows both meters, chips for what tiredness is doing right now, how tired you finished your last tournament, how much comes back next time, your injuries, and a warning under 35%.
 - **Injuries:** ride on under 35% and every match risks one (up to 10% a match at 0). An injury knocks 2–3 levels off one or two stats for 2–3 tournaments:
 
 | Injury | Side | Effect | Lasts |
@@ -361,7 +361,7 @@ The world leaderboard counts everything you've ever earned, so spending never co
 
 ## 13. Crowd love, Knitter & the press
 
-Your **crowd love** (❤️, 0–100, starting at 0) is a score of how much the crowd loves you — not a head count; your Knitter **followers** are the people. The **Crowd love & Knitter** card on Home (tap ❤️ Crowd at the top to jump to it) shows your crowd love, how much they moved this week and why (*riding +6 · interview +3 · weekly drift −1*), and your Knitter followers.
+Your **crowd love** (❤️, 0–100, starting at 0) is a score of how much the crowd loves you — not a head count; your Knitter **followers** are the people. **Social → Fans** (or the Fans card on Home) shows your crowd love, how much they moved this week and why (*riding +6 · interview +3 · weekly drift −1*), and your Knitter followers.
 
 **What crowd love gives you** (the card shows each in numbers, and 📜 opens all the rules)
 - **Sponsors:** one training point every week for each 10 ❤️.
@@ -375,7 +375,7 @@ Your **crowd love** (❤️, 0–100, starting at 0) is a score of how much the 
 - **Revenge:** beating your rival +3.
 - **Drift:** each week fans drift a little towards a baseline set by your fame (0 outside the top 500, 30 inside it, up to 60 in the top 10) — **raised by your Knitter followers** (1K followers +3, 10K +6, 100K +9).
 
-**🧶 Knitter** is the granny social network, where posts are called *knits*. Everyone on tour has followers. Yours grow with wins, titles (a Slam title brings thousands), well-liked interviews and viral moments, faster the more famous you are. Read them on **Home → Knitter**: the newest knits show there, and a tap opens the whole feed with selfies, replies and what's trending. The paper points there each week.
+**🧶 Knitter** is the granny social network, where posts are called *knits*. Everyone on tour has followers. Yours grow with wins, titles (a Slam title brings thousands), well-liked interviews and viral moments, faster the more famous you are. Read them on **Social → Knitter**: the newest knits show there, and a tap opens the whole feed with selfies, replies and what's trending. The paper points there each week.
 
 **The press conference.** Before you answer you see what this outlet's readers love and dislike, and every answer is labelled: 😏 cheeky dig, 🙈 daft excuse, 😇 good sport, 💪 bold promise. There's no dice: the result comes from the readers' taste, the moment (a humble winner, a gracious loser, a dig at your rival…) and whether you repeat last week's kind of answer. A well-liked answer can go viral and double. Afterwards the screen shows every point and why.
 
@@ -383,7 +383,7 @@ Your **crowd love** (❤️, 0–100, starting at 0) is a score of how much the 
 
 ## 14. The Daily Cluck
 
-A new issue prints after every tournament, and you can read it any time in the News tab (with the archive of recent issues).
+A new issue prints after every tournament, and you can read it any time in the Social tab (with the archive of recent issues).
 - **The front page** goes to the week's biggest story — a Slam champion, a new world #1, a Cinderella title, a giant-killing, or you if you earned it.
 - **Your week:** points, prize money, your best win, who knocked you out, and your interview quote with the crowd's verdict.
 - **The feud:** what your rival did this week and your head-to-head.
@@ -411,19 +411,19 @@ The Ranks tab lists all 1,000 riders by season points and opens on your own row,
 
 **Profiles.** Tap any granny for her profile: her rider and rooster, trait and quote, ranks and points, crowd love and followers (and what they mean when you meet), natural talent (her hands) and potential — or, on yours, your measured hands — training levels, titles, and your head-to-head — every match with its result in sets and each set's score.
 
-Tap your own card on Home for your profile. The ✏️ buttons rename your granny and your rooster.
+Tap your granny on Home for your profile. The ✏️ buttons rename your granny and your rooster.
 
 **Week by week.** Every profile ends with each tournament she rode this season and last, the round she reached and the points she won. Tap a week to see that tournament's whole draw, with her path lit up.
 
 **Tour results**
-1. **Tour results** on Home opens every tournament of a week — yours and all the others — with each champion. ‹ › step between weeks.
+1. **Tour results** (Season → Tour) opens every tournament of a week — yours and all the others — with each champion. ‹ › step between weeks.
 2. Tap a tournament for its full draw, round 1 to the final. Tap a name in the draw for her profile.
 3. The search box finds any granny by name. The Season tab (tap a played week) and the paper (*Every draw of the week*) open the same list.
 4. The tour keeps every week of this season and last; older seasons keep each rider's best round and titles in every tier.
 
 ## 17. Achievements
 
-**35 achievements** in six groups — on the tour, with the lance, the ladder, feuds, crowd & press, and the gym. A badge slides down from the top when you earn one; Home and More show your collection, with progress bars on the counted ones and how to earn the ones you're missing. The two hardest in the gym are **Peak Granny** (any match stat to level 14) and **Bionic Granny** (all five match stats to level 12).
+**35 achievements** in six groups — on the tour, with the lance, the ladder, feuds, crowd & press, and the gym. A badge slides down from the top when you earn one; Career shows your collection, with progress bars on the counted ones and how to earn the ones you're missing. The two hardest in the gym are **Peak Granny** (any match stat to level 14) and **Bionic Granny** (all five match stats to level 12).
 
 ## 18. End of season
 
@@ -450,12 +450,12 @@ A top rider's five stats together (out of 100), typically:
 **Retirements and newcomers**
 1. At the end of each season about 50 rivals retire. Nobody retires before 8 seasons; after that the chance grows with age, and riders ranked low go sooner.
 2. Each one is replaced by a newcomer who starts at the bottom of the ranking with her own talent and potential. Now and then a prodigy arrives.
-3. The gala says goodbye (and how each one left), Home lists the best of them, and the Knitter posts the farewells. If your rival retires, a new grudge will find you.
+3. The gala says goodbye (and how each one left), Season → Tour lists the best of them, and the Knitter posts the farewells. If your rival retires, a new grudge will find you.
 
 **Your own retirement**
 1. From season 15 on the tour, the gala's last page lets you retire. It's always your choice.
 2. A retirement ceremony follows: a lap of honour, your career in numbers, and the family torch passed to the granny who takes over.
-3. Your career goes up on the **family wall** (More tab): your portrait, best world rank, Grand Slams and Masters titles.
+3. Your career goes up on the **family wall** (Career tab): your portrait, best world rank, Grand Slams and Masters titles.
 4. The next granny of your family starts from nothing, in the same tour with the same rivals: #1000, first season, 10 starting points. You pick her look from the same seven and give her a name. Your badges stay yours.
 
 **The Hall of Fame.** Very hard to enter. A career is counted in Hall of Fame points:
@@ -472,7 +472,7 @@ A top rider's five stats together (out of 100), typically:
 
 1. **80 points** gets a rider in. So do all four Grand Slams, 8 Grand Slams, or year-end No. 1 three seasons running, on their own.
 2. From **45 points** an active rider is a **Hall of Fame candidate**: her profile (and yours) says so, with her points so far. Once she has enough, it says **Hall of Fame bound**.
-3. Riders are inducted when they retire — rivals and you alike — and stay in the Hall for good. The Hall is on the More tab, next to the family wall, with everyone on course for it listed underneath.
+3. Riders are inducted when they retire — rivals and you alike — and stay in the Hall for good. The Hall is on the Career tab, next to the family wall, with everyone on course for it listed underneath.
 
 > 🧠 **Why it works this way.** A career should rise, peak and fade, and no two should fade alike. That's why each stat ages on its own schedule and at its own pace, drawn when the granny starts, so one keeps her Reflexes and loses her Aim and the next the other way round. The ceiling starts at the level she holds, so potential drops first and the levels follow. Retirements (about 50 a year) and newcomers keep the tour moving instead of freezing at the top. Your own career can end too, but the game doesn't: the family torch passes to the next granny, in the same world, so your history stays part of it. The farewells are deliberately dull, formal notices, because that's the joke. And the Hall of Fame is very hard to enter on purpose, so it means something. The game doesn't give you a hidden potential: your real potential is your own hands, and the game already measures those.
 

@@ -105,6 +105,9 @@ export function stopBattle() { if (battle.want) { battle.want = false; battle.dr
 export function enterGala() { menu.want = false; menu.sync(); gala.want = true; gala.sync(); }
 export function leaveGala() { gala.want = false; gala.drop(); if (matchDepth === 0) { menu.want = true; menu.sync(); } }
 
+/* The gala's tune holds its breath (the dark before the torch is lit) and picks up where it was */
+export function hushGala(on) { if (gala.want === !on) return; gala.want = !on; gala.sync(); }
+
 /* ── The title sequences ── by tier: the file, and the second in it that belongs with the lights coming on (each
    show is cut to its tune: scenes change on the beat and it ends when the tune does). Played through Web Audio
    (decoded beforehand), because an <audio> element can start late on phones and the hit has to meet the picture. */

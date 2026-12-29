@@ -1,11 +1,12 @@
-/* ═══ OpeningsPreview ═══ The four title sequences on buttons, to watch and hear them without a career that got there.
-   Opened with ?openings on the address; touches no save and needs no sign-in. */
+/* ═══ OpeningsPreview ═══ The films on buttons, to watch and hear them without a career that got there: the four title
+   sequences and the passing of the torch. Opened with ?openings on the address; touches no save and needs no sign-in. */
 
 import * as React from "react";
 import TournamentOpening from "./TournamentOpening";
 import { arenaName } from "./artSprites";
 import { lookPalette } from "./Rider";
-import { loadOpening, isMusicOn } from "../music";
+import RetireCeremony from "./RetireCeremony";
+import { loadOpening, isMusicOn, enterGala, leaveGala } from "../music";
 import { button2, title2, BODY, C } from "../ui/theme";
 
 const { useState, useEffect } = React;
@@ -26,14 +27,29 @@ var GROUPS = [0, 1, 2, 3].map(function (h) {
   });
 });
 
+/* a made-up career for the passing of the torch: every level reached, three generations before her */
+var CAREER = { y: 15, s0: 31, s1: 45, peak: 2, titles: 21, gs: 1, mst: 6, tt: { 0: 2, 1: 3, 2: 4, 3: 5, 4: 6, 5: 1 }, hof: null };
+var WORLD = {
+  tHist: [], npcs: [{ id: 57, name: "Lavonne the Silent" }, { id: 12, name: "Ethel the Rolling Pin" }, { id: 88, name: "Doris the Damp" }, { id: 203, name: "Mabel the Swift" }],
+  family: [{ name: "Granny Ida", s0: 1, s1: 15, peak: 41, look: 3 }, { name: "Winnie", s0: 16, s1: 30, peak: 9, look: 5, kit: { lance: "needle", saddle: "rocking" } }],
+  player: { best: { gsSet: 4 }, stats: { wins: 412 }, rival: { id: 57 }, h2h: { 57: [{ w: true }, { w: false }, { w: true }, { w: false }, { w: true }], 12: [{ w: true }, { w: true }, { w: false }, { w: true }], 88: [{ w: true }, { w: false }, { w: true }], 203: [{ w: true }, { w: true }] } }
+};
+function Torch(props) {
+  useEffect(function () { enterGala(); return leaveGala; }, []); /* in the game it comes at the end of the gala, over its tune */
+  return (<RetireCeremony name="Granny Pearl" heir="Rosie" heirLook={6} career={CAREER} kit={{ lance: "oak", saddle: "racing" }} look={0} S={WORLD} onDone={props.onDone} />);
+}
+
 export default function OpeningsPreview() {
   var _s = useState(null), show = _s[0], setShow = _s[1];
+  var _t = useState(new URLSearchParams(window.location.search).has("torch")), torch = _t[0], setTorch = _t[1];
   useEffect(function () { SHOWS.forEach(function (s) { loadOpening(s.tier); }); }, []);
   return (
     <div style={{ minHeight: "calc(100dvh / var(--z, 1))", background: "#fff8e7", color: C.ink, fontFamily: BODY, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, padding: 20, boxSizing: "border-box" }}>
-      <div style={title2(26)}>Tournament openings</div>
-      <div style={{ fontSize: 14, fontWeight: 700, color: C.textSoft, textAlign: "center" }}>{isMusicOn() ? "Turn the sound on and pick one. Tap during a show to skip it." : "Music is off in this browser. Turn it on in the game, under More, to hear the tunes."}</div>
+      <div style={title2(26)}>The films</div>
+      <div style={{ fontSize: 14, fontWeight: 700, color: C.textSoft, textAlign: "center" }}>{isMusicOn() ? "Turn the sound on and pick one. Tap during a show to skip it." : "Music is off in this browser. Turn it on in the game, under Career, Settings, to hear the tunes."}</div>
       {SHOWS.map(function (s) { return (<button key={s.tier} onClick={function () { setShow(s); }} style={button2("gold", { width: 240 })}>{s.label}</button>); })}
+      <button onClick={function () { setTorch(true); }} style={button2("ghost", { width: 240 })}>Passing the torch</button>
+      {torch && (<Torch onDone={function () { setTorch(false); }} />)}
       {show && (<TournamentOpening tier={show.tier} arena={arenaName(show.tier, "classic", show.eventName)} eventName={show.eventName} size={show.size} first={false}
         climb={{ rank: 13, seasons: 4, wins: 120, titles: 6 }} groups={show.tier === 6 ? GROUPS : undefined} you={{ name: "You", rank: 13 }} onDone={function () { setShow(null); }} />)}
     </div>

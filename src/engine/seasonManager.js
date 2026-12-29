@@ -81,6 +81,7 @@ export function mkSeason(name, num, prev) {
     if (prev.hof || inducted.length) S.hof = (prev.hof || []).concat(inducted);
     if (prev.family) S.family = prev.family;
     if (prev.newsSeenAt != null) S.newsSeenAt = prev.newsSeenAt;
+    if (prev.knitSeenAt != null) S.knitSeenAt = prev.knitSeenAt;
   }
   S.titles = 2;                    /* titles from the big pool (engine/migrate retitle) */
   if (pAc) S.player.ac = pAc;

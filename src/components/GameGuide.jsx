@@ -121,12 +121,12 @@ function body(id) {
     case "tabs": return (<>
       <P>Six tabs live in the bar at the bottom of the screen:</P>
       <Table head={["Tab", "What's there"]} rows={[
-        ["🏠 Home", "Your granny card (tap it for your profile), the next event and its button, your rival, achievements, the latest newspaper, Tour results (every draw of every week) and your ranking chart. At the start of a season, the off-season's farewells."],
-        ["🏋️ Train", "The practice lane, spending training points on six stats, this week's investment (private coach, physio, pedigree), the season contract, and how you compare with the riders near your rank. A red badge shows how many stats you can afford."],
-        ["📅 Season", "The season road map: progress through the four blocks, what's up next, what you're chasing (Grand Slam entry, the Finals), and every week's result."],
-        ["📰 News", "The Daily Cluck — a fresh issue after every tournament, plus the archive. A ! badge means an unread issue."],
-        ["🏆 Ranks", "The world rankings, opening on your own row. Toggle 'Around me' or 'Top 50', and tap any granny for her profile."],
-        ["⚙️ More", "Your account, the family wall and the Hall of Fame, the world leaderboard, achievements, replaying the tutorial, the rules, music and sound switches, and saves."]
+        ["🏠 Home", "Your granny on this week's ground (tap her for your profile), the next event and its button, and a card into each place: Condition, Training, Fans, Knitter, the paper and your rival. The gear opens the settings."],
+        ["🏋️ Train", "Skills: training points on six stats (tap one to see what it does), the practice lane, the coach and the pedigree. Condition: both fitness meters, injuries, the physio and the season contract. A red badge shows how many skills you can afford."],
+        ["📅 Season", "Calendar: the four blocks, what's next and what you're chasing. My results: every tournament you rode. Tour: every draw of every week, last week's champions, the newcomers and the farewells."],
+        ["🧶 Social", "Paper: The Daily Cluck, a fresh issue after every tournament, plus the archive. Knitter: the grannies' network. Fans: your crowd love, why it moved and what it gives you. A badge means something new."],
+        ["🏆 Ranks", "The world rankings, opening on your own row (Around me / Top 50; tap any granny for her profile), and the leaderboard of real players."],
+        ["👵 Career", "My career: your record, rank trend, the family wall and Hall of Fame, and achievements. Settings: your account, the game guide, the rules, the tutorial, music and sound switches, and saves."]
       ]} />
     </>);
 
@@ -284,15 +284,15 @@ function body(id) {
     </>);
 
     case "fitness": return (<>
-      <P>You have <B>two fitness meters</B>, 0–100%: 👵 the granny's and 🐓 the rooster's. They're on Home, in the Get ready screen, in the match header and in the tale of the tape (hers too).</P>
+      <P>You have <B>two fitness meters</B>, 0–100%: 👵 the granny's and 🐓 the rooster's. They're on Home (Condition), in the Get ready screen, in the match header and in the tale of the tape (hers too).</P>
       <List items={[
         <span key="a"><B>Every match tires both of you:</B> −3.4% granny and −4% rooster for every set you ride, so a three-set match tires you more than a two-set one, and a long tournament more than a short one. A deep run leaves you tired in the later rounds — and so is the rider who got there with you.</span>,
         <span key="b"><B>A tired granny:</B> the gold zone gets narrower (up to −4% at 0) and misses score less (up to −10). The strike breakdown shows it as <B>Tired</B>.</span>,
         <span key="c"><B>A tired rooster:</B> the bar starts faster (up to +18%) and speeds up more after every strike (up to +60%).</span>,
         <span key="d"><B>Fitness only comes back between tournaments:</B> 36% of whatever is missing comes back after every tournament, plus about 0.5% per level of 🔋 <B>Bounce-back</B> (each level a little less than the one before). A **rest week** brings back 75% of what's missing (and double the Bounce-back): tap **😴 Rest this week** at the bottom of the tournament list, or skip a Grand Slam you can't enter. You score no points that week and last season's points for it drop off. Only part comes back, so tiredness builds up: a rider who goes deep every week without a break sits around half, and someone on tour is nearly always tired.</span>,
         <span key="e"><B>🔋 Bounce-back</B> is the sixth stat (0–20). Unlike the others it counts on its own, not against your opponent.</span>,
-        <span key="f"><B>Physio staff</B> (Train tab, as the week's one investment): 👩‍⚕️ Nurse Nellie +25% granny, 🩺 Dr. Featherby the rooster chiropractor +25% rooster, 🛁 a spa weekend at Bingo-on-Sea +14% both — straight away.</span>,
-        <span key="h"><B>Season contract</B> (Train tab): hire Nurse Nellie for the granny <B>or</B> Dr. Featherby for the rooster until the season ends. Every week, played or rested, that side gets back another 16% of what it's missing, and its injuries heal a tournament sooner. One contract a season; it doesn't use the week's investment. It costs about 1.5 champion's prizes for a full season ($690K at Masters level), less for every week already gone. Rivals can hire too.</span>,
+        <span key="f"><B>Physio staff</B> (Train → Condition, as the week's one investment): 👩‍⚕️ Nurse Nellie +25% granny, 🩺 Dr. Featherby the rooster chiropractor +25% rooster, 🛁 a spa weekend at Bingo-on-Sea +14% both — straight away.</span>,
+        <span key="h"><B>Season contract</B> (Train → Condition): hire Nurse Nellie for the granny <B>or</B> Dr. Featherby for the rooster until the season ends. Every week, played or rested, that side gets back another 16% of what it's missing, and its injuries heal a tournament sooner. One contract a season; it doesn't use the week's investment. It costs about 1.5 champion's prizes for a full season ($690K at Masters level), less for every week already gone. Rivals can hire too.</span>,
         <span key="i"><B>Injuries:</B> ride on under 35% and every match risks one (up to 10% a match at 0). An injury knocks 2–3 levels off one or two stats for 2–3 tournaments: 🦵 pulled hamstring (Reflexes), 💪 jouster's elbow (Aim), 🪑 creaky back (Stubbornness), 🐾 sprained claw (Steady Stride), 🪽 pulled wing (Stamina), 🦴 bruised wishbone (both rooster stats). Physio on that side shortens it by a tournament.</span>,
         <span key="sf">The Season Finals tire you too.</span>,
         <span key="g">Every rider on tour plays by the same fitness rules.</span>
@@ -316,13 +316,13 @@ function body(id) {
       <P><B>Crowd love</B> (❤️, 0–100, starting at 0) is a score of how much the crowd loves you, not a head count. Your Knitter followers are the people.</P>
       <FanRules />
       <H>🧶 Knitter</H>
-      <P>The granny social network (posts are <i>knits</i>). Everyone has followers; yours grow with wins, titles, liked interviews and viral moments, faster the more famous you are. They lift the level your crowd love settles at. Read the feed on <B>Home → Knitter</B>: the newest knits show there, and a tap opens the whole feed (selfies, replies, what's trending).</P>
+      <P>The granny social network (posts are <i>knits</i>). Everyone has followers; yours grow with wins, titles, liked interviews and viral moments, faster the more famous you are. They lift the level your crowd love settles at. Read the feed on <B>Social → Knitter</B>: the newest knits show there, and a tap opens the whole feed (selfies, replies, what's trending).</P>
       <H>The press conference</H>
       <P>Before you answer you see what this outlet's readers love and dislike, and every answer is labelled: 😏 cheeky dig, 🙈 daft excuse, 😇 good sport, 💪 bold promise. No dice: the result comes from the readers' taste, the moment (a humble winner, a gracious loser, a dig at your rival) and whether you repeat last week's kind of answer. A well-liked answer can go viral and double. Afterwards you see every point and why.</P>
     </>);
 
     case "paper": return (<>
-      <P>A new issue of <B>The Daily Cluck</B> prints after every tournament, and you can read it any time in the News tab (with the archive of recent issues).</P>
+      <P>A new issue of <B>The Daily Cluck</B> prints after every tournament, and you can read it any time in the Social tab (with the archive of recent issues).</P>
       <List items={[
         <span key="a"><B>The front page</B> goes to the week's biggest story — a Slam champion, a new world #1, a Cinderella title, a giant-killing, or you if you earned it.</span>,
         <span key="b"><B>Your week:</B> points, prize money, your best win, who knocked you out, and your interview quote with the crowd's verdict.</span>,
@@ -349,11 +349,11 @@ function body(id) {
       <H>Profiles</H>
       <P>Tap any granny for her profile: her rider and rooster, trait and quote, ranks and points, natural talent and potential, training levels, titles, and your head-to-head — every match with its result in sets and each set's score.</P>
       <P>A rival's <B>talent</B> grows slowly through her career, up to her <B>potential</B>. Nobody on the tour is below talent 60 — newcomers start at 60–62 — and only three riders can ever pass 90; below them the ceiling falls steadily with each rider's place in the talent order, so every few dozen places down the tour is a step weaker. By ability (not ranking), the three strongest post a set of 100+ about one set in six to eight, the next seven about one in twelve, the 11th–30th about one in twenty, the 31st–60th about one in thirty-five, the 61st–100th about one in seventy, and below the 300th almost never: a matter of chance, never a schedule.</P>
-      <P>Tap your own card on Home for your profile. The ✏️ buttons rename your granny and your rooster.</P>
+      <P>Tap your granny on Home for your profile. The ✏️ buttons rename your granny and your rooster.</P>
       <P>Every profile ends with <B>Week by week</B>: each tournament she rode this season and last, the round she reached and the points she won. Tap a week to see that tournament's whole draw, with her path lit up.</P>
       <H>Tour results</H>
       <List items={[
-        <span key="a"><B>Tour results</B> on Home opens every tournament of a week, yours and all the others, with each champion. ‹ › step between weeks.</span>,
+        <span key="a"><B>Tour results</B> (Season → Tour) opens every tournament of a week, yours and all the others, with each champion. ‹ › step between weeks.</span>,
         <span key="b">Tap a tournament for its full draw, round 1 to the final. Tap a name in the draw for her profile.</span>,
         <span key="c">The search box finds any granny by name. The Season tab (tap a played week) and the paper ("Every draw of the week") open the same list.</span>,
         <span key="d">The tour keeps every week of this season and last; older seasons keep each rider's best round and titles in every tier.</span>
@@ -361,7 +361,7 @@ function body(id) {
     </>);
 
     case "ach": return (<>
-      <P><B>35 achievements</B> in six groups — on the tour, with the lance, the ladder, feuds, crowd & press, and the gym. A badge slides down from the top when you earn one; Home and More show your collection, with progress bars on the counted ones and how to earn the ones you're missing. The two hardest in the gym are <B>Peak Granny</B> (any match stat to level 14) and <B>Bionic Granny</B> (all five match stats to level 12).</P>
+      <P><B>35 achievements</B> in six groups — on the tour, with the lance, the ladder, feuds, crowd & press, and the gym. A badge slides down from the top when you earn one; Career shows your collection, with progress bars on the counted ones and how to earn the ones you're missing. The two hardest in the gym are <B>Peak Granny</B> (any match stat to level 14) and <B>Bionic Granny</B> (all five match stats to level 12).</P>
     </>);
 
     case "gala": return (<>
@@ -383,17 +383,17 @@ function body(id) {
       <List items={[
         <span key="a">At the end of each season about 50 rivals retire. Nobody retires before 8 seasons; after that the chance grows with age, and riders ranked low go sooner.</span>,
         <span key="b">Each one is replaced by a newcomer who starts at the bottom of the ranking with her own talent and potential. Now and then a prodigy arrives.</span>,
-        <span key="c">The gala says goodbye (and how each one left), Home lists the best of them, and the Knitter posts the farewells. If your rival retires, a new grudge will find you.</span>
+        <span key="c">The gala says goodbye (and how each one left), Season → Tour lists the best of them, and the Knitter posts the farewells. If your rival retires, a new grudge will find you.</span>
       ]} />
       <H>Your own retirement</H>
       <List items={[
         <span key="a">From season {RETIRE_FROM} on the tour, the gala's last page lets you retire. It's always your choice.</span>,
         <span key="r">A retirement ceremony follows: a lap of honour, your career in numbers, and the family torch passed to the granny who takes over.</span>,
-        <span key="b">Your career goes up on the <B>family wall</B> (More tab): your portrait, best world rank, Grand Slams and Masters titles.</span>,
+        <span key="b">Your career goes up on the <B>family wall</B> (Career tab): your portrait, best world rank, Grand Slams and Masters titles.</span>,
         <span key="c">The next granny of your family starts from nothing, in the same tour with the same rivals: #1000, first season, 10 starting points. You pick her look from the same seven and give her a name. Your badges stay yours.</span>
       ]} />
       <H>The Hall of Fame</H>
-      <P>Very hard to enter: {HOF_RULE}. From 45 points an active rider is a Hall of Fame candidate, and her profile (yours too) shows her points so far; with enough, it says Hall of Fame bound. Riders are inducted when they retire, rivals and you alike, and stay in the Hall for good. The Hall is on the More tab, next to the family wall, with everyone on course for it listed underneath.</P>
+      <P>Very hard to enter: {HOF_RULE}. From 45 points an active rider is a Hall of Fame candidate, and her profile (yours too) shows her points so far; with enough, it says Hall of Fame bound. Riders are inducted when they retire, rivals and you alike, and stay in the Hall for good. The Hall is on the Career tab, next to the family wall, with everyone on course for it listed underneath.</P>
     </>);
 
     case "settings": return (<>

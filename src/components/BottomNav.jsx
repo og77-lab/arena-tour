@@ -10,9 +10,9 @@ var ITEMS = [
   { id: "home", icon: "home", label: "Home" },
   { id: "train", icon: "dumbbell", label: "Train" },
   { id: "season", icon: "calendar", label: "Season" },
-  { id: "news", icon: "paper", label: "News" },
+  { id: "news", icon: "yarn", label: "Social" },
   { id: "rankings", icon: "trophy", label: "Ranks" },
-  { id: "more", icon: "gear", label: "More" }
+  { id: "more", icon: "granny", label: "Career" }
 ];
 
 export default function BottomNav(props) {
