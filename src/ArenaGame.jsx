@@ -1,5 +1,5 @@
 import * as React from "react";
-import Icon, { StatIcon, IconTile } from "./components/Icons";
+import Icon, { IconTile } from "./components/Icons";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { syncAchievements, loadAchievements, saveGameToCloud, loadGameFromCloud } from "./firebase";
@@ -43,7 +43,7 @@ import BottomNav, { NAV_HEIGHT } from "./components/BottomNav";
 import MatchHeader from "./components/MatchHeader";
 import ScoutSheet from "./components/ScoutSheet";
 import TourneyRoom, { TourneyEnd, FinalsEnd, GroupsSheet, GroupTable, Knockout } from "./components/TourneyRoom";
-import { Rider, Face, PLAYER_PALETTE, paletteFor, setPlayerLook, LookPicker, lookPalette } from "./components/Rider";
+import { Rider, Face, paletteFor, setPlayerLook, LookPicker, lookPalette } from "./components/Rider";
 import { arenaName } from "./components/artSprites";
 import { roosterName, trait, standing } from "./models/persona";
 import { buildIssue, buildSpecialEdition, rankMap } from "./engine/news";
@@ -56,6 +56,7 @@ import { weekEvents, lowestTierFor, stepDownTier, dropsLeft, DROP_LIMIT } from "
 import { ACHIEVEMENTS } from "./engine/achievements";
 import AchievementsSheet, { AchToast, achCount } from "./components/Achievements";
 import { CoachCard } from "./components/Coach";
+import RanksTab from "./components/RanksTab";
 import TrainTab from "./components/TrainTab";
 import TournamentOpening, { openingArt } from "./components/TournamentOpening";
 import { fetchArt } from "./components/introKit";
@@ -347,14 +348,6 @@ export default function Arena(props) {
     save(Object.assign({}, S, { player: Object.assign({}, S.player, { ach: ach }) }));
     setAchQ(function (q) { return q.concat(fresh.length > 3 ? ["+" + fresh.length] : fresh); });
   }, [S, scr]);
-  var _rankView = useState({ mode: "me", above: 25, below: 25 }), rankView = _rankView[0], setRankView = _rankView[1];
-  /* Opening Rankings lands on your own row, centred */
-  useEffect(function () {
-    if (scr !== "hub" || tab !== "rankings") return;
-    setRankView({ mode: "me", above: 25, below: 25 });
-    var t = setTimeout(function () { var el = document.querySelector("[data-me-row]"); if (el) el.scrollIntoView({ block: "center" }); }, 60);
-    return function () { clearTimeout(t); };
-  }, [scr, tab]);
   function markNewsSeen() {
     if (S && S.news && S.news[0] && S.newsSeenAt !== S.news[0].at) save(Object.assign({}, S, { newsSeenAt: S.news[0].at }));
   }
@@ -1161,9 +1154,6 @@ export default function Arena(props) {
       else if (hubTab === "home") hubTip = tipOn("welcome") ? "welcome" : (S.player.inj || []).length && tipOn("injury") ? "injury" : S.player.fitEnd && Math.min(S.player.fitEnd.g, S.player.fitEnd.r) < 80 && tipOn("fitness") ? "fitness" : S.player.rival && tipOn("rival") ? "rival" : S.news && S.news[0] && tipOn("news") ? "news" : null;
       else if (["train", "season", "rankings"].indexOf(hubTab) >= 0 && tipOn(hubTab)) hubTip = hubTab;
     }
-    function sectionTitle(txt, sub) {
-      return (<div style={{margin:"2px 2px 8px"}}><div style={display(24)}>{txt}</div>{sub && (<div style={{fontSize:13,color:C.textSoft,marginTop:2}}>{sub}</div>)}</div>);
-    }
     return (
       <motion.div key="hub" {...screenAnim} style={Object.assign({}, W, { background: C.page, padding: "10px 10px " + (NAV_HEIGHT + 28) + "px" })}>
         <style dangerouslySetInnerHTML={{__html:CSS}} />
@@ -1246,61 +1236,7 @@ export default function Arena(props) {
             </div>
           )}
 
-          {hubTab === "rankings" && (function(){
-            var pIdx = -1; for (var pi = 0; pi < ranked.length; pi++) { if (ranked[pi].isP) { pIdx = pi; break; } }
-            var showTop = 50;
-            var nearStart = Math.max(showTop, pIdx - 3);
-            var nearEnd = Math.min(ranked.length - 1, pIdx + 7);
-            var needNear = pIdx >= showTop;
-            function renderRow(p, i) {
-              var t = p.tr||{};
-              return (
-                <div key={p.id+"-"+i} data-me-row={p.isP ? "1" : undefined} onClick={function(){setProf({p:p,rank:i+1})}} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,padding:"5px 8px",background:p.isP?C.goldSoft:i%2===0?C.cardWarm:"transparent",borderRadius:8,cursor:"pointer",borderLeft:i<16?"3px solid "+(i<4?C.gold:i<8?"#22c55e":i<12?"#3b82f6":"#64748b"):"3px solid transparent"}}>
-                  <span style={{width:34,flexShrink:0,display:"flex",justifyContent:"flex-end"}}>{i<3 ? (<span style={{width:28,height:28,borderRadius:"50%",display:"inline-flex",alignItems:"center",justifyContent:"center",fontFamily:"'Fredoka','Nunito',sans-serif",fontWeight:700,fontSize:14,color:"#3f2a1d",background:["linear-gradient(180deg,#fde68a,#f59e0b)","linear-gradient(180deg,#f1f5f9,#94a3b8)","linear-gradient(180deg,#fed7aa,#c2410c)"][i],boxShadow:"inset 0 -2px 0 rgba(63,42,29,0.18)"}}>{i+1}</span>) : (<span style={{fontFamily:"'Fredoka','Nunito',sans-serif",fontWeight:600,fontSize:14,color:C.textMuted}}>#{i+1}</span>)}</span>
-                  <Face palette={p.isP ? PLAYER_PALETTE : paletteFor(p.id, i+1)} size={34} />
-                  <div style={{minWidth:0,flex:1}}>
-                    <div style={{fontSize:14,color:C.text,fontWeight:p.isP?900:700,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>
-                      {p.isP?(<span>{S.pName} <span style={{fontSize:10,fontWeight:900,color:"#fff",background:"#b45309",borderRadius:6,padding:"1px 5px",verticalAlign:"1px"}}>YOU</span></span>):(p.emoji||"")+" "+sh(p.name)}{!p.isP && standing(i+1) ? " " + standing(i+1).icon : ""}
-                    </div>
-                    <div style={{fontSize:12,color:C.textMuted,marginTop:1,fontWeight:600}}>
-                      {p.isP?"":"Talent "}{p.isP?"":((p.skill||0)>80?"Elite":(p.skill||0)>60?"Strong":(p.skill||0)>40?"Average":"Developing")}{p.isP?"":" · "}{STATS.map(function(st){ return (<span key={st.k} style={{ whiteSpace: "nowrap", marginRight: 5 }}><StatIcon k={st.k} size={12} style={{ verticalAlign: "-2px", marginRight: 1 }} />{t[st.k]||0}</span>); })}
-                    </div>
-                  </div>
-                  <div style={{textAlign:"right"}}>
-                    <div style={{fontFamily:"'Fredoka','Nunito',sans-serif",fontSize:16,fontWeight:600,color:C.text}}>{(p.sp||0).toLocaleString()}</div>
-                    <div style={{fontSize:11,color:C.textMuted,fontWeight:600}}>all-time {(p.ap||0).toLocaleString()}</div>
-                  </div>
-                </div>
-              );
-            }
-            return (
-              <div>
-                {sectionTitle("Rankings", "Season points. Top 16 qualify for the Season Finals.")}
-                <div style={{marginBottom:10}}><Row onClick={function(){ setShowLb(true); }} icon="globe" tint="#e0f2fe" title="World Leaderboard" sub="Real players: best ranks, titles and prize money" /></div>
-                <div style={{display:"flex",gap:6,marginBottom:8}}>
-                  {[["me","🎯 Around me"],["top","👑 Top 50"]].map(function(v){
-                    var on = rankView.mode === v[0];
-                    return (<button key={v[0]} onClick={function(){ setRankView({ mode: v[0], above: 25, below: 25 }); setTimeout(function(){ if (v[0]==="me") { var el=document.querySelector("[data-me-row]"); el && el.scrollIntoView({block:"center"}); } else window.scrollTo(0,0); }, 30); }}
-                      style={button(on?"night":"ghost",{padding:"7px 12px",fontSize:12,letterSpacing:0.5})}>{v[1]}</button>);
-                  })}
-                </div>
-                <div style={card({padding:6})}>
-                  {rankView.mode === "top" ? ranked.slice(0, showTop).map(function(p, i){ return renderRow(p, i); }) : (function(){
-                    /* You in the middle: the same number of riders above and below, more on demand */
-                    var start = Math.max(0, pIdx - rankView.above), end = Math.min(ranked.length - 1, pIdx + rankView.below);
-                    return (
-                      <div>
-                        {start > 0 && (<button onClick={function(){ setRankView({ mode: "me", above: rankView.above + 25, below: rankView.below }); }} style={button("ghost",{width:"100%",padding:"7px",fontSize:12,marginBottom:6})}>▲ Show 25 more above (#{Math.max(1, start - 24)}–#{start})</button>)}
-                        {ranked.slice(start, end + 1).map(function(p, i){ return renderRow(p, start + i); })}
-                        {end < ranked.length - 1 && (<button onClick={function(){ setRankView({ mode: "me", above: rankView.above, below: rankView.below + 25 }); }} style={button("ghost",{width:"100%",padding:"7px",fontSize:12,marginTop:6})}>▼ Show 25 more below (#{end + 2}–#{Math.min(ranked.length, end + 26)})</button>)}
-                      </div>
-                    );
-                  })()}
-                  <div style={{textAlign:"center",fontSize:12,color:C.textMuted,padding:6,fontWeight:600}}>Tap any rider for her profile · {ranked.length} riders</div>
-                </div>
-              </div>
-            );
-          })()}
+          {hubTab === "rankings" && (<RanksTab S={S} ranked={ranked} onRider={function(p, r){ setProf({ p: p, rank: r }); }} onWorld={function(){ setShowLb(true); }} />)}
 
           {hubTab === "more" && (function(){
             var rowStyle = Object.assign(card({padding:"12px 14px",marginBottom:8}), {display:"flex",alignItems:"center",justifyContent:"space-between",width:"100%",cursor:"pointer",textAlign:"left",fontFamily:FONT});

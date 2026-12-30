@@ -138,6 +138,7 @@ function Results(props) {
     <div style={card2({ padding: "14px 15px" })}>
       <div style={Object.assign(title2(18), { marginBottom: 11 })}>{isMe ? "Your career" : "Her career"}</div>
       <CareerRecord r={Object.assign({}, rec, { peak: peak })} />
+      {p.ap > 0 && (<div style={{ display: "flex", alignItems: "baseline", marginTop: 9, paddingTop: 9, borderTop: "1px solid " + C.line, fontSize: 14, fontWeight: 800, color: C.textSoft }}><span style={{ flex: 1 }}>All-time points</span><b style={title2(17, C.goldInk)}>{p.ap.toLocaleString()}</b></div>)}
       {!isMe && props.crowns > 0 && (<div style={{ marginTop: 9, paddingTop: 9, borderTop: "1px solid " + C.line, fontSize: 14, fontWeight: 800, color: C.goldInk }}>👑 Won the Season Finals {props.crowns === 1 ? "once" : props.crowns + " times"}</div>)}
     </div>
     <div style={card2({ padding: "14px 15px 4px" })}>

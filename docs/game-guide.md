@@ -28,7 +28,7 @@ Every one of the 999 other grannies is a full rider too: she plays her own tourn
 | 🏠 **Home** | Your granny on this week's ground (tap her for your profile), the next event and its button, and a card into each place: Condition, Training, Crowd love (your score, why it moved and what it gives you) and your rival. The paper and Knitter are here too, for something to read. The gear opens the settings. |
 | 🏋️ **Train** | **Skills**: training points on six stats (tap one to see what it does), and the practice lane. **Condition**: how tired you both are, what it costs you and your injuries. **Help**: everyone your prize money can hire (the coach, the physio, the pedigree and the season contract). A red badge shows how many skills you can afford. |
 | 📅 **Season** | **Calendar**: the four blocks, what's next and what you're chasing. **My results**: every tournament you rode. **Tour**: every draw of every week, last week's champions, the newcomers and the farewells. |
-| 🏆 **Ranks** | The world rankings, opening on your own row (*Around me* / *Top 50*; tap any granny for her profile), and the leaderboard of real players. |
+| 🏆 **Ranks** | The world rankings, opening on where you stand (*Around you* / *Top 50*; tap any granny for her profile), and the leaderboard of real players. |
 | 👵 **Career** | **My career**: your record, rank trend, the family wall, the Hall of Fame and your achievements. **Settings**: your account, the game guide, the rules, the tutorial, music and sound switches, and saves. |
 
 ## 3. The season
@@ -398,7 +398,7 @@ A new issue prints after every tournament, and you can read it any time from Hom
 When it opens after a tournament, tap **Fold the paper** to put it away.
 
 ![The Daily Cluck: the week's big story and your diary](guide-img/news.jpg)
-![Ranks: all 1,000 riders, opening on your row](guide-img/ranks.jpg)
+![Ranks: where you stand, and the riders around you](guide-img/ranks.jpg)
 
 ## 15. Rivals
 
@@ -409,7 +409,7 @@ Your **arch-rival** is the granny you keep meeting — preferably the one who ke
 
 ## 16. Rankings & profiles
 
-The Ranks tab lists all 1,000 riders by season points and opens on your own row, with 25 above and below ("show 25 more" to see further). Switch to **Top 50** to see the leaders. Golden helmets mark the top ten; the world #1 wears the crown.
+The Ranks tab opens with where you stand: your place, the riders just ahead and behind, and how far the Season Finals are. Below it, **Around you** lists the riders near you (the buttons show 25 more, all the way through the 1,000), with your record against the ones you've met. A gold line marks the top 16 (Season Finals) and the top 64 (Grand Slams). Switch to **Top 50** to see the leaders. Golden helmets mark the top ten; the world #1 wears the crown.
 
 **Profiles.** Tap any granny for her profile. **About:** her rooster, her best rank and titles, every match between you (with each set's score), her crowd love and what it means when you meet, and how close she is to the Hall of Fame. **Skills:** her natural talent and potential, and her training levels with yours marked on the same bars. **Results:** her career, her prize money this season and every week she rode.
 

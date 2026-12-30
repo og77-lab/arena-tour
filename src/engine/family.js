@@ -38,11 +38,13 @@ export function fillChamps(S) {
   var by = {}; (S.hof || []).concat(S.gone || [], S.npcs || []).forEach(function (n) { if (n && !n.isP) by[n.name] = n; });
   return Object.assign({}, S, { champs: S.champs.map(function (c) { if (!c || c.isP || c.id != null) return c; var n = by[c.name]; return Object.assign({}, c, { id: n ? n.id : 0, emoji: c.emoji || (n && n.emoji) || "" }); }) });
 }
+/* the Season Finals this granny has won herself, in a career still running (champs also holds her family's) */
+export function ownCrowns(S) { var n = S.sNum || 1; return crownsOf(S, Math.max(1, n - ((S.player || {}).y || n) + 1), n); }
 /* the numbers of the career that is ending now */
 export function careerNumbers(S, peak) {
   var P = S.player, st = P.stats || {}, b = P.best || {}, o = { v: 2, tt: playerTitles(S), earned: P.earned != null ? P.earned : P.money || 0, wins: st.wins || 0, pts: b.peakS || 0, m: momentsOf(P, peak) };
   if (st.finals) o.fin = st.finals;
-  var won = crownsOf(S, Math.max(1, (S.sNum || 1) - (P.y || S.sNum || 1) + 1), S.sNum || 1); if (won) o.crowns = won;
+  var won = ownCrowns(S); if (won) o.crowns = won;
   if (st.beatNo1) o.no1 = st.beatNo1;
   return o;
 }

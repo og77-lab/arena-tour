@@ -1,5 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { toCloud, fromCloud } from "./engine/codec";
+import { ownCrowns } from "./engine/family";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "firebase/auth";
 import { getFirestore, doc, setDoc, getDoc, getDocs, collection, query, orderBy } from "firebase/firestore";
 
@@ -49,7 +50,7 @@ export async function syncAchievements(userId, playerName, avatar, seasonData) {
     careerMoney: p.earned != null ? p.earned : (p.money || 0),
     gsTitles: best.gsTitles || 0,
     totalTitles: best.titles || 0,
-    finalsWins: best.finals || 0,
+    finalsWins: ownCrowns(seasonData), /* won, not ridden (best.finals counts the last matches she rode) */
     updatedAt: new Date()
   });
 }
