@@ -55,6 +55,8 @@ import { weekEvents, lowestTierFor, stepDownTier, dropsLeft, DROP_LIMIT } from "
 import { ACHIEVEMENTS } from "./engine/achievements";
 import AchievementsSheet, { AchToast, achCount } from "./components/Achievements";
 import { CoachCard } from "./components/Coach";
+import ResultsTab from "./components/ResultsTab";
+import SettingsTab from "./components/SettingsTab";
 import RanksTab from "./components/RanksTab";
 import TrainTab from "./components/TrainTab";
 import TournamentOpening, { openingArt } from "./components/TournamentOpening";
@@ -303,18 +305,15 @@ export default function Arena(props) {
     queueCloudSave(userId, snap, saveGameToCloud);
   }, [ts, fs]);
   function exportSave() { if (!S) return; var b = new Blob([JSON.stringify(pack(S))],{type:"application/json"}); var u = URL.createObjectURL(b); var a = document.createElement("a"); a.href = u; a.download = "arena-"+S.pName+"-s"+S.sNum+".json"; a.click(); URL.revokeObjectURL(u); }
-  function importSave(e) { var f = e.target.files && e.target.files[0]; if (!f) return; var r = new FileReader(); r.onload = function(ev){ try { var d = unpack(JSON.parse(ev.target.result)); if (d && d.player) { if (!d.eng || d.eng < 2) d = toEngine2(d); if (d.tal == null || d.tal < 4) d = toTal4(d); if (d.tal == null || d.tal < 5) d = toTal5(d); save(renameWorld(toAge(toPts3(retitle(uniqueNames(d)))))); setScr("hub"); } } catch(err){} }; r.readAsText(f); }
-  var _syncing = useState(false), syncing = _syncing[0], setSyncing = _syncing[1];
+  var _loadNote = useState(""), loadNote = _loadNote[0], setLoadNote = _loadNote[1]; /* a file that could not be loaded, said in Settings */
+  function importSave(e) { var f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return; var bad = "That file isn't a saved game. Nothing was changed."; var r = new FileReader(); r.onload = function(ev){ try { var d = unpack(JSON.parse(ev.target.result)); if (d && d.player) { if (!d.eng || d.eng < 2) d = toEngine2(d); if (d.tal == null || d.tal < 4) d = toTal4(d); if (d.tal == null || d.tal < 5) d = toTal5(d); save(renameWorld(toAge(toPts3(retitle(uniqueNames(d)))))); setScr("hub"); setTab("home"); setLoadNote(""); } else setLoadNote(bad); } catch(err){ setLoadNote(bad); } }; r.readAsText(f); }
   var _syncMsg = useState(""), syncMsg = _syncMsg[0], setSyncMsg = _syncMsg[1];
   var _mutedState = useState(isMuted()), mutedState = _mutedState[0], setMutedState = _mutedState[1];
   function toggleMute() { var n = !mutedState; setMuted(n); setMutedState(n); }
   var _musicOn = useState(isMusicOn()), musicOn = _musicOn[0], setMusicOnState = _musicOn[1];
   function toggleMusic() { var n = !musicOn; setMusicOn(n); setMusicOnState(n); }
   var _studioMode = useState(getStudioMode()), studioMode = _studioMode[0], setStudioModeState = _studioMode[1];
-  function cycleStudioMode() {
-    var next = studioMode === "off" ? "smart" : (studioMode === "smart" ? "always" : "off");
-    setStudioMode(next); setStudioModeState(next);
-  }
+  function pickStudioMode(m) { setStudioMode(m); setStudioModeState(m); }
   var _adsOn = useState(isAdsOn()), adsOn = _adsOn[0], setAdsOnState = _adsOn[1];
   function toggleAds() { var n = !adsOn; setAdsOn(n); setAdsOnState(n); }
   var _confetti = useState(false), confetti = _confetti[0], setConfetti = _confetti[1];
@@ -382,12 +381,11 @@ export default function Arena(props) {
 
   function doSync(seasonData) {
     if (!userId || !seasonData) return;
-    setSyncing(true); setSyncMsg("");
+    setSyncMsg("");
     var sd = Object.assign({}, seasonData, { _lastRank: pRankOf(seasonData) });
     syncAchievements(userId, seasonData.pName, "⚔️", sd)
       .then(function() { setSyncMsg("Synced!"); setTimeout(function(){ setSyncMsg(""); }, 2000); })
-      .catch(function(e) { setSyncMsg("Sync failed"); console.error(e); })
-      .finally(function() { setSyncing(false); });
+      .catch(function(e) { setSyncMsg("Sync failed"); console.error(e); });
   }
 
   var _lk = useState(0), lookPick = _lk[0], setLookPick = _lk[1];
@@ -404,7 +402,7 @@ export default function Arena(props) {
     save(Object.assign({}, S, { player: Object.assign({}, S.player, { tips: t }) }));
   }
   function nextSeason(from) { var cur = from && from.cal ? from : S; if (!cur) return; doSync(cur); save(mkSeason(cur.pName, (cur.sNum||1)+1, cur)); setScr("hub"); }
-  function newGame() { if (confirm("Start a brand new game? Your current save will be erased.")) { cancelCloudSave(); sSet(null); if (userId) saveGameToCloud(userId, null).catch(function(){}); setS(null); setTS(null); setFS(null); setScr("title"); } }
+  function newGame() { cancelCloudSave(); sSet(null); if (userId) saveGameToCloud(userId, null).catch(function(){}); setS(null); setTS(null); setFS(null); setScr("title"); }
 
   function doTrain(stat) {
     if (!S) return;
@@ -1204,28 +1202,7 @@ export default function Arena(props) {
               {seg.season === "tour" && (<TourTab S={S} onResults={function(){ setWeekView({ latest: true }); }} onOpenRider={openProfileOf} />)}
               {seg.season === "calendar" && <SeasonTab S={S} pRank={pRank} onWeek={function(i){ if (findWeek(S.hist, S.sNum, i)) setWeekView({ s: S.sNum, c: i }); }} curEvent={curEvent} seasonDone={seasonDone} avail={seasonDone ? [] : availableTiers(S)} wildcard={wildcardTier(S)} stepDown={stepDownTier(pRank)}
                 gsOk={pRank <= 64 || hasSlamWildcard(fansOf(S.player), pRank)} onPlay={playCurrent} onFinals={startFinals} onNextSeason={openGala} />}
-              {seg.season === "results" && (<div style={card({padding:6})}>
-                {(S.tHist||[]).length===0?(<div style={{color:C.textMuted,fontSize:13,padding:6}}>No events yet.</div>):
-                (S.tHist||[]).slice().reverse().map(function(t,i){
-                  var tier = TIERS[t.tier]||TIERS[0];
-                  return (
-                    <div key={i} style={{padding:"6px 8px",background:i%2?"transparent":C.cardWarm,borderRadius:8}}>
-                      <div style={{display:"flex",justifyContent:"space-between",fontSize:14}}>
-                        <span style={{display:"flex",alignItems:"center",gap:6}}><span aria-hidden style={{width:8,height:8,borderRadius:"50%",background:tier.col}} /><span style={{color:C.text,fontWeight:900}}>{tier.name}</span><span style={{color:C.textMuted,fontWeight:700}}>S{t.season}</span></span>
-                        <div style={{textAlign:"right"}}>
-                          <span style={{color:C.text,fontWeight:800}}>{(t.pPts||0).toLocaleString()} pts</span>
-                          {t.netChange != null && (<span style={{color:t.netChange>0?C.greenInk:t.netChange<0?C.redInk:C.textMuted,fontWeight:900,marginLeft:6,fontSize:13}}>{t.netChange>0?"+"+t.netChange:t.netChange===0?"±0":t.netChange}</span>)}
-                        </div>
-                      </div>
-                      <div style={{display:"flex",justifyContent:"space-between",fontSize:12,color:C.textSoft,marginTop:2}}>
-                        <span>Reached <b style={{color:C.text}}>{t.roundName||"R1"}</b>{t.money>0&&(<span style={{color:C.greenInk,marginLeft:6,fontWeight:800}}>{money(t.money)}</span>)}</span>
-                        {t.winner&&(<span style={{color:t.winner.isP?C.goldInk:C.textSoft,fontWeight:t.winner.isP?900:600}}>🏆 {t.winner.isP?"YOU":sh(t.winner.name)}</span>)}
-                      </div>
-                    </div>
-                  );
-                })}
-                {(S.champs||[]).length>0&&(<div style={{marginTop:6,borderTop:"1px dashed "+C.line,padding:"6px 8px 2px"}}><div style={label(C.goldInk)}>👑 Season champions</div>{S.champs.map(function(c,i){return(<div key={i} style={{fontSize:13,color:c.isP?C.goldInk:C.textSoft,fontWeight:c.isP?900:600,marginTop:2}}>S{c.s}: {c.isP?"🌟 YOU":c.name}</div>);})}</div>)}
-              </div>)}
+              {seg.season === "results" && (<ResultsTab S={S} start={myStart(S)} onDraw={function(w){ setTreeView({ s: w.s, c: w.c, idx: w.idx, focus: 1 }); }} />)}
             </div>
           )}
 
@@ -1254,65 +1231,8 @@ export default function Arena(props) {
                   <span style={{color:C.goldInk,fontSize:20,fontWeight:900}}>›</span>
                 </button>
                 </>)}
-                {seg.more === "settings" && (<>
-                {props.account && (
-                  <div style={Object.assign(card({padding:"12px 14px",marginBottom:8}), {display:"flex",alignItems:"center",justifyContent:"space-between",gap:10})}>
-                    <div style={{minWidth:0}}>
-                      <div style={labelStyle}>{props.account.guest ? "Playing as a guest" : "Your account"}</div>
-                      <div style={Object.assign({}, hintStyle, {overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"})}>{props.account.guest ? "Saved on this device only — sign in to keep it in the cloud" : props.account.email}</div>
-                    </div>
-                    {props.account.guest
-                      ? (<button onClick={props.account.onSignIn} style={button("gold",{padding:"8px 14px",fontSize:13,flexShrink:0})}>Sign in</button>)
-                      : (<button onClick={props.account.onLogout} style={button("ghost",{padding:"8px 14px",fontSize:13,color:C.redInk,flexShrink:0})}>Log out</button>)}
-                  </div>
-                )}
-                <button onClick={function(){ setShowGuide(true); }} style={Object.assign({}, rowStyle, {background:"linear-gradient(180deg,#fff,#fffbeb)",borderColor:C.lineStrong})}>
-                  <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name="book" tint="#fef3c7" size={40} /><div style={{minWidth:0}}><div style={labelStyle}>Game Guide</div><div style={hintStyle}>Every tab, rule and number, explained</div></div></div>
-                  <span style={{color:C.goldInk,fontSize:20,fontWeight:900}}>›</span>
-                </button>
-                <button onClick={replayTips} style={rowStyle}>
-                  <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name="cap" tint="#e2e8f0" size={40} /><div style={{minWidth:0}}><div style={labelStyle}>Replay the tutorial</div><div style={hintStyle}>Coach Hettie's tips again, on this save — your season isn't touched</div></div></div>
-                  <span style={{color:C.goldInk,fontSize:20,fontWeight:900}}>›</span>
-                </button>
-                <button onClick={function(){setHelp(true)}} style={rowStyle}>
-                  <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name="question" tint="#ede9fe" size={40} /><div style={{minWidth:0}}><div style={labelStyle}>How to Play</div><div style={hintStyle}>Sets, strikes and training explained</div></div></div>
-                  <span style={{color:C.goldInk,fontSize:20,fontWeight:900}}>›</span>
-                </button>
-                <button onClick={toggleMusic} style={rowStyle}>
-                  <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name={musicOn?"music":"mute"} tint="#fce7f3" size={40} /><div style={{minWidth:0}}><div style={labelStyle}>Music</div><div style={hintStyle}>Tunes on the menus — never two of the same in a row</div></div></div>
-                  <span style={{color:musicOn?C.greenInk:C.redInk,fontSize:14,fontWeight:900,letterSpacing:0.5}}>{musicOn?"ON":"OFF"}</span>
-                </button>
-                <button onClick={toggleMute} style={rowStyle}>
-                  <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name={mutedState?"mute":"speaker"} tint="#fef3c7" size={40} /><div style={{minWidth:0}}><div style={labelStyle}>Sound Effects</div><div style={hintStyle}>Clucks, clangs, fanfares</div></div></div>
-                  <span style={{color:mutedState?C.redInk:C.greenInk,fontSize:14,fontWeight:900,letterSpacing:0.5}}>{mutedState?"OFF":"ON"}</span>
-                </button>
-                <button onClick={cycleStudioMode} style={rowStyle}>
-                  <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name="paper" tint="#fce7f3" size={40} /><div style={{minWidth:0}}><div style={labelStyle}>Studio commentary</div><div style={hintStyle}>{studioMode==="off"?"Off — no booth at all":studioMode==="smart"?"Smart — only the matches with a real story (slam R16+, masters QF+, finals, upsets, rivalries). A short post-match on the medium ones. Skip always available.":"Always — full pre- and post-match booth for every Tour 250 (tier 2) match and up"}</div></div></div>
-                  <span style={{color:studioMode==="off"?C.redInk:C.greenInk,fontSize:12,fontWeight:900,letterSpacing:1,textTransform:"uppercase"}}>{studioMode==="off"?"OFF":studioMode==="smart"?"SMART":"ALWAYS"}</span>
-                </button>
-                <button onClick={toggleAds} style={rowStyle}>
-                  <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name="paper" tint="#fef3c7" size={40} /><div style={{minWidth:0}}><div style={labelStyle}>Sponsor pop-ups</div><div style={hintStyle}>Occasional parody ads when you open Rankings or Tournaments — tap anywhere to dismiss</div></div></div>
-                  <span style={{color:adsOn?C.greenInk:C.redInk,fontSize:14,fontWeight:900,letterSpacing:0.5}}>{adsOn?"ON":"OFF"}</span>
-                </button>
-                {userId && (
-                  <button onClick={function(){doSync(S)}} disabled={syncing} style={Object.assign({},rowStyle,{opacity:syncing?0.6:1})}>
-                    <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name="cloud" tint="#e0f2fe" size={40} /><div style={{minWidth:0}}><div style={labelStyle}>Sync to Leaderboard</div><div style={hintStyle}>Post your achievements to the global leaderboard</div></div></div>
-                    <span style={{color:C.greenInk,fontSize:14,fontWeight:900}}>{syncing?"...":"Sync"}</span>
-                  </button>
-                )}
-                <button onClick={exportSave} style={rowStyle}>
-                  <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name="download" tint="#dcfce7" size={40} /><div style={{minWidth:0}}><div style={labelStyle}>Export Save</div><div style={hintStyle}>Download your game as a file</div></div></div>
-                  <span style={{color:C.textSoft,fontSize:20,fontWeight:900}}>›</span>
-                </button>
-                <button onClick={function(){fileRef.current&&fileRef.current.click()}} style={rowStyle}>
-                  <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name="upload" tint="#fef3c7" size={40} /><div style={{minWidth:0}}><div style={labelStyle}>Import Save</div><div style={hintStyle}>Load a previously exported file</div></div></div>
-                  <span style={{color:C.textSoft,fontSize:20,fontWeight:900}}>›</span>
-                </button>
-                <button onClick={newGame} style={Object.assign({},rowStyle,{borderColor:"#fecaca",background:"#fff5f5",marginTop:16})}>
-                  <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name="restart" tint="#fee2e2" size={40} /><div style={{minWidth:0}}><div style={Object.assign({},labelStyle,{color:C.redInk})}>Restart Game</div><div style={hintStyle}>Erase this save and start over</div></div></div>
-                  <span style={{color:C.redInk,fontSize:20,fontWeight:900}}>›</span>
-                </button>
-                </>)}
+                {seg.more === "settings" && (<SettingsTab account={props.account} name={S.pName} season={S.sNum || 1} music={musicOn} onMusic={toggleMusic} sound={!mutedState} onSound={toggleMute} ads={adsOn} onAds={toggleAds} studio={studioMode} onStudio={pickStudioMode}
+                  onHelp={function(){ setHelp(true); }} onGuide={function(){ setShowGuide(true); }} onTips={replayTips} onExport={exportSave} onImport={function(){ setLoadNote(""); if (fileRef.current) fileRef.current.click(); }} note={loadNote} onRestart={newGame} />)}
               </div>
             );
           })()}

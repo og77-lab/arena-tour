@@ -123,7 +123,7 @@ function body(id) {
       <Table head={["Tab", "What's there"]} rows={[
         ["🏠 Home", "Your granny on this week's ground (tap her for your profile), the next event and its button, and a card into each place: Condition, Training, Crowd love (your score, why it moved and what it gives you) and your rival. The paper and Knitter are here too, for something to read. The gear opens the settings."],
         ["🏋️ Train", "Skills: training points on six stats (tap one to see what it does), and the practice lane. Condition: how tired you both are, what it costs you and your injuries. Help: everyone your prize money can hire (the coach, the physio, the pedigree and the season contract). A red badge shows how many skills you can afford."],
-        ["📅 Season", "Calendar: the four blocks, what's next and what you're chasing. My results: every tournament you rode. Tour: every draw of every week, last week's champions, the newcomers and the farewells."],
+        ["📅 Season", "Calendar: the four blocks, what's next and what you're chasing. My results: every tournament you rode, one season at a time (tap one for its draw), and the season champions. Tour: every draw of every week, last week's champions, the newcomers and the farewells."],
         ["🏆 Ranks", "The world rankings, opening on where you stand (Around you / Top 50; tap any granny for her profile), and the leaderboard of real players."],
         ["👵 Career", "My career: your record, rank trend, the family wall, the Hall of Fame and your achievements. Settings: your account, the game guide, the rules, the tutorial, music and sound switches, and saves."]
       ]} />
@@ -396,15 +396,17 @@ function body(id) {
     </>);
 
     case "settings": return (<>
-      <Table head={["In More", "What it does"]} rows={[
+      <Table head={["Where", "What it does"]} rows={[
         ["👤 Account", "Sign in to keep your career in the cloud and on the world leaderboard, or log out. Guests are saved on this device only."],
         ["🌍 World leaderboard", "On the Ranks tab: real players by best rank, titles or prize money, with your own place. Tap a name for that player's numbers. Your row updates at the end of each season, or when you tap Update my numbers."],
         ["🏅 Achievements", "Your badge collection."],
         ["🎓 Replay the tutorial", "Coach Hettie's tips again, on this save — your season isn't touched."],
-        ["❓ How to Play", "The quick rules card (also the ? button in matches)."],
-        ["🎵 Music / 🔊 Sound Effects", "Separate switches. Menu tunes play around the matches, battle tunes only during a match."],
-        ["💾 Export / 📂 Import", "Download your save as a file, or load one back."],
-        ["🔄 Restart Game", "Erases this save and starts over."]
+        ["❓ How to play", "The quick rules card (also the ? button in matches)."],
+        ["🎵 Music / 🔊 Sound effects", "Separate switches. Menu tunes play around the matches, battle tunes only during a match."],
+        ["📰 Studio commentary", "Never, only the big matches, or every match from Tour 250 up."],
+        ["🛍️ Sponsor pop-ups", "A joke advert now and then, on or off."],
+        ["💾 Download a copy / 📂 Load a copy", "Your whole game as a file, and back again. Loading one replaces the game you have, so it asks first."],
+        ["🔄 Start again", "Erases this game and begins a new one, after asking."]
       ]} />
       <P>The game saves after every change — every strike, every level, every answer.</P>
     </>);
