@@ -29,7 +29,7 @@ export var TIPS = {
   ],
   prep: [
     { t: "Get ready", b: "Before you ride, pick a lance and a saddle. The broom and the tea-cosy are free and change nothing. Anything from Mavis's shop lasts a few tournaments — one used per tournament." },
-    { t: "Read the chips", b: "Every item shows exactly what it does in THESE lanes: green helps you, red hurts. Every item has both. Nothing is paid or used until you press Confirm & ride, so try things on." }
+    { t: "Try things on", b: "Tap an item and you're wearing it. Green helps you in THESE lanes, red hurts, and the numbers at the bottom add it all up. Nothing is paid or used until you press the big button." }
   ],
   fitness: [
     { t: "You're tired, dear", b: "Every match tires your granny and your rooster, and only part of it comes back after a tournament. Keep going deep and it builds up: a narrower gold zone, a faster bar." },

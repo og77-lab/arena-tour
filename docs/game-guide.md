@@ -122,7 +122,7 @@ Everything that changes a match — lanes, gear, tiredness, training, injuries �
 
 - **Tournament cards** show a picture of the lanes, one line (*Mud: faster bar*), the stars for how tough the entrants are, and the **field's average rank** next to yours — so you can judge whether to play safe or chase a tougher, better-paid event.
 - **Shop items** say in one line what they help (✓ green) and what they cost (✗ red), in the lanes you picked.
-- **Your numbers** at the bottom of Get ready: those three rows, for a **normal** match, **this event** (lanes, your stats against the entrants, your tiredness) and **with your kit**. Green ▲ is better for you, red ▼ worse.
+- **Your numbers** at the bottom of Get ready: those three figures for this event, with your lanes, your tiredness and your kit, and what the kit adds.
 
 > 🧠 **Why it works this way.** The game shows facts, not verdicts. It never labels an option "good for you" or picks for you; it names things plainly, gives the numbers in one line, and leaves the decision to you. The three numbers (gold zone, bar speed, points per strike) exist because every effect in the game — lanes, gear, tiredness, training, the gap between riders — comes down to them, so you can compare any two choices on the same scale.
 
@@ -278,24 +278,24 @@ Each level costs more than the last: 15 TP for level 1, 30 for level 2, 45 for l
 
 ## 10. Lances & saddles
 
-After you pick a tournament you land on **Get ready**. Choose a lance and a saddle from **your locker**, or buy new ones at **Mavis's shop**. Nothing is paid or used up until you press **Confirm & ride**, so change your mind as often as you like; ✕ goes back to the tournament list.
+After you pick a tournament you land on **Get ready**: a lance and a saddle, each in one list. First what's **in your locker**, then what **Mavis's shop** has for today's lanes, then the rest. **Tap anything to try it on**: your granny wears it, and the numbers at the bottom show what it does. If it isn't yours yet, the button says what it costs. Nothing is paid or used up until you press it; ✕ goes back to the tournament list.
 
 - The **🧹 Trusty Broom-Handle** and the **🫖 Tea-Cosy Saddle** are free, neutral and always yours.
 - Everything else lasts a set number of tournaments (1, 2, 3 or 5). Each tournament you enter with it uses one, however many rounds you play.
 - Prices follow the best tier you can enter: one tournament's worth costs about 3% of that tier's champion prize.
-- **Your numbers** (bottom of Get ready), in three steps: **Normal** (classic lanes, level stats, fresh, plain kit) → **Here, you** (this tournament's lanes, your stats against its entrants, your tiredness) → **+ your kit** (or the item you're trying on). Each step is green ▲ where it helps you and red ▼ where it hurts, so you see what the lanes and your form do, and what the kit adds. **Tap any item in the shop to try it on** before you buy; pick items in your locker to compare them with the plain broom and tea-cosy.
-- **Mavis's shop** has a tab for lances and one for saddles, cheapest per tournament first. Each item says which lanes it's made for and what it does **in the lanes of the tournament you picked**. The bar at the bottom adds up what your whole kit does in these lanes.
+- **Your numbers** (bottom of Get ready): your gold zone, bar speed and points a strike in these lanes, as tired as you are, with what she has on. The green or red figure beside each is what the kit changes against the free broom and tea-cosy on the same day. The dashed box on the bar is the gold zone without the kit.
+- What she has on and isn't yours yet is bought when you ride: one of each, for as many tournaments as it lasts.
 - Your lance and saddle are drawn on your rider — in the arena, the walk-out, the podium, the paper and your profile — and so is hers.
 - Gear changes **your** bar only, never your opponent's. After each strike the breakdown shows its points as **Gear**.
 - **Rivals shop too**, with prize money they actually won: each picks the kit she thinks suits the lanes (the tour's best judge it well, lower ranks guess), keeps a reserve, orders made-to-measure kit when she can afford it, and books the physio or hires for the season when worn out. Her kit shows in her full report.
 - Every item is **made for one or two kinds of lanes**, and its label says which. There it helps; in the wrong lanes it costs you; elsewhere it hardly matters. Between two equal riders, the right lance or saddle wins about 55–60 matches in 100, a little more for a very sharp shooter.
-- **Made to measure:** once you can enter a Tour 500, the **Thursday Knitting Circle** takes orders (Mavis's shop → **Made to measure**). You choose the kind of lanes. The lance gives a bigger gold zone and more points on every strike; the saddle a slower bar that speeds up less. That's a step better than the shop's item in those lanes, and nothing at all in any other. Each lasts 3 tournaments and costs about 20% of a champion's prize per tournament: $276K apiece at Masters level.
+- **Made to measure:** once you can enter a Tour 500, the **Thursday Knitting Circle** takes orders: look for **Made to measure** in the shop, made for the lanes of the tournament you picked. The lance gives a bigger gold zone and more points on every strike; the saddle a slower bar that speeds up less. That's a step better than the shop's item in those lanes, and nothing at all in any other. Each lasts 3 tournaments and costs about 20% of a champion's prize per tournament: $276K apiece at Masters level.
 
 > 🧠 **Why it works this way.** The needle and the oak used to help in every lane and the saddles hardly at all, so there was little to choose and little to spend on. Now each item has its own lanes. Made-to-measure kit gives a veteran who can't train any further something worth saving for: a full season of it costs more than most riders earn, so you choose the weeks that matter. The game shows the effect and lets you try items on before buying, but it never tells you which to pick. Rivals buy kit with prize money they actually won, so a rich, well-judged rival is better equipped, just as you would be.
 
-![Get ready: your locker and your numbers](guide-img/gear-locker.jpg)
+![Get ready: the lanes, your locker and your numbers](guide-img/gear-locker.jpg)
 ![Mavis's shop: each item says which lanes it's made for](guide-img/gear-shop.jpg)
-![Made to measure: you choose the lanes](guide-img/gear-made.jpg)
+![Made to measure, for today's lanes](guide-img/gear-made.jpg)
 
 | Item | Made for | There it does | In other lanes | Lasts |
 |---|---|---|---|---|

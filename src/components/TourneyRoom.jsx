@@ -16,13 +16,13 @@ import Icon from "./Icons";
 
 const { useEffect, useRef } = React;
 
-var GLASS = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, height: 38, padding: "0 13px", borderRadius: 999, border: "none", background: "rgba(255,251,235,0.95)", color: C.ink, fontFamily: HEAD, fontWeight: 600, fontSize: 15, cursor: "pointer", boxShadow: "0 2px 8px rgba(28,18,8,0.25)" };
+export var GLASS = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, height: 38, padding: "0 13px", borderRadius: 999, border: "none", background: "rgba(255,251,235,0.95)", color: C.ink, fontFamily: HEAD, fontWeight: 600, fontSize: 15, cursor: "pointer", boxShadow: "0 2px 8px rgba(28,18,8,0.25)" };
 var HEADLINE = { fontFamily: HEAD, fontWeight: 600, fontSize: 17, color: C.text, margin: "0 0 8px" };
 var oneLine = { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" };
 function pts(n) { return Math.round(n || 0).toLocaleString(); }
 
 /* The painted ground across the top, with whoever stands on it */
-function Scene(props) {
+export function Scene(props) {
   return (
     <div style={{ position: "relative", height: props.h, margin: "-10px -10px 0", overflow: "hidden", background: "#6b4a2a" }}>
       <ArenaPic arena={props.arena} top={props.top} />

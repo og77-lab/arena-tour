@@ -128,7 +128,7 @@ export function Legend() {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "6px 8px", alignItems: "center", padding: "8px 10px", background: "#f8fafc", border: "1.5px solid " + C.line, borderRadius: 12, marginBottom: 8 }}>
       {LEGEND.map(function (x, i) {
-        return [<EffectChip key={"c" + i} e={x.e} />, <span key={"t" + i} style={{ fontSize: 11.5, color: C.textSoft, lineHeight: 1.3 }}>{x.what}</span>];
+        return [<EffectChip key={"c" + i} e={x.e} />, <span key={"t" + i} style={{ fontSize: 13, color: C.textSoft, lineHeight: 1.3 }}>{x.what}</span>];
       })}
     </div>
   );

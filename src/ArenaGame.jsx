@@ -206,7 +206,8 @@ function buildScout(S, o, oRank, d, me) {
   /* today's bars, each from her own abilities (engine/joust): round 1 of this match's difficulty */
   var myBar = riderBar({ tr: mine, diff: d || 0, cond: cond, kit: me && me.gear, fit: fitOf(S.player) });
   var herBar = riderBar({ tr: hers, diff: d || 0, cond: cond, kit: o._kit, fit: o._fit || fitOf(o) });
-  var normal = BASE.speed + (d || 0) * BASE.speedPerDiff;
+  /* start and speed-up together, as Get ready shows it (engine/profile barSpeed) */
+  var normal = BASE.speed + (d || 0) * BASE.speedPerDiff + BASE.accel;
   var meetings = (S.player.h2h && S.player.h2h[o.id]) || [];
   var w = meetings.filter(function (m) { return m.w; }).length;
   return {
@@ -214,7 +215,7 @@ function buildScout(S, o, oRank, d, me) {
     rooster: roosterName(o.id), trait: trait(o.id), standing: standing(oRank), titles: (o.best && o.best.titles) || 0,
     you: { rank: pRankOf(S), pts: S.player.sp || 0, hands: handsTalent(S.player.hm) },
     hands: Math.round(o.skill || 50),
-    bars: { you: { zone: myBar.zone, speed: myBar.speed / normal * 100 }, foe: { zone: herBar.zone, speed: herBar.speed / normal * 100 } },
+    bars: { you: { zone: myBar.zone, speed: (myBar.speed + myBar.accel) / normal * 100 }, foe: { zone: herBar.zone, speed: (herBar.speed + herBar.accel) / normal * 100 } },
     h2h: { w: w, l: meetings.length - w }, rival: !!(S.player.rival && S.player.rival.id === o.id),
     kit: o._kit ? kitIcons(o._kit) : null,
     gear: { you: kitCard(me && me.gear, cond), foe: kitCard(o._kit, cond) },

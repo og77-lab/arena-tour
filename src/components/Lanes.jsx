@@ -45,10 +45,10 @@ export function LaneRow(props) {
       <LaneTile cond={props.cond} w={props.w || 50} h={props.h || 36} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 13, fontWeight: 900, color: dark ? "#fff" : C.text }}>{d.name}</span>
+          <span style={{ fontSize: 15, fontWeight: 900, color: dark ? "#fff" : C.text }}>{d.name}</span>
           {props.verdict && (<Verdict v={props.verdict} />)}
         </div>
-        <div style={{ fontSize: 11.5, color: dark ? "rgba(255,255,255,0.8)" : C.textSoft, lineHeight: 1.35, marginTop: 1 }}>{d.about}</div>
+        <div style={{ fontSize: 13, color: dark ? "rgba(255,255,255,0.8)" : C.textSoft, lineHeight: 1.35, marginTop: 1 }}>{d.about}</div>
       </div>
     </div>
   );
