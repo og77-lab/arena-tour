@@ -492,7 +492,7 @@ A top rider's five stats together (out of 100), typically:
 | In More | What it does |
 |---|---|
 | 👤 Account | Sign in to keep your career in the cloud and on the world leaderboard, or log out. Guests are saved on this device only. |
-| 🌍 World Leaderboard | Real players ranked by best rank, career prize money or titles. |
+| 🌍 World leaderboard | On the Ranks tab: real players by best rank, titles or prize money, with your own place. Tap a name for that player's numbers. Your row updates at the end of each season, or when you tap *Update my numbers*. |
 | 📖 Game Guide | This guide. |
 | 🏅 Achievements | Your badge collection. |
 | 🎓 Replay the tutorial | Coach Hettie's tips again, on this save — your season isn't touched. |

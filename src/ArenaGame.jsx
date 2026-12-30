@@ -1,6 +1,5 @@
 import * as React from "react";
 import Icon, { IconTile } from "./components/Icons";
-import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { syncAchievements, loadAchievements, saveGameToCloud, loadGameFromCloud } from "./firebase";
 import { playTitle, playRankUp, isMuted, setMuted } from "./sounds";
@@ -61,7 +60,7 @@ import TrainTab from "./components/TrainTab";
 import TournamentOpening, { openingArt } from "./components/TournamentOpening";
 import { fetchArt } from "./components/introKit";
 import PracticeLane from "./components/PracticeLane";
-import Leaderboard from "./Leaderboard";
+import WorldBoard from "./components/WorldBoard";
 import GameGuide from "./components/GameGuide";
 import { coachTP, coachPrice, entryFee, nextPedigree, pedigreeStats, statCap, weekInvestment, stampInvestment, paidEntryTier } from "./engine/investments";
 import { fansOf, clampFans, weeklyDrift, performanceDelta, sponsorTP, hasTierWildcard, hasSlamWildcard } from "./engine/fans";
@@ -1174,13 +1173,7 @@ export default function Arena(props) {
         {showHall && (<HallOfFame S={S} me={hofOf(S, S.player)} candidates={hofCandidates(S)} onClose={function(){ setShowHall(false); }} />)}
         {practice && (<PracticeLane tr={effTr(S.player)} diff={roundDiff(bestOpenTier(), 0)} tierName={TIERS[bestOpenTier()].name} hm={S.player.hm} onClose={function(){ setPractice(false); }} />)}
         {showGuide && (<GameGuide onClose={function(){ setShowGuide(false); }} />)}
-        {showLb && createPortal(
-          <div style={{position:"fixed",inset:0,zIndex:960,background:"#f8fafc",overflowY:"auto"}}>
-            <div style={{position:"sticky",top:0,zIndex:2,display:"flex",justifyContent:"flex-end",padding:"calc(env(safe-area-inset-top) + 8px) 10px 0"}}>
-              <button aria-label="Close" onClick={function(){setShowLb(false)}} style={{width:36,height:36,borderRadius:"50%",border:"2px solid "+C.ink,background:"#fff",fontSize:18,fontWeight:900,cursor:"pointer",color:C.ink}}>×</button>
-            </div>
-            <Leaderboard />
-          </div>, document.body)}
+        {showLb && (<WorldBoard userId={userId} onSignIn={props.account && props.account.guest ? props.account.onSignIn : null} onSync={function(){ return syncAchievements(userId, S.pName, "⚔️", Object.assign({}, S, { _lastRank: pRankOf(S) })); }} onClose={function(){ setShowLb(false); }} />)}
         {reader === "paper" && (<DailyCluck issues={S.news && S.news.length ? S.news : [buildSpecialEdition(S)]} onDraws={function(wk){ setWeekView(wk); }} onClose={function(){ setReader(null); }} />)}
         {reader === "knitter" && (<KnitterFeed issues={S.news || []} kit={S.player.kit} name={S.pName} followers={followersOf(Object.assign({}, S.player, { isP: true }))} gain={(S.player.fansWeek || {}).fol} onClose={function(){ setReader(null); }}
           onLike={function(i, j){ save(Object.assign({}, S, { news: S.news.map(function(it, a){ return a !== i ? it : Object.assign({}, it, { knits: it.knits.map(function(k, b){ return b !== j ? k : Object.assign({}, k, { mine: !k.mine }); }) }); }) })); }} />)}
