@@ -3,9 +3,9 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import { bs } from "../models/formulas";
+import { button2, BODY } from "../ui/theme";
 import { playVictory, playDefeat, playImpact, playHeartbeat } from "../sounds";
-import { Sparks, CountUp, vibrate, REDUCED_MOTION } from "./fx";
+import { Sparks, CountUp, vibrate, REDUCED_MOTION, TOUCH } from "./fx";
 
 var DISPLAY = "'Fredoka', 'Nunito', sans-serif";
 
@@ -62,13 +62,13 @@ export default function SetBreak(props) {
   return createPortal(
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}
       onPointerDown={function () { if (ready) props.onContinue(); }}
-      style={{ position: "fixed", inset: 0, zIndex: 1000, overflow: "hidden", cursor: ready ? "pointer" : "default", userSelect: "none", WebkitUserSelect: "none", touchAction: "manipulation", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+      style={{ position: "fixed", inset: 0, zIndex: 1000, overflow: "hidden", cursor: ready ? "pointer" : "default", userSelect: "none", WebkitUserSelect: "none", touchAction: "manipulation", fontFamily: BODY,
         background: won ? "radial-gradient(circle at 50% 30%,#92400e 0%,#3b1d06 45%,#0c0a09 100%)" : "radial-gradient(circle at 50% 30%,#4c0519 0%,#1f0a0a 45%,#050505 100%)" }}>
       <div aria-hidden style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(115deg,rgba(255,255,255,0.03) 0 2px,transparent 2px 22px)" }} />
       {won && (<Sparks count={18} spread={170} top="27%" delay={0.15} />)}
 
       <div style={{ position: "relative", zIndex: 3, height: "100%", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 18px", textAlign: "center" }}>
-        <motion.div initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} style={{ fontSize: 11, fontWeight: 900, letterSpacing: 5, color: "rgba(255,255,255,0.85)" }}>
+        <motion.div initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} style={{ fontSize: 14, fontWeight: 900, letterSpacing: 2, color: "rgba(255,255,255,0.85)" }}>
           END OF SET {setNum}
         </motion.div>
 
@@ -82,22 +82,22 @@ export default function SetBreak(props) {
           <span style={{ opacity: 0.4, margin: "0 10px", fontSize: 18 }}>–</span>
           <span style={{ color: "#fca5a5" }}><CountUp to={Math.round(opAvg)} duration={500} delay={350} /></span>
         </motion.div>
-        <div style={{ fontSize: 10, color: "rgba(255,255,255,0.8)", fontWeight: 700, letterSpacing: 2 }}>SET AVERAGE{set.my.length > 3 ? " · AFTER TIE-BREAK" : ""}</div>
-        <div style={{ fontSize: 12, color: "rgba(255,255,255,0.75)", marginTop: 6 }}>
+        <div style={{ fontSize: 14, color: "rgba(255,255,255,0.8)", fontWeight: 700 }}>set average{set.my.length > 3 ? " · after a tie-break" : ""}</div>
+        <div style={{ fontSize: 14, color: "rgba(255,255,255,0.8)", marginTop: 6 }}>
           {perfects > 0 ? perfects + " perfect " + (perfects === 1 ? "strike" : "strikes") + " · " : ""}Best strike {best}
         </div>
-        <div style={{ fontSize: 13, color: "rgba(255,255,255,0.85)", fontStyle: "italic", marginTop: 6 }}>{line}</div>
+        <div style={{ fontSize: 15, color: "rgba(255,255,255,0.9)", fontStyle: "italic", marginTop: 6 }}>{line}</div>
 
         {/* Set scoreboard */}
         <motion.div initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.55, type: "spring", stiffness: 380, damping: 20 }}
           style={{ marginTop: 18, padding: "10px 18px", borderRadius: 12, background: "rgba(0,0,0,0.35)", border: "1px solid rgba(255,255,255,0.12)", display: "flex", alignItems: "center", gap: 16 }}>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 11, color: "#fde68a", fontWeight: 900, letterSpacing: 1.5, maxWidth: 90, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{props.youName}</div>
+            <div style={{ fontSize: 13.5, color: "#fde68a", fontWeight: 900, maxWidth: 90, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{props.youName}</div>
             <Pips need={need} count={w} color="#facc15" />
           </div>
           <div style={{ fontFamily: DISPLAY, fontSize: 40, fontWeight: 700, color: "#fff", lineHeight: 1 }}>{w}<span style={{ opacity: 0.4, margin: "0 6px" }}>–</span>{l}</div>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 11, color: "#fca5a5", fontWeight: 900, letterSpacing: 1.5, maxWidth: 90, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{props.foeName}</div>
+            <div style={{ fontSize: 13.5, color: "#fca5a5", fontWeight: 900, maxWidth: 90, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{props.foeName}</div>
             <Pips need={need} count={l} color="#ef4444" />
           </div>
         </motion.div>
@@ -105,15 +105,15 @@ export default function SetBreak(props) {
         {/* What's at stake next */}
         <motion.div initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.85, type: "spring", stiffness: 260, damping: 22 }} style={{ marginTop: 18 }}>
           <div style={{ fontSize: 26, fontFamily: DISPLAY, fontWeight: 700, letterSpacing: 2, color: next.col, textShadow: "0 0 18px " + next.col, animation: tense && !REDUCED_MOTION ? "pulse 0.9s ease infinite 1s" : "none" }}>{next.tag}</div>
-          <div style={{ fontSize: 12, color: "rgba(255,255,255,0.7)", fontWeight: 700, marginTop: 2 }}>{next.sub}</div>
+          <div style={{ fontSize: 14.5, color: "rgba(255,255,255,0.8)", fontWeight: 700, marginTop: 3 }}>{next.sub}</div>
         </motion.div>
 
         <motion.div initial={{ opacity: 0, y: 12 }} animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }} transition={{ duration: 0.2 }} style={{ marginTop: 18 }}>
           <button onClick={function () { if (ready) props.onContinue(); }}
-            style={Object.assign({}, bs(tense ? "linear-gradient(135deg,#f87171,#dc2626)" : "linear-gradient(135deg,#fde68a,#f59e0b)", tense ? "#fff" : "#111"), { fontSize: 15, padding: "12px 26px" })}>
+            style={button2(tense ? "red" : "gold", { fontSize: 18, padding: "14px 34px" })}>
             Start set {setNum + 1} →
           </button>
-          <div style={{ fontSize: 10, color: "rgba(255,255,255,0.75)", marginTop: 6, letterSpacing: 1.5 }}>TAP OR PRESS SPACE</div>
+          {!TOUCH && (<div style={{ fontSize: 12.5, fontWeight: 700, color: "rgba(255,255,255,0.75)", marginTop: 10 }}>or press Space</div>)}
         </motion.div>
       </div>
     </motion.div>,

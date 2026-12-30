@@ -207,7 +207,6 @@ export default function PowerBar(props) {
   var _finalOut = useState(false), finalOutDone = _finalOut[0], setFinalOutDone = _finalOut[1];
   var _reveal = useState(null), reveal = _reveal[0], setReveal = _reveal[1];
   var _joust = useState(null), joust = _joust[0], setJoust = _joust[1];
-  var _skip = useState(0), skip = _skip[0], setSkip = _skip[1];
   var _cont = useState(0), cont = _cont[0], setCont = _cont[1];
   var raf = useRef(null);
   var cursorRef = useRef(null);
@@ -416,8 +415,7 @@ export default function PowerBar(props) {
   /* Space / Enter drives every phase */
   var actRef = useRef(null);
   actRef.current = function () {
-    if (ph === "intro") setSkip(function (s) { return s + 1; });
-    else if (ph === "go") doStrike();
+    if (ph === "go") doStrike();
     else if (ph === "setbreak") setCont(function (c) { return c + 1; });
     else if (ph === "done") finish();
   };
@@ -530,8 +528,8 @@ export default function PowerBar(props) {
           you={{ name: youName, emoji: youEmoji, sub: props.youSub, palette: youPal }}
           foe={{ name: oppName, emoji: oppEmoji, sub: props.foeSub, palette: foePal }}
           roundLabel={props.roundLabel} tierName={props.tierName} tierColor={tierColor}
-          bestOf={bestOf} resumeSet={sets.length > 0 || myH.length > 0 ? setNum : null} scout={props.scout} coach={props.coach} isFinal={!!props.isFinal} isSlam={props.tier >= 5} isMasters={props.tier === 4} tier={props.tier} road={props.road} oppId={props.oppId} oppRank={props.oppRank}
-          skipSignal={skip} rooster={props.playerRooster} crowd={props.crowd} arena={arenaName(props.tier, props.cond, props.eventName || props.tierName)}
+          bestOf={bestOf} resumeSet={sets.length > 0 || myH.length > 0 ? setNum : null} scout={props.scout} isFinal={!!props.isFinal} isSlam={props.tier >= 5} isMasters={props.tier === 4} tier={props.tier} road={props.road} oppId={props.oppId} oppRank={props.oppRank}
+          rooster={props.playerRooster} crowd={props.crowd} arena={arenaName(props.tier, props.cond, props.eventName || props.tierName)}
           onDone={function () { setPh(sets.length > 0 && myH.length === 0 ? "setintro" : "go"); if (sets.length > 0 && myH.length === 0) setTimeout(function () { setPh("go"); }, 1100); }} />
       )}
       {ph === "setbreak" && lastSet && (

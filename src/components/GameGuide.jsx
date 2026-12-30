@@ -173,15 +173,15 @@ function body(id) {
         <span key="b">You choose when. It's marked <B>STEP DOWN</B> in the tournament list, with how many you have left.</span>,
         <span key="c">Rivals follow the same limit. A rival steps down only when she's worn (under {STEP_TIRED}% on either meter) or carrying an injury.</span>
       ]} />
-      <P>During a tournament, the header shows the tier, the round, best-of and the bracket path.</P>
+      <P>Between matches you're in <B>the riders' tent</B>: who's next, what a win is worth and who it leads to. <B>Draw</B> opens the whole draw, a tab for each round. In the Finals the same button shows the four groups.</P>
     </>);
 
     case "match": return (<>
       <H>The match elements</H>
       <P>Everything in the game that changes a match — lanes, gear, tiredness, training — changes one of these. The same little chips are used everywhere.</P>
       <Legend />
-      <H>1 · The scouting report</H>
-      <P>Before every match a "tale of the tape" compares you side by side: world rank, season points, her talent, every stat (green where you're stronger, red where she is), the difficulty, your head-to-head and her rooster. A red banner marks your arch-rival. Take your time, then tap <B>To the lanes!</B></P>
+      <H>1 · The riders' tent</H>
+      <P>Before every match the tent sets you side by side: gold zone, bar speed and fitness today (green where you're better, red where she is), the difficulty, how often you've met, and what each of you does best. A pink banner marks your arch-rival. <B>Her full report</B> has the rest: accuracy, gear, injuries, every stat and her rooster. Take your time, then tap <B>To the lanes</B>.</P>
       <H>2 · The opening</H>
       <P>The VS splash plays in full, then 3–2–1 and the announcer's <B>FIGHT!</B> Before a <B>final</B> (only a final) you first get a special build-up: the trophy, your road to the final, and your opponent revealed from the shadows.</P>
       <H>3 · Sets and strikes</H>
@@ -275,7 +275,7 @@ function body(id) {
         <span key="b">Everything else lasts a set number of tournaments (1, 2, 3 or 5). Each tournament you enter with it uses one, however many rounds you play.</span>,
         <span key="c">Prices follow the best tier you can enter: one tournament's worth costs about 3% of that tier's champion prize.</span>,
         <span key="d">Gear changes <B>your</B> bar only, never your opponent's. After each strike the breakdown shows its points as <B>Gear</B>.</span>,
-        <span key="r"><B>Rivals shop too</B>, with prize money they actually won: each picks the kit she thinks suits the lanes (the tour's best judge it well, lower ranks guess), keeps a reserve, orders made-to-measure kit when she can afford it, and books the physio or hires for the season when worn out. Her kit shows in the tale of the tape.</span>,
+        <span key="r"><B>Rivals shop too</B>, with prize money they actually won: each picks the kit she thinks suits the lanes (the tour's best judge it well, lower ranks guess), keeps a reserve, orders made-to-measure kit when she can afford it, and books the physio or hires for the season when worn out. Her kit shows in the her full report.</span>,
         <span key="e">Every item is <B>made for one or two kinds of lanes</B>, and its label says which. There it helps; in the wrong lanes it costs you; elsewhere it hardly matters. Between two equal riders, the right lance or saddle wins about 55–60 matches in 100, a little more for a very sharp shooter.</span>,
         <span key="m"><B>Made to measure:</B> once you can enter a Tour 500, the <B>Thursday Knitting Circle</B> takes orders (Mavis's shop → <B>Made to measure</B>). You choose the kind of lanes. The lance gives a bigger gold zone and more points on every strike; the saddle a slower bar that speeds up less. That's a step better than the shop's item in those lanes, and nothing at all in any other. Each lasts 3 tournaments and costs about 20% of a champion's prize per tournament: $276K apiece at Masters level.</span>
       ]} />
@@ -283,7 +283,7 @@ function body(id) {
     </>);
 
     case "fitness": return (<>
-      <P>You have <B>two fitness meters</B>, 0–100%: 👵 the granny's and 🐓 the rooster's. They're on Home (Condition), in the Get ready screen, in the match header and in the tale of the tape (hers too).</P>
+      <P>You have <B>two fitness meters</B>, 0–100%: 👵 the granny's and 🐓 the rooster's. They're on Home (Condition), in the Get ready screen, in the match header and in the riders' tent (hers too).</P>
       <List items={[
         <span key="a"><B>Every match tires both of you:</B> −3.4% granny and −4% rooster for every set you ride, so a three-set match tires you more than a two-set one, and a long tournament more than a short one. A deep run leaves you tired in the later rounds — and so is the rider who got there with you.</span>,
         <span key="b"><B>A tired granny:</B> the gold zone gets narrower (up to −4% at 0) and misses score less (up to −10). The strike breakdown shows it as <B>Tired</B>.</span>,

@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { TOTAL_EVENTS, champTotal, TIERS } from "../models/constants";
 import { C, card2, title2, cap2, button2, money, BODY, HEAD } from "../ui/theme";
 import Icon, { IconTile } from "./Icons";
-import { LiveRider } from "./introKit";
+import { LiveRider, ArenaPic } from "./introKit";
 import { Face, PLAYER_PALETTE, paletteFor, withKit } from "./Rider";
 import { arenaName } from "./artSprites";
 import { fitOf, fitColor, fitWord } from "../engine/fitness";
@@ -33,15 +33,12 @@ export function Row(props) {
 /* ── the scene ── the ground of the week, painted, with her standing on it. A tap opens her profile */
 var SCENE_H = 268;
 function Scene(props) {
-  var S = props.S, G = props.arena, pic = { position: "absolute", left: 0, width: "100%", maxWidth: "none", display: "block" };
+  var S = props.S, G = props.arena;
   var glass = { display: "inline-flex", alignItems: "center", gap: 5, height: 34, padding: "0 11px", borderRadius: 999, border: "none", background: "rgba(28,18,8,0.74)", color: "#fffbeb", fontFamily: HEAD, fontWeight: 600, fontSize: 15 };
   return (
     <div style={{ position: "relative", height: SCENE_H, margin: "-10px -10px 0", overflow: "hidden", background: "#6b4a2a" }}>
-      {/* the pictures are 1.25 wide to 1 high, their lane from half way down; shown a little lower so the stands get the room */}
-      <div aria-hidden style={{ position: "absolute", left: "-6%", width: "112%", top: -84, aspectRatio: "1.25" }}>
-        {G && G.full && (<img src={"/art/grounds/" + G.full + ".webp"} alt="" style={Object.assign({}, pic, { top: 0, height: "100%" })} />)}
-        {G && !G.full && (<><img src={"/art/grounds/" + G.lane + ".webp"} alt="" style={Object.assign({}, pic, { top: "50%", height: "55%" })} /><img src={"/art/grounds/" + G.backdrop + ".webp"} alt="" style={Object.assign({}, pic, { top: 0, height: "100%" })} /></>)}
-      </div>
+      {/* shown a little lower so the stands get the room */}
+      <ArenaPic arena={G} top={-84} />
       <div aria-hidden style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(28,18,8,0.55) 0,rgba(28,18,8,0) 38%)" }} />
       <button onClick={props.onProfile} aria-label={"Profile of " + S.pName} style={{ position: "absolute", inset: 0, border: "none", background: "none", cursor: "pointer", padding: 0 }}>
         <span style={{ position: "absolute", left: "50%", bottom: 26, marginLeft: -110, width: 220, display: "block" }}><LiveRider palette={withKit(PLAYER_PALETTE, S.player.kit)} width={220} /></span>

@@ -1,5 +1,5 @@
 /* ═══ Lanes ═══ What the lanes look like and do, at a glance: a little picture of the ground (the same look the
-   arena takes on), the name, and the effect chips. Used in the tournament list, Get ready and the tale of the tape. */
+   arena takes on), the name, and the effect chips. Used in the tournament list, Get ready and the riders' tent. */
 
 import { CONDITIONS } from "../engine/events";
 import { effectsOf, EffectList } from "./Effect";

@@ -8,8 +8,8 @@ import { isMusicOn, setMusicOn, loadOpening } from "./music";
 import { getStudioMode, setStudioMode } from "./engine/commentary";
 import { isAdsOn, setAdsOn, shouldShowAdOnTab, nextAd } from "./engine/ads";
 import AdPopup from "./components/AdPopup";
-import { W, CSS, EMO, TIERS, RN5, RN6, HN, HC, HI, TOTAL_EVENTS, FINALS_BO, STATS, STAT_GROUPS, screenAnim, ptsLadder, champTotal } from "./models/constants";
-import { sh, bs, nW, pRankOf, getRanked, getARanked, trainCost, weeklyTP, trainPts, spreadPts, retrainAtNewPrices } from "./models/formulas";
+import { W, CSS, EMO, TIERS, RN5, RN6, TOTAL_EVENTS, FINALS_BO, STATS, STAT_GROUPS, screenAnim, ptsLadder, champTotal } from "./models/constants";
+import { sh, nW, pRankOf, getRanked, getARanked, trainCost, weeklyTP, trainPts, spreadPts, retrainAtNewPrices } from "./models/formulas";
 import { sSet, sGet, stamp, pickNewest, queueCloudSave, cancelCloudSave } from "./engine/persistence";
 import { pack, unpack } from "./engine/codec";
 import { addHands, simMatch, handsTalent, riderBar, BASE } from "./engine/joust";
@@ -44,6 +44,7 @@ import { BY_ID as GEAR_ID, kitFx, fxLines } from "./engine/gear";
 import BottomNav, { NAV_HEIGHT } from "./components/BottomNav";
 import MatchHeader from "./components/MatchHeader";
 import ScoutSheet from "./components/ScoutSheet";
+import TourneyRoom, { TourneyEnd, FinalsEnd, GroupsSheet, GroupTable, Knockout } from "./components/TourneyRoom";
 import { Rider, Face, PLAYER_PALETTE, paletteFor, setPlayerLook, LookPicker, lookPalette } from "./components/Rider";
 import { arenaName } from "./components/artSprites";
 import { roosterName, trait, standing } from "./models/persona";
@@ -143,7 +144,7 @@ function hofCandidates(S) {
   return out.filter(function (x) { return x.candidate; }).sort(function (a, b) { return b.pts - a.pts; }).slice(0, 8);
 }
 function kitIcons(k) { return k && (k.lance !== "broom" || k.saddle !== "teacosy") ? (GEAR_ID[k.lance].icon + GEAR_ID[k.saddle].icon) : null; }
-/* A rider's lance and saddle for the tale of the tape: names, and what they do in today's lanes */
+/* A rider's lance and saddle for her full report: names, and what they do in today's lanes */
 function kitCard(k, cond) {
   var l = GEAR_ID[(k && k.lance) || "broom"] || GEAR_ID.broom, s = GEAR_ID[(k && k.saddle) || "teacosy"] || GEAR_ID.teacosy;
   return { lance: l.icon + " " + l.name, saddle: s.icon + " " + s.name, fx: fxLines(kitFx({ lance: l.id, saddle: s.id }, cond)) };
@@ -191,6 +192,14 @@ function eventGaps(S, ev) { var byId = {}; S.npcs.forEach(function (n) { byId[n.
 
 /* Finals matches a rider has already ridden (for her tiredness) */
 function finalsRidden(f, id) { var n = 0; (f.gm || []).concat(f.semis || []).forEach(function (m) { if (m && m.w && ((m.a && m.a.id === id) || (m.b && m.b.id === id))) n++; }); return n; }
+
+var SHORT_RN = { "Round of 64": "R64", "Round of 32": "R32", "Round of 16": "R16", "Quarterfinals": "QF", "Semifinals": "SF", "Final": "Final" };
+/* The injury picked up in the last match, in words */
+function newHurt(S) { var id = S.player.newInj, x = id && (S.player.inj || []).filter(function (i) { return i.id === id; })[0]; return x ? injuryText(x) : null; }
+/* A match whose last set is ridden (the app closed before its result was shown): straight to the result, no tent */
+function settled(m, bo) { var need = Math.ceil((bo || 3) / 2), w = ((m && m.sets) || []).filter(function (x) { return x.won; }).length; return !!m && (w >= need || (m.sets || []).length - w >= need); }
+/* The set a half-ridden match picks up from, or null for a fresh one */
+function resumeSet(m) { return m && ((m.sets || []).length || (m.my || []).length) ? (m.sets || []).length + 1 : null; }
 
 function buildScout(S, o, oRank, d, me) {
   var mine = effTr(S.player), hers = effTr(o), cond = (me && me.cond) || "classic";
@@ -311,6 +320,7 @@ export default function Arena(props) {
   var _fam = useState(false), showFamily = _fam[0], setShowFamily = _fam[1]; /* the family wall and the Hall of Fame */
   var _weekView = useState(null), weekView = _weekView[0], setWeekView = _weekView[1]; /* { s, c }: every event of a past week */
   var _treeView = useState(null), treeView = _treeView[0], setTreeView = _treeView[1]; /* { s, c, idx, focus }: one past draw */
+  var _riding = useState(null), riding = _riding[0], setRiding = _riding[1]; /* the match you left the tent for; any other match starts in the tent */
   var _showScout = useState(false), showScout = _showScout[0], setShowScout = _showScout[1];
   var _reader = useState(null), reader = _reader[0], setReader = _reader[1]; /* opened over Home: "paper" | "knitter" | "crowd" */
   var _paper = useState(null), paper = _paper[0], setPaper = _paper[1];
@@ -567,7 +577,7 @@ export default function Arena(props) {
       if (xtra && xtra.hands && xtra.hands.length) pAfter.hm = xtra.hands.reduce(addHands, S.player.hm || null); /* your hands, measured */
       var fNow = afterSets(fitOf(S.player), setsOf(setScore)); /* every set you rode tires you */
       putFit(pAfter, fNow);
-      var hurt = rollInjury(fNow); if (hurt) { pAfter.inj = addInjury(S.player.inj, hurt); pAfter.newInj = hurt.id; }
+      var hurt = rollInjury(fNow); if (hurt) { pAfter.inj = addInjury(S.player.inj, hurt); pAfter.newInj = hurt.id; } else delete pAfter.newInj; /* "Ouch!" is news once */
       save(Object.assign({}, S, { player: pAfter }));
     }
     if (r.done && won) {
@@ -999,7 +1009,7 @@ export default function Arena(props) {
     else if (st.phase==="final") { m=st.final; opp=m.a.isP?m.b:m.a; winner=won?(m.a.isP?m.a:m.b):(m.a.isP?m.b:m.a); m.w=winner; st.champ=winner;
       if(S1){ var pb=Object.assign({},S1.player.best||{}); pb.finals=(pb.finals||0)+1; save(Object.assign({},S1,{player:Object.assign({},S1.player,{best:pb}),champs:(S1.champs||[]).concat([{name:winner.isP?S.pName:winner.name,s:S.sNum,isP:winner.isP}])})); }
     }
-    st.log=st.log.concat([{phase:st.phase,opp:(opp&&opp.name)||"?",won:won,oppRank:(opp&&rankMap(S)[opp.id])||null,sc:setScore||null}]); st.pending=null; advF(st); setFS(st);
+    st.log=st.log.concat([{phase:st.phase,opp:(opp&&opp.name)||"?",oppId:(opp&&opp.id)||0,won:won,oppRank:(opp&&rankMap(S)[opp.id])||null,sc:setScore||null}]); st.pending=null; advF(st); setFS(st);
   }
 
   /* ─── Prize money ─── */
@@ -1502,23 +1512,31 @@ export default function Arena(props) {
     var oppRank = 0; if (opp) { for (var oi = 0; oi < ranked.length; oi++) if (ranked[oi].id===opp.id){oppRank=oi+1;break;} }
     var matchDiff = roundDiff(ts.tierIdx, ts.round);
     var scoutT = opp ? Object.assign(buildScout(S, Object.assign({}, opp, { _fit: afterMatches(fitOf(opp), ts.round, tier.bo), _kit: kitOfNpc(S, opp, ts.cond, ts.tierIdx, rankMap(S)[opp.id]), _love: crowdLove(opp, rankMap(S)[opp.id]) }), oppRank, matchDiff, { cond: ts.cond, gear: ts.gear || null }), { cond: ts.cond || "classic", gaps: gapsVs(S, [opp]) }) : null;
+    /* the tent between matches: whoever the next round could bring, and the biggest name already gone from this draw */
+    var rkMap = rankMap(S), arena = arenaName(ts.tierIdx, ts.cond, ts.eventName || tier.name), matchKey = "t-" + ts.round, inTent = !!(pm && ts.alive && opp && !opening && riding !== matchKey && !settled(ts.match, tier.bo));
+    var hurtNow = newHurt(S), lad = ptsLadder(ts.tierIdx, ts.ptsMul || 1), champF = ts.bracket[tier.rounds-1] && ts.bracket[tier.rounds-1][0], champNow = champF && champF.w;
+    var road = rNames.map(function(n, i){ var l = ts.log[i]; return { label: SHORT_RN[n], pts: lad[i].pts, state: l ? (l.won ? "won" : "lost") : !ts.done && i === ts.round ? "now" : "" }; });
+    var side = pm && ts.bracket[ts.round][ts.pending % 2 ? ts.pending - 1 : ts.pending + 1];
+    var nextUp = pm && side && side.a && side.b ? (side.w ? (<span>Next would be <b style={{color:C.text}}>{sh(side.w.name)}</b> (#{rkMap[side.w.id]}).</span>) : (<span>Next would be <b style={{color:C.text}}>{sh(side.a.name)}</b> (#{rkMap[side.a.id]}) or <b style={{color:C.text}}>{sh(side.b.name)}</b> (#{rkMap[side.b.id]}).</span>)) : null;
+    var fallen = null; ts.bracket.forEach(function(rd, ri){ (rd || []).forEach(function(m){ if (!m.w || !m.a || !m.b || m.a.isP || m.b.isP) return; var l = m.w.id === m.a.id ? m.b : m.a, r = rkMap[l.id]; if (r < rkMap[m.w.id] && (!fallen || r < fallen.r)) fallen = { r: r, l: l, w: m.w, round: rNames[ri] }; }); });
+    var drawNews = fallen ? { face: (<Face palette={paletteFor(fallen.l.id, fallen.r)} size={42} />), title: sh(fallen.l.name) + " (#" + fallen.r + ") is out", text: sh(fallen.w.name) + " (#" + rkMap[fallen.w.id] + ") beat her in the " + fallen.round + "." } : null;
     return (
       <motion.div key="tourney" {...screenAnim} style={Object.assign({}, W, { background: C.page })}>
         <style dangerouslySetInnerHTML={{__html:CSS}} />
         {confetti && (<Confetti />)}
         {histLayer()}
         {showHelp && (<HelpScreen S={S} onClose={function(){setHelp(false)}} />)}
-        {showBracket && (<BracketView ts={ts} playerName={S.pName} onClose={function(){setShowBracket(false)}} />)}
+        {showBracket && (<BracketView ts={ts} ranks={rkMap} playerName={S.pName} onClose={function(){setShowBracket(false)}} />)}
         {showScout && scoutT && pm && ts.alive && (<ScoutSheet scout={scoutT} onClose={function(){setShowScout(false)}} />)}
         <div style={{maxWidth:520,margin:"0 auto",textAlign:"left"}}>
-        <MatchHeader tierName={ts.eventName || tier.name} cond={ts.cond} gear={ts.gear || null} fit={fitOf(S.player)} fitStart={ts.fitStart || null} injured={(S.player.inj || []).length > 0} tierColor={tier.col} roundLabel={ts.done ? (ts.alive ? "Champion" : "Tournament over") : rNames[Math.min(ts.round,tier.rounds-1)]}
-          bestOf={tier.bo || 3} rounds={rNames} ladder={ptsLadder(ts.tierIdx, ts.ptsMul || 1)} roundIdx={ts.done ? (ts.alive ? tier.rounds : -1) : ts.round}
-          onScout={pm && ts.alive && opp ? function(){ setShowScout(true); } : null}
-          onBracket={function(){ setShowBracket(true); }} onHelp={function(){ setHelp(true); }} />
-        {S.player.newInj && (S.player.inj || []).some(function(x){ return x.id === S.player.newInj; }) && (<div style={{ margin: "0 0 8px", padding: "7px 10px", borderRadius: 12, background: "#fef2f2", border: "2px solid #fca5a5", fontSize: 12.5, fontWeight: 900, color: C.redInk, fontFamily: FONT }}>🩹 Ouch! {injuryText((S.player.inj || []).filter(function(x){ return x.id === S.player.newInj; })[0])}</div>)}
+        {inTent && (<TourneyRoom title={ts.eventName || tier.name} round={rNames[ts.round]} bestOf={tier.bo || 3} arena={arena} you={{ name: S.pName, kit: ts.gear || null }} scout={scoutT} cond={ts.cond} coach={tipOn("match")} hurt={hurtNow}
+          isFinal={ts.round >= tier.rounds-1} resume={resumeSet(ts.match)} road={road} prizeTitle={ts.round >= tier.rounds-1 ? "Win this and it's yours" : "Win this and you're in the " + rNames[ts.round+1]}
+          prize={{ pts: Math.round(tier.pts[ts.round] * (ts.ptsMul || 1)), money: Math.round(((tier.money||[])[ts.round]||0) * (ts.moneyMul || 1)) }} next={nextUp} news={drawNews}
+          busy={showBracket || showScout || showHelp} onDraw={function(){ setShowBracket(true); }} onReport={function(){ setShowScout(true); }} onHelp={function(){ setHelp(true); }} onGo={function(){ setRiding(matchKey); }} />)}
+        {pm && ts.alive && opp && !opening && !inTent && (<MatchHeader tierName={ts.eventName || tier.name} fit={fitOf(S.player)} injured={(S.player.inj || []).length > 0} roundLabel={rNames[ts.round]} bestOf={tier.bo || 3} rounds={rNames} roundIdx={ts.round} />)}
 
         {openingShow}
-        {pm && ts.alive && opp && !opening && (
+        {pm && ts.alive && opp && !opening && !inTent && (
           <div>
             <PowerBar key={"t-"+ts.round} tier={ts.tierIdx} cond={ts.cond} crowd={crowdFill(ts.tierIdx, ts.round, tier.rounds)} gear={ts.gear || null} fit={fitOf(S.player)} oppFit={afterMatches(fitOf(opp), ts.round, tier.bo)} oppGear={kitOfNpc(S, opp, ts.cond, ts.tierIdx, rankMap(S)[opp.id])} eventName={ts.eventName} road={ts.log.filter(function(m){ return m.won; }).map(function(m){ return { name: sh(m.opp), id: m.oppId, round: m.round, rank: m.oppRank || null, sc: m.sc || null }; })} coach={tipOn("match")} scout={scoutT} onDone={onTR} oppSkill={opp.skill||50} myTalent={handsTalent(S.player.hm) || 50} diff={roundDiff(ts.tierIdx, ts.round)} tr={effTr(S.player)} otr={effTr(opp)} playerName={S.pName} playerEmoji="⚔️" oppName={sh(opp.name)} oppEmoji={opp.emoji||"👤"} oppId={opp.id} oppRank={oppRank} myRank={pRank} fans={fansOf(S.player)} oppFans={crowdLove(opp, oppRank)} tierColor={tier.col} roundLabel={rNames[ts.round]}
               h2h={(function(){ var m = (S.player.h2h && S.player.h2h[opp.id]) || []; return { w: m.filter(function(x){return x.w;}).length, l: m.filter(function(x){return !x.w;}).length, last: m.length ? !!m[m.length-1].w : null }; })()}
@@ -1532,20 +1550,9 @@ export default function Arena(props) {
               onProgress={function(p){ setTS(function(prev){ return prev ? Object.assign({}, prev, { match: p }) : prev; }); }} />
           </div>
         )}
-        {ts.done && (function(){
-          var earned = ts.log.reduce(function(a,m){return a+m.pts},0);
-          var moneyE = 0; for (var mi=0; mi<ts.log.length; mi++) { if (ts.log[mi].won && tier.money) moneyE += (tier.money[mi]||0); }
-          var def = (S.player.def && S.player.def[S.calIdx]) || 0, net = earned - def;
-          return (
-            <div style={card({textAlign:"center",padding:"16px 14px",marginBottom:8})}>
-              <div style={display(24, ts.alive ? C.goldInk : C.text)}>{ts.alive ? "🏆 " + tier.name + " Champion!" : "Tournament complete"}</div>
-              <div style={{color:C.textSoft,fontSize:14,marginTop:6,fontWeight:700}}>{ts.log.filter(function(m){return m.won}).length} won · {ts.log.filter(function(m){return !m.won}).length} lost · <b style={{color:C.text}}>{earned.toLocaleString()} pts</b>{moneyE > 0 && (<b style={{color:C.greenInk}}> · +{money(moneyE)}</b>)}</div>
-              {def > 0 && (<div style={{fontSize:13,marginTop:4,fontWeight:700,color:C.textSoft}}>Defending {def} from last season → <b style={{color:net>=0?C.greenInk:C.redInk}}>net {net>=0?"+"+net:net}</b></div>)}
-              <button onClick={finishT} style={button("gold",{marginTop:12,width:"100%"})}>Back to the tour →</button>
-            </div>
-          );
-        })()}
-        {ts.log.length>0&&(<div style={card({padding:"8px 10px"})}><div style={Object.assign(label(C.textSoft),{marginBottom:4})}>Match log</div>{ts.log.map(function(m,i){return(<div key={i} style={{display:"flex",justifyContent:"space-between",padding:"3px 2px",fontSize:14,fontWeight:800,color:m.won?C.greenInk:C.redInk,borderTop:i?"1px dashed "+C.line:"none"}}><span>{m.won?"W":"L"} · {m.round} vs {sh(m.opp)}</span><span>+{m.pts}</span></div>);})}</div>)}
+        {ts.done && (<TourneyEnd title={ts.eventName || tier.name} arena={arena} you={{ name: S.pName, kit: ts.gear || null }} won={!!ts.alive} outIn={(ts.log[ts.log.length-1] || {}).round || ""} log={ts.log} hurt={hurtNow}
+          pts={ts.log.reduce(function(a,m){return a+m.pts},0)} money={prizeFor(ts.tierIdx, ts.log.length, ts.moneyMul)} def={(S.player.def && S.player.def[S.calIdx]) || 0} champ={champNow && !champNow.isP ? { id: champNow.id, name: champNow.name, rank: rkMap[champNow.id] } : null}
+          road={road} busy={showBracket} onDraw={function(){ setShowBracket(true); }} onDone={function(){ finishT(); }} />)}
         </div>
       </motion.div>
     );
@@ -1554,54 +1561,28 @@ export default function Arena(props) {
   /* ─── FINALS ─── */
   if (scr === "finals" && fs) {
     var fpm=null,fopp=null; if(fs.pending!=null&&!fs.champ){if(fs.phase==="groups")fpm=fs.gm[fs.pending];else if(fs.phase==="semis")fpm=fs.semis[fs.pending];else if(fs.phase==="final")fpm=fs.final;if(fpm)fopp=fpm.a.isP?fpm.b:fpm.a;} var pQ=false;for(var hi=0;hi<fs.houses.length;hi++)for(var pi=0;pi<fs.houses[hi].length;pi++)if(fs.houses[hi][pi].isP)pQ=true;
+    var rkF = rankMap(S);
     return (
-      <motion.div key="finals" {...screenAnim} style={W}>
+      <motion.div key="finals" {...screenAnim} style={Object.assign({}, W, { background: C.page })}>
         {gala && (<SeasonGala S={S} champ={gala.champ} runnerUp={gala.runnerUp} champRank={gala.champRank} awards={gala.awards} you={gala.you} hall={gala.hall} goal={gala.goal} farewell={gala.farewell} retire={gala.retire} pName={S.pName} onDone={finishGala} />)}
         <style dangerouslySetInnerHTML={{__html:CSS}} />
-        <div style={{textAlign:"center",marginBottom:8,position:"relative"}}>
-          <div style={{fontSize:15,fontWeight:900,letterSpacing:3,background:"linear-gradient(90deg,#ef4444,#f59e0b,#22c55e,#3b82f6,#a855f7)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>SEASON {S.sNum} FINALS</div>
-          <div style={{fontSize:14,color:"#475569",marginTop:2}}>{fs.champ?"Champion Crowned":fs.phase==="groups"?"Group Stage":fs.phase==="semis"?"Semifinals":"World Championship"}</div>
-          {!fs.champ && fpm && (<button onClick={function(){ setShowGroups(true); }} style={{position:"absolute",top:0,right:6,background:"#ffffff",border:"1.5px solid "+C.line,borderRadius:16,padding:"4px 10px",fontSize:11,fontWeight:900,color:C.text,letterSpacing:0.5,cursor:"pointer",boxShadow:"0 1px 2px rgba(0,0,0,0.06)"}}>📊 Standings</button>)}
-        </div>
-        {showGroups && (
-          <div onClick={function(){ setShowGroups(false); }} style={{position:"fixed",inset:0,zIndex:1500,background:"rgba(15,23,42,0.68)",display:"flex",alignItems:"center",justifyContent:"center",padding:14}}>
-            <div onClick={function(e){ e.stopPropagation(); }} style={{background:"#fff",borderRadius:12,padding:16,maxWidth:560,width:"100%",maxHeight:"88vh",overflow:"auto",boxShadow:"0 24px 60px rgba(0,0,0,0.4)"}}>
-              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
-                <div style={{fontSize:16,fontWeight:900,color:C.text,letterSpacing:1}}>GROUP STANDINGS</div>
-                <button onClick={function(){ setShowGroups(false); }} style={{border:"none",background:"transparent",fontSize:22,fontWeight:700,color:C.textSoft,cursor:"pointer",padding:"0 6px",lineHeight:1}}>×</button>
-              </div>
-              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
-                {fs.houses.map(function(h,hi){
-                  return (<div key={hi} style={{background:"#f8fafc",borderRadius:8,padding:10,border:"1.5px solid "+HC[hi]+"55"}}>
-                    <div style={{fontSize:14,fontWeight:900,color:HC[hi],marginBottom:6,letterSpacing:0.5}}>{HI[hi]} {HN[hi]}</div>
-                    {h.slice().sort(function(a,b){ return (b.gP||0)-(a.gP||0); }).map(function(p){
-                      return (<div key={p.id} style={{display:"flex",justifyContent:"space-between",fontSize:13,padding:"3px 4px",background:p.isP?"rgba(250,204,21,0.15)":"transparent",borderRadius:4,color:p.isP?"#b45309":"#334155",fontWeight:p.isP?700:400,marginBottom:2}}>
-                        <span style={{maxWidth:90,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.isP?"You":sh(p.name)}</span>
-                        <span style={{fontWeight:700}}>{(p.gW||0)}W-{(p.gL||0)}L</span>
-                      </div>);
-                    })}
-                  </div>);
-                })}
-              </div>
-              {fs.semis && fs.semis.length>0 && (
-                <div style={{marginTop:14,background:"#fff7ed",borderRadius:8,padding:10,border:"1.5px solid #fed7aa"}}>
-                  <div style={{fontSize:13,fontWeight:900,color:"#b45309",marginBottom:6,letterSpacing:0.5}}>SEMIFINALS</div>
-                  {fs.semis.map(function(m,i){ return (<div key={i} style={{fontSize:13,color:"#334155",padding:"3px 0",display:"flex",justifyContent:"space-between"}}><span>{m.a.isP?"You":sh(m.a.name)} vs {m.b.isP?"You":sh(m.b.name)}</span><span style={{color:m.w?"#16a34a":"#94a3b8",fontWeight:700}}>{m.w?(m.w.isP?"You!":sh(m.w.name)):"—"}</span></div>); })}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-        {fs.champ&&(<div style={{textAlign:"center",padding:16}}><div style={{fontSize:48}}>👑</div><div style={{fontSize:20,fontWeight:900,color:"#b45309",letterSpacing:3,animation:"cg 2s ease infinite"}}>{fs.champ.isP?"YOU ARE WORLD CHAMPION!":"WORLD CHAMPION"}</div>{!fs.champ.isP&&(<div style={{fontSize:15,color:"#475569",marginTop:4}}>{fs.champ.emoji} {fs.champ.name}</div>)}<button onClick={openGala} style={Object.assign({},bs("linear-gradient(135deg,#facc15,#f59e0b)","#000"),{marginTop:14})}>🎩 To the Season Gala</button></div>)}
+        {showHelp && (<HelpScreen S={S} onClose={function(){setHelp(false)}} />)}
+        {showGroups && (<GroupsSheet fs={fs} ranks={rkF} playerName={S.pName} onClose={function(){ setShowGroups(false); }} />)}
+        {fs.champ && !gala && (<div style={{maxWidth:520,margin:"0 auto"}}><FinalsEnd season={S.sNum} arena={arenaName(6)} fs={fs} you={{ name: S.pName, kit: null }} ranks={rkF} qualified={pQ} onDone={openGala} /></div>)}
         {openingShow}
         {fpm&&fopp&&!fs.champ&&!opening&&(function(){
-          var fRank = 0; for (var fri = 0; fri < ranked.length; fri++) if (ranked[fri].id === fopp.id) { fRank = fri + 1; break; }
-          var scoutF = buildScout(S, fopp, fRank, fs.phase==="final"?5:fs.phase==="semis"?4:3);
+          var fRank = rkF[fopp.id] || 0, stage = fs.phase==="final" ? 2 : fs.phase==="semis" ? 1 : 0, stageName = ["Group stage","Semifinal","World Final"][stage], fKey = "f-"+fs.phase+"-"+fopp.id;
+          var scoutF = buildScout(S, Object.assign({}, fopp, { _fit: afterMatches(fitOf(fopp), finalsRidden(fs, fopp.id), FINALS_BO) }), fRank, 3 + stage), hi = fpm.hi, wins = (fs.log || []).filter(function(m){ return m.phase === "groups"; });
+          var tent = riding !== fKey && !settled(fs.match, FINALS_BO), other = fs.phase === "semis" ? fs.semis[1 - fs.pending] : null;
           return (<div style={{maxWidth:520,margin:"0 auto 6px",textAlign:"left"}}>
           {showScout && (<ScoutSheet scout={scoutF} onClose={function(){setShowScout(false)}} />)}
-          <MatchHeader tierName={"Season " + S.sNum + " Finals"} tierColor="#a855f7" roundLabel={fs.phase==="final"?"World Final":fs.phase==="semis"?"Semifinal":"Group Stage"}
-            bestOf={FINALS_BO} rounds={["Group Stage","Semifinal","World Final"]} roundIdx={fs.phase==="final"?2:fs.phase==="semis"?1:0}
-            onScout={function(){ setShowScout(true); }} onHelp={function(){ setHelp(true); }} />
+          {tent && (<TourneyRoom title={"Season " + S.sNum + " Finals"} round={stage ? stageName : "Group match " + (wins.length + 1) + " of 3"} bestOf={FINALS_BO} arena={arenaName(6)} you={{ name: S.pName, kit: null }} scout={scoutF} hurt={newHurt(S)} isFinal={stage === 2} resume={resumeSet(fs.match)}
+            group={stage === 0 ? (<GroupTable i={hi} house={fs.houses[hi]} ranks={rkF} playerName={S.pName} />) : (<Knockout fs={fs} ranks={rkF} playerName={S.pName} />)}
+            prizeTitle={["Top of the group goes through","Win this and you're in the World Final","Win this and you're world champion"][stage]} road={["Groups","Semifinal","World Final"].map(function(l, i){ return { label: l, state: i < stage ? "won" : i === stage ? "now" : "" }; })}
+            next={stage === 0 ? "Three matches each, and only the winner of every group rides on." : other ? (other.w ? (<span>In the final: <b style={{color:C.text}}>{sh(other.w.name)}</b> (#{rkF[other.w.id]}).</span>) : (<span>In the final: <b style={{color:C.text}}>{sh(other.a.name)}</b> or <b style={{color:C.text}}>{sh(other.b.name)}</b>.</span>)) : null}
+            busy={showGroups || showScout || showHelp} onDraw={function(){ setShowGroups(true); }} onReport={function(){ setShowScout(true); }} onHelp={function(){ setHelp(true); }} onGo={function(){ setRiding(fKey); }} />)}
+          {!tent && (<>
+          <MatchHeader tierName={"Season " + S.sNum + " Finals"} fit={fitOf(S.player)} injured={(S.player.inj || []).length > 0} roundLabel={stageName} bestOf={FINALS_BO} rounds={["Groups","Semifinal","World Final"]} roundIdx={stage} />
           <PowerBar key={"f-"+fs.phase+"-"+fopp.id} tier={6} crowd={1} road={(fs.log||[]).filter(function(m){ return m.won; }).map(function(m){ return { name: sh(m.opp), round: m.phase === "groups" ? "Groups" : "Semifinal", rank: m.oppRank || null, sc: m.sc || null }; })} scout={scoutF} onDone={onFR} oppSkill={fopp.skill||60} myTalent={handsTalent(S.player.hm) || 50} diff={fs.phase==="final"?5:fs.phase==="semis"?4:3} tr={effTr(S.player)} otr={effTr(fopp)} fit={fitOf(S.player)} oppFit={afterMatches(fitOf(fopp), finalsRidden(fs, fopp.id), FINALS_BO)} playerName={S.pName} playerEmoji="⚔️" oppName={sh(fopp.name)} oppEmoji={fopp.emoji||"👤"} oppId={fopp.id} oppRank={fRank} myRank={pRank} fans={fansOf(S.player)} oppFans={crowdLove(fopp, fRank)} tierColor={fs.phase==="final"?"#b45309":"#8b5cf6"} roundLabel={fs.phase==="final"?"World Final":fs.phase==="semis"?"Semifinal":"Group Stage"}
           h2h={(function(){ var m = (S.player.h2h && S.player.h2h[fopp.id]) || []; return { w: m.filter(function(x){return x.w;}).length, l: m.filter(function(x){return !x.w;}).length, last: m.length ? !!m[m.length-1].w : null }; })()}
           oppCareer={fopp.best || {}} playerCareer={S.player.best || {}}
@@ -1609,11 +1590,8 @@ export default function Arena(props) {
           tierName={"Season "+S.sNum+" Finals"} youSub={"World #"+pRank} foeSub={talentLabel(fopp.skill)}
           isFinal={fs.phase==="final"} nextLabel={fs.phase==="semis"?"World Final":null} eliminated={fs.phase!=="groups"}
           bestOf={FINALS_BO} initialProgress={fs.match}
-          onProgress={function(p){ setFS(function(prev){ return prev ? Object.assign({}, prev, { match: p }) : prev; }); }} /></div>);
+          onProgress={function(p){ setFS(function(prev){ return prev ? Object.assign({}, prev, { match: p }) : prev; }); }} /></>)}</div>);
         })()}
-        {!fs.champ&&(<div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:4,marginBottom:6}}>{fs.houses.map(function(h,hi){return(<div key={hi} style={{background:"#ffffff",borderRadius:6,padding:5,border:"1px solid "+HC[hi]+"33"}}><div style={{fontSize:14,fontWeight:700,color:HC[hi],marginBottom:2}}>{HI[hi]} {HN[hi]}</div>{h.slice().sort(function(a,b){return(b.gP||0)-(a.gP||0)}).map(function(p){return(<div key={p.id} style={{display:"flex",justifyContent:"space-between",fontSize:13,padding:"1px 3px",background:p.isP?"rgba(250,204,21,0.06)":"transparent",borderRadius:2,color:p.isP?"#b45309":"#334155"}}><span style={{maxWidth:60,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.isP?"You":sh(p.name)}</span><span style={{fontWeight:600}}>{(p.gW||0)}W-{(p.gL||0)}L</span></div>);})}</div>);})}</div>)}
-        {!fs.champ&&fs.semis.length>0&&(<div style={{background:"#ffffff",borderRadius:6,padding:6,marginBottom:6}}><div style={{fontSize:14,color:"#b45309",fontWeight:700,marginBottom:3}}>Semifinals</div>{fs.semis.map(function(m,i){return(<div key={i} style={{fontSize:14,color:"#334155",padding:"2px 0",display:"flex",justifyContent:"space-between"}}><span>{m.a.isP?"You":sh(m.a.name)} vs {m.b.isP?"You":sh(m.b.name)}</span><span style={{color:m.w?"#22c55e":"#64748b",fontWeight:600}}>{m.w?(m.w.isP?"You!":sh(m.w.name)):"—"}</span></div>);})}</div>)}
-        {!pQ&&!fs.champ&&(<div style={{textAlign:"center",padding:10,background:"rgba(239,68,68,0.05)",borderRadius:8}}><div style={{color:"#ef4444",fontWeight:700,fontSize:14}}>You didn't qualify</div></div>)}
       </motion.div>
     );
   }

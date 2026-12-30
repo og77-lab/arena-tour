@@ -3,7 +3,7 @@
 import { createPortal } from "react-dom";
 import Icon, { StatIcon } from "./Icons";
 import { motion } from "framer-motion";
-import { C, FONT, display, label, card } from "../ui/theme";
+import { C, FONT, display, label, card, title2 } from "../ui/theme";
 import { Rider } from "./Rider";
 
 /* scout: { name, emoji, palette, rank, talent, pts, h2h:{w,l}, stats:[{icon,label,what,you,foe}], diff:{label,col,what} } */
@@ -27,7 +27,7 @@ export function ScoutStatRow(props) {
         </div>
         <span style={{ fontSize: 12, fontWeight: 900, color: C.textSoft }}>{s.foe}</span>
       </div>
-      <div style={{ fontSize: 11, color: C.textMuted, marginTop: 2, fontWeight: 600 }}>{s.what}</div>
+      <div style={{ fontSize: 12.5, color: C.textMuted, marginTop: 2, fontWeight: 600 }}>{s.what}</div>
     </div>
   );
 }
@@ -36,7 +36,7 @@ export default function ScoutSheet(props) {
   var sc = props.scout;
   var h = sc.h2h || { w: 0, l: 0 };
   return createPortal(
-    <div onClick={props.onClose} style={{ position: "fixed", inset: 0, zIndex: 950, background: "rgba(28,25,23,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center", fontFamily: FONT }}>
+    <div onClick={props.onClose} style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(28,25,23,0.55)", display: "flex", alignItems: "flex-end", justifyContent: "center", fontFamily: FONT }}>
       <motion.div onClick={function (e) { e.stopPropagation(); }}
         initial={{ y: 400 }} animate={{ y: 0 }} transition={{ type: "spring", stiffness: 320, damping: 32 }}
         style={{ width: "100%", maxWidth: 520, maxHeight: "88vh", overflowY: "auto", background: C.page, borderRadius: "20px 20px 0 0", border: "2px solid " + C.lineStrong, borderBottom: "none", padding: "10px 14px 22px", boxSizing: "border-box", textAlign: "left" }}>
@@ -68,6 +68,29 @@ export default function ScoutSheet(props) {
           <div style={{ fontSize: 13, color: C.text, fontWeight: 700 }}><Icon name="rooster" size={16} style={{ verticalAlign: "-3px", marginRight: 4 }} />Rides <b>{sc.rooster}</b></div>
           <div style={{ fontSize: 13, color: C.textSoft, marginTop: 2, fontStyle: "italic" }}>“{sc.trait}”</div>
         </div>
+
+        {sc.bars && (<div style={card({ padding: "6px 12px 10px", marginTop: 10 })}>
+          <div style={Object.assign(title2(17), { margin: "6px 0 4px" })}>Today, in these lanes</div>
+          {[["Gold zone", "Where a strike scores 85 or more. Wider is better.", sc.bars.you.zone.toFixed(1) + "%", sc.bars.foe.zone.toFixed(1) + "%", sc.bars.you.zone - sc.bars.foe.zone],
+            ["Bar speed", "Against a plain bar at this level. Slower is better.", Math.round(sc.bars.you.speed) + "%", Math.round(sc.bars.foe.speed) + "%", sc.bars.foe.speed - sc.bars.you.speed],
+            ["Accuracy", "How close to the centre she usually stops: 25 a beginner, 90 the tour's elite. Yours comes from your last 200 strikes.", sc.you.hands != null ? sc.you.hands : "—", sc.hands, sc.you.hands != null ? sc.you.hands - sc.hands : 0]].map(function (r, i) {
+            return (<div key={r[0]} style={{ display: "grid", gridTemplateColumns: "1fr 64px 64px", gap: 6, alignItems: "center", padding: "8px 0", borderTop: i ? "1px solid " + C.line : "none" }}>
+              <span><b style={{ fontSize: 14.5, fontWeight: 900 }}>{r[0]}</b><span style={{ display: "block", fontSize: 12.5, color: C.textMuted, fontWeight: 600, lineHeight: 1.35 }}>{r[1]}</span></span>
+              <span style={{ textAlign: "right", fontSize: 12, color: C.textMuted, fontWeight: 700 }}>You<b style={{ display: "block", fontSize: 16, color: r[4] > 0 ? C.greenInk : C.text }}>{r[2]}</b></span>
+              <span style={{ textAlign: "right", fontSize: 12, color: C.textMuted, fontWeight: 700 }}>Her<b style={{ display: "block", fontSize: 16, color: r[4] < 0 ? C.redInk : C.text }}>{r[3]}</b></span></div>);
+          })}
+        </div>)}
+
+        {sc.gear && (<div style={card({ padding: "8px 12px 10px", marginTop: 10 })}>
+          <div style={Object.assign(title2(17), { margin: "4px 0 6px" })}>Gear</div>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, fontSize: 13, lineHeight: 1.4 }}>
+            {[["You", sc.gear.you], ["Her", sc.gear.foe]].map(function (g) {
+              return (<div key={g[0]} style={{ minWidth: 0 }}><div style={label(C.textMuted)}>{g[0]}</div><div style={{ fontWeight: 800 }}>{g[1].lance}</div><div style={{ fontWeight: 800 }}>{g[1].saddle}</div>
+                {g[1].fx.length ? g[1].fx.map(function (l) { return (<div key={l.text} style={{ fontWeight: 700, color: l.good ? C.greenInk : C.redInk }}>{l.text}</div>); }) : (<div style={{ fontWeight: 700, color: C.textMuted }}>No effects</div>)}</div>);
+            })}
+          </div>
+          {(sc.injuries || []).map(function (t) { return (<div key={t} style={{ fontSize: 13, fontWeight: 800, color: C.redInk, marginTop: 6 }}>🩹 {t}</div>); })}
+        </div>)}
 
         <div style={card({ padding: "6px 12px", marginTop: 10 })}>
           <div style={Object.assign(label(C.textSoft), { margin: "4px 0 2px" })}>Training — each builds her own bar</div>

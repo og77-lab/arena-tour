@@ -3,9 +3,9 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
-import { bs } from "../models/formulas";
+import { button2, BODY } from "../ui/theme";
 import { playVictoryBig, playDefeatBig, playCrack, playCrowdRoar } from "../sounds";
-import { Sparks, CountUp, vibrate, REDUCED_MOTION } from "./fx";
+import { Sparks, CountUp, vibrate, REDUCED_MOTION, TOUCH } from "./fx";
 import { Rider } from "./Rider";
 
 var DISPLAY = "'Fredoka', 'Nunito', sans-serif";
@@ -56,8 +56,8 @@ function SetChips(props) {
         var my = Math.round(avg(s.my)), op = Math.round(avg(s.op)); /* rounded set averages: that is what decides a set */
         return (
           <motion.div key={i} initial={{ y: 14, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: props.delay + i * 0.08 }}
-            style={{ padding: "4px 9px", borderRadius: 20, fontSize: 12, fontWeight: 800, background: s.won ? "rgba(34,197,94,0.18)" : "rgba(239,68,68,0.18)", border: "1px solid " + (s.won ? "rgba(74,222,128,0.6)" : "rgba(248,113,113,0.6)"), color: "#fff" }}>
-            <span style={{ opacity: 0.6, marginRight: 4 }}>SET {i + 1}</span>{my}<span style={{ opacity: 0.5, margin: "0 3px" }}>–</span>{op} {s.won ? "✓" : "✗"}
+            style={{ padding: "4px 9px", borderRadius: 20, fontSize: 13.5, fontWeight: 800, background: s.won ? "rgba(34,197,94,0.18)" : "rgba(239,68,68,0.18)", border: "1px solid " + (s.won ? "rgba(74,222,128,0.6)" : "rgba(248,113,113,0.6)"), color: "#fff" }}>
+            <span style={{ opacity: 0.6, marginRight: 4 }}>Set {i + 1}</span>{my}<span style={{ opacity: 0.5, margin: "0 3px" }}>–</span>{op} {s.won ? "✓" : "✗"}
           </motion.div>
         );
       })}
@@ -125,11 +125,11 @@ function Victory(props) {
           <span style={{ opacity: 0.55, margin: "0 10px", fontSize: 22 }}>–</span>
           <span style={{ opacity: 0.75 }}>{props.setsLost}</span>
         </motion.div>
-        <div style={{ fontSize: 11, color: "rgba(255,255,255,0.9)", fontWeight: 700, letterSpacing: 2, marginBottom: 10, textShadow: "0 1px 3px rgba(0,0,0,0.7)" }}>SETS · vs {props.foeName} · AVG {Math.round(props.pa)}–{Math.round(props.oa)}</div>
+        <div style={{ fontSize: 14, color: "rgba(255,255,255,0.9)", fontWeight: 700, marginBottom: 10, textShadow: "0 1px 3px rgba(0,0,0,0.7)" }}>sets against {props.foeName} · average {Math.round(props.pa)}–{Math.round(props.oa)}</div>
         <SetChips sets={props.sets} delay={0.9} />
 
         <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 1.05, type: "spring", stiffness: 260, damping: 22 }} style={{ marginTop: 16 }}>
-          <div style={{ fontSize: 11, color: "#fde68a", fontWeight: 900, letterSpacing: 4 }}>{champion ? "TITLE WON" : props.nextLabel ? "ADVANCING TO" : (props.roundLabel || "MATCH").toUpperCase()}</div>
+          <div style={{ fontSize: 13, color: "#fde68a", fontWeight: 900, letterSpacing: 2 }}>{champion ? "TITLE WON" : props.nextLabel ? "ADVANCING TO" : (props.roundLabel || "MATCH").toUpperCase()}</div>
           <div style={{ fontFamily: DISPLAY, fontSize: 24, fontWeight: 700, color: "#fff", textTransform: "uppercase", letterSpacing: 1.5, textShadow: "0 0 18px rgba(250,204,21,0.8)", animation: REDUCED_MOTION ? "none" : "pulse 1.6s ease infinite 1.4s" }}>
             {champion ? (props.tierName || "The Crown") : props.nextLabel || "Win secured"}
           </div>
@@ -182,7 +182,7 @@ function Defeat(props) {
           style={{ marginTop: 6, fontFamily: DISPLAY, fontSize: 28, fontWeight: 700, color: "#e5e7eb" }}>
           <span style={{ opacity: 0.75 }}>{props.setsWon}</span><span style={{ opacity: 0.4, margin: "0 10px", fontSize: 20 }}>–</span><span style={{ color: "#f87171" }}>{props.setsLost}</span>
         </motion.div>
-        <div style={{ fontSize: 11, color: "rgba(255,255,255,0.8)", fontWeight: 700, letterSpacing: 2, marginBottom: 10 }}>SETS · vs {props.foeName} · AVG {Math.round(props.pa)}–{Math.round(props.oa)}</div>
+        <div style={{ fontSize: 14, color: "rgba(255,255,255,0.8)", fontWeight: 700, marginBottom: 10 }}>sets against {props.foeName} · average {Math.round(props.pa)}–{Math.round(props.oa)}</div>
         <SetChips sets={props.sets} delay={1.05} />
         {props.footer}
       </div>
@@ -205,12 +205,12 @@ export default function MatchOutro(props) {
 
   var footer = (
     <motion.div initial={{ opacity: 0, y: 16 }} animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }} transition={{ duration: 0.25 }} style={{ marginTop: 18 }}>
-      {props.story && (<div style={{ fontSize: 13, color: "rgba(255,255,255,0.78)", fontStyle: "italic", maxWidth: 300, margin: "0 auto 12px", lineHeight: 1.4 }}>{props.story}</div>)}
+      {props.story && (<div style={{ fontSize: 14.5, color: "rgba(255,255,255,0.85)", fontStyle: "italic", maxWidth: 300, margin: "0 auto 12px", lineHeight: 1.4 }}>{props.story}</div>)}
       <button onClick={function () { if (ready) props.onContinue(); }} disabled={!ready}
-        style={Object.assign({}, bs(won ? "linear-gradient(135deg,#fde68a,#facc15,#f59e0b)" : "linear-gradient(135deg,#e5e7eb,#9ca3af)", "#111"), { fontSize: 16, padding: "13px 30px", boxShadow: won ? "0 6px 24px rgba(250,204,21,0.55)" : "0 6px 20px rgba(0,0,0,0.5)" })}>
+        style={button2(won ? "gold" : "ghost", { fontSize: 18, padding: "14px 34px" })}>
         {won ? (props.champion ? "🏆 Lift the trophy" : props.nextLabel ? "Next match →" : "Continue →") : "Continue →"}
       </button>
-      <div style={{ fontSize: 10, color: "rgba(255,255,255,0.75)", marginTop: 6, letterSpacing: 1.5 }}>OR PRESS SPACE</div>
+      {!TOUCH && (<div style={{ fontSize: 12.5, fontWeight: 700, color: "rgba(255,255,255,0.75)", marginTop: 10 }}>or press Space</div>)}
     </motion.div>
   );
 
@@ -220,7 +220,7 @@ export default function MatchOutro(props) {
 
   return createPortal(
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}
-      style={{ position: "fixed", inset: 0, zIndex: 1000, overflow: "hidden", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif", userSelect: "none", WebkitUserSelect: "none" }}>
+      style={{ position: "fixed", inset: 0, zIndex: 1000, overflow: "hidden", fontFamily: BODY, userSelect: "none", WebkitUserSelect: "none" }}>
       {inner}
     </motion.div>,
     document.body

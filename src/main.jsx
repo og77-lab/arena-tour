@@ -24,8 +24,8 @@ window.addEventListener('orientationchange', fitScale);
 const OpeningsPreview = lazy(() => import('./components/OpeningsPreview.jsx'))
 const address = new URLSearchParams(window.location.search)
 const previewOpenings = address.has('openings')
-/* ?demo: the game itself with a ready-made career in its fifteenth season. Kept in memory: no sign-in, nothing saved */
-const Demo = lazy(() => Promise.all([import('./ArenaGame.jsx'), import('./engine/persistence.js'), fetch('/demo/career.json').then(r => r.json())])
+/* ?demo: the game itself with a ready-made career in its fifteenth season. ?demo=finals: the same career on the eve of the season Finals. Kept in memory: no sign-in, nothing saved */
+const Demo = lazy(() => Promise.all([import('./ArenaGame.jsx'), import('./engine/persistence.js'), fetch('/demo/career.json').then(r => r.json()).then(d => address.get('demo') === 'finals' ? { ...d, calIdx: d.cal.length } : d)])
   .then(([game, saves, career]) => { saves.startDemo(career); const Arena = game.default; return { default: () => <Arena account={{ guest: true, onSignIn: () => { window.location.href = '/' } }} /> } }))
 
 createRoot(document.getElementById('root')).render(

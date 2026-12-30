@@ -90,7 +90,7 @@ Each week several tournaments run at once in every tier, and all 1,000 riders pl
   - ★ weaker entrants: mostly lower-ranked riders, −10% points.
 - **Chips** for what the lanes and the entrants change (see *Reading the chips* below), the champion's points and prize, and the two top seeds.
 
-**🗺 Compare the 5 lanes** (top of the list) shows all five side by side, and before every match the tale of the tape opens with **Today's lanes** — the picture and the chips again. Which lanes suit you depends on your stats and your kit: strong Reflexes (slower bar) love the mud, strong Steady Stride (bigger gold) loves the wind, strong Stamina (less speed-up) loves a heatwave, and the village green helps whoever is behind on stats. The game works it out for you: a weighted stat chip says what the weighting does to **your** bar against that event's entrants — *Steady Stride (bigger gold) ×2 · you lead by 1.5 → gold zone +1.8% for you* — green when it helps you, red when it hurts. In the tale of the tape it compares you with your actual opponent.
+**🗺 Compare the 5 lanes** (top of the list) shows all five side by side, and the riders' tent shows today's lanes again before every match. Which lanes suit you depends on your stats and your kit: strong Reflexes (slower bar) love the mud, strong Steady Stride (bigger gold) loves the wind, strong Stamina (less speed-up) loves a heatwave, and the village green helps whoever is behind on stats. The game works it out for you: a weighted stat chip says what the weighting does to **your** bar against that event's entrants — *Steady Stride (bigger gold) ×2 · you lead by 1.5 → gold zone +1.8% for you* — green when it helps you, red when it hurts. In her full report it compares you with your actual opponent.
 
 Grand Slam weeks have a single named Slam (The Coop Open, The Swamp Slam, Wimblehen-on-Wold, The Gale Cup), each with its own lanes.
 
@@ -108,7 +108,7 @@ Grand Slam weeks have a single named Slam (The Coop Open, The Swamp Slam, Wimble
 ![Choose your tournament: tiers by rank, events, points per round](guide-img/picker.jpg)
 ![Compare the 5 lanes: what each one does to both riders](guide-img/lanes.jpg)
 
-During a tournament the header shows the tier, the round, best-of and the bracket path.
+Between matches you're in **the riders' tent**: who's next, what a win is worth and who it leads to. **Draw** opens the whole draw, a tab for each round. In the Finals the same button shows the four groups.
 
 ## 5. Reading the screens
 
@@ -128,7 +128,7 @@ Everything that changes a match — lanes, gear, tiredness, training, injuries �
 
 ## 6. The match
 
-**1 · The scouting report.** Before every match a "tale of the tape" compares you side by side: **today's lanes**, world rank, season points, her talent, every stat (green where you're stronger, red where she is), **both riders' fitness right now**, the difficulty, your head-to-head, her rooster, **both riders' gear and what it does today** and **any injuries** (yours and hers). A red banner marks your arch-rival. Take your time, then tap **To the lanes!**
+**1 · The riders' tent.** Before every match the tent sets you side by side: **gold zone, bar speed and fitness today** (green where you're better, red where she is), the difficulty, how often you've met, and what each of you does best. Below are the prize, your road to the final and today's lanes. A pink banner marks your arch-rival. **Her full report** has the rest: accuracy, **both riders' gear and what it does today**, **any injuries**, every stat and her rooster. Take your time, then tap **To the lanes**.
 
 **2 · The opening.** The VS splash plays in full, then 3–2–1 and the announcer's **FIGHT!** Before a **final** (only a final) you first get a special build-up: the trophy, your road to the final, and your opponent revealed from the shadows.
 
@@ -143,14 +143,15 @@ Everything that changes a match — lanes, gear, tiredness, training, injuries �
 - The chip at the top shows the set and strike. On the last strike of a set it turns into *Last strike of the set*, *Last strike for the match*, *Save the match* or *All on the line*, with the score you need.
 - Coloured orbs under each name are that set's strikes; the bar below them is the set's running gap.
 - Your strike leaves a tick on the bar, hers a red ▲. Under your score a line shows where it came from: *In the gold 92 + 2 Aim (extra points) + 3 Gear − 0 Tired = 97*. Between sets a break screen shows the set result.
-- The header shows your fitness (👵 / 🐓, with 🩹 if you're injured), your kit and the lanes. If you get injured during a tournament, a red **Ouch!** note appears between matches.
+- The header shows the round and your fitness (👵 / 🐓, with 🩹 if you're injured). If you get injured during a tournament, a red **Ouch!** note appears in the tent.
 - When the match is decided, the loser is unseated and the outro shows the score, points and prize.
 
 > 📣 Progress is saved after every strike. Close the game mid-match and you'll pick up exactly where you left off.
 
 > 🧠 **Why it works this way.** Before every match you see everything about her that she could see about you: her stats, fitness, crowd, gear and what it does in today's lanes. The match should be decided by riding, not by hidden information. Sets are three strikes and the average counts, so one bad strike can be rescued, and a match is decided over many strikes, not one lucky tap. When the decisive set comes, the screen says so in plain words, never in tennis terms that don't exist here.
 
-![The tale of the tape: you and her, side by side, gear included](guide-img/tale.jpg)
+![The riders' tent: who's next, and how you compare today](guide-img/tent.jpg)
+![The draw, a tab for each round](guide-img/draw.jpg)
 ![The walk-out before the match](guide-img/vs.jpg)
 
 ![The match: the arena, the sets, the bar and the STRIKE button](guide-img/match.jpg)
@@ -286,7 +287,7 @@ After you pick a tournament you land on **Get ready**. Choose a lance and a sadd
 - **Mavis's shop** has a tab for lances and one for saddles, cheapest per tournament first. Each item says which lanes it's made for and what it does **in the lanes of the tournament you picked**. The bar at the bottom adds up what your whole kit does in these lanes.
 - Your lance and saddle are drawn on your rider — in the arena, the walk-out, the podium, the paper and your profile — and so is hers.
 - Gear changes **your** bar only, never your opponent's. After each strike the breakdown shows its points as **Gear**.
-- **Rivals shop too**, with prize money they actually won: each picks the kit she thinks suits the lanes (the tour's best judge it well, lower ranks guess), keeps a reserve, orders made-to-measure kit when she can afford it, and books the physio or hires for the season when worn out. Her kit shows in the tale of the tape.
+- **Rivals shop too**, with prize money they actually won: each picks the kit she thinks suits the lanes (the tour's best judge it well, lower ranks guess), keeps a reserve, orders made-to-measure kit when she can afford it, and books the physio or hires for the season when worn out. Her kit shows in her full report.
 - Every item is **made for one or two kinds of lanes**, and its label says which. There it helps; in the wrong lanes it costs you; elsewhere it hardly matters. Between two equal riders, the right lance or saddle wins about 55–60 matches in 100, a little more for a very sharp shooter.
 - **Made to measure:** once you can enter a Tour 500, the **Thursday Knitting Circle** takes orders (Mavis's shop → **Made to measure**). You choose the kind of lanes. The lance gives a bigger gold zone and more points on every strike; the saddle a slower bar that speeds up less. That's a step better than the shop's item in those lanes, and nothing at all in any other. Each lasts 3 tournaments and costs about 20% of a champion's prize per tournament: $276K apiece at Masters level.
 
@@ -309,7 +310,7 @@ After you pick a tournament you land on **Get ready**. Choose a lance and a sadd
 
 ## 11. Fitness & physio
 
-You have **two fitness meters**, 0–100%: 👵 the granny's and 🐓 the rooster's. They're on Home (Condition), in the Get ready screen, in the match header and in the tale of the tape (hers too).
+You have **two fitness meters**, 0–100%: 👵 the granny's and 🐓 the rooster's. They're on Home (Condition), in the Get ready screen, in the match header and in the riders' tent (hers too).
 
 - **Every match tires both of you:** −3.4% granny and −4% rooster for every set you ride, so a three-set match tires you more than a two-set one, and a long tournament more than a short one. A deep run leaves you tired in the later rounds — and so is the rider who got there with you.
 - **A tired granny:** the gold zone gets narrower (up to −4% at 0) and misses score less (up to −10). The strike breakdown shows it as **Tired**.
@@ -365,7 +366,7 @@ Your **crowd love** (❤️, 0–100, starting at 0) is a score of how much the 
 **What crowd love gives you** (the card shows each in numbers, and 📜 opens all the rules)
 - **Sponsors:** one training point every week for each 10 ❤️.
 - **Wildcards (only if you are nearly in):** 70+ fans and a rank within 15% of the tier above's cut (Tour 500: 201–230, Masters: 101–115); for a Slam, 80+ fans and rank 65–74.
-- **The stands:** the crowd backs whichever rider it loves more — a slightly wider gold zone for the favourite (up to +1.5% of the bar), doubled on the last strike when the match is on the line. Your rivals have crowds too; the tale of the tape shows both (📣 The stands).
+- **The stands:** the crowd backs whichever rider it loves more — a slightly wider gold zone for the favourite (up to +1.5% of the bar), doubled on the last strike when the match is on the line. Your rivals have crowds too; her full report shows both (📣 The stands).
 
 **What moves it**
 - **Riding:** each win +1, a comeback +2, a real upset +2, each loss −1 (at most +6 a week), plus a title bonus (+4, +10 for a Slam). The closer you are to 100, the harder each point comes.

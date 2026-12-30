@@ -59,6 +59,19 @@ export function GroundShot(props) {
   );
 }
 
+/* The event's ground as a still picture behind a card or a header (1.25 wide to 1 high, the lane from half way down).
+   The parent clips it; top says how far down the stands begin. */
+export function ArenaPic(props) {
+  var G = props.arena, pic = { position: "absolute", left: 0, width: "100%", maxWidth: "none", display: "block" };
+  if (!G) return null;
+  return (
+    <div aria-hidden style={{ position: "absolute", left: "-6%", width: "112%", top: props.top || 0, aspectRatio: "1.25" }}>
+      {G.full ? (<img src={"/art/grounds/" + G.full + ".webp"} alt="" style={Object.assign({}, pic, { top: 0, height: "100%" })} />)
+        : (<><img src={"/art/grounds/" + G.lane + ".webp"} alt="" style={Object.assign({}, pic, { top: "50%", height: "55%" })} /><img src={"/art/grounds/" + G.backdrop + ".webp"} alt="" style={Object.assign({}, pic, { top: 0, height: "100%" })} /></>)}
+    </div>
+  );
+}
+
 /* phase: "charge" | "impact" | "return" | null (standing) | "finale" (hopping) */
 var POSE_OF = { charge: "charge", impact: "deflect", finale: "cheer" };
 export function LiveRider(props) {
