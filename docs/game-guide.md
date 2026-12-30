@@ -457,7 +457,7 @@ A top rider's five stats together (out of 100), typically:
 **Your own retirement**
 1. From season 15 on the tour, the gala's last page lets you retire. It's always your choice.
 2. A retirement ceremony follows: a lap of honour, your career in numbers, and the family torch passed to the granny who takes over.
-3. Your career goes up on the **family wall** (Career tab): your portrait and the whole career: best rank, wins, prize money, titles by tournament, and the big moments. Every retired granny there has a button to watch her film again.
+3. Your portrait goes up on the **family wall** (Career tab), framed, on the ground of your greatest title. Tap any picture to take it down: her whole career is there (best rank, wins, prize money, titles by tournament, and the big moments), and a button to watch her film again.
 4. The next granny of your family starts from nothing, in the same tour with the same rivals: #1000, first season, 10 starting points. You pick her look from the same seven and give her a name. Your badges stay yours.
 
 **The Hall of Fame.** Very hard to enter. A career is counted in Hall of Fame points:

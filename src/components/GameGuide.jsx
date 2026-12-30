@@ -388,7 +388,7 @@ function body(id) {
       <List items={[
         <span key="a">From season {RETIRE_FROM} on the tour, the gala's last page lets you retire. It's always your choice.</span>,
         <span key="r">A retirement ceremony follows: a lap of honour, your career in numbers, and the family torch passed to the granny who takes over.</span>,
-        <span key="b">Your career goes up on the <B>family wall</B> (Career tab): your portrait and the whole career: best rank, wins, prize money, titles by tournament, and the big moments. Every retired granny there has a button to watch her film again.</span>,
+        <span key="b">Your portrait goes up on the <B>family wall</B> (Career tab), framed, on the ground of your greatest title. Tap any picture to take it down: her whole career is there (best rank, wins, prize money, titles by tournament, and the big moments), and a button to watch her film again.</span>,
         <span key="c">The next granny of your family starts from nothing, in the same tour with the same rivals: #1000, first season, 10 starting points. You pick her look from the same seven and give her a name. Your badges stay yours.</span>
       ]} />
       <H>The Hall of Fame</H>
