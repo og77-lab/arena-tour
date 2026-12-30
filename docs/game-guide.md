@@ -411,11 +411,14 @@ Your **arch-rival** is the granny you keep meeting — preferably the one who ke
 
 The Ranks tab lists all 1,000 riders by season points and opens on your own row, with 25 above and below ("show 25 more" to see further). Switch to **Top 50** to see the leaders. Golden helmets mark the top ten; the world #1 wears the crown.
 
-**Profiles.** Tap any granny for her profile: her rider and rooster, trait and quote, ranks and points, crowd love (and what it means when you meet), natural talent (her hands) and potential — or, on yours, your measured hands — training levels, titles, and your head-to-head — every match with its result in sets and each set's score.
+**Profiles.** Tap any granny for her profile. **About:** her rooster, her best rank and titles, every match between you (with each set's score), her crowd love and what it means when you meet, and how close she is to the Hall of Fame. **Skills:** her natural talent and potential, and her training levels with yours marked on the same bars. **Results:** her career, her prize money this season and every week she rode.
 
-Tap your granny on Home for your profile. The ✏️ buttons rename your granny and your rooster.
+![A rival's profile: where she stands, and you and her](guide-img/profile.jpg)
+![Her skills next to yours](guide-img/profile-skills.jpg)
 
-**Week by week.** Every profile ends with each tournament she rode this season and last, the round she reached and the points she won. Tap a week to see that tournament's whole draw, with her path lit up.
+Tap your granny on Home for your own. It also shows your accuracy, measured from your strikes, and your milestones. **Rename** changes your granny's name and your rooster's.
+
+**Week by week** (under Results) lists each tournament she rode this season and last, the round she reached and the points she won. Tap a week to see that tournament's whole draw, with her path lit up.
 
 **Tour results**
 1. **Tour results** (Season → Tour) opens every tournament of a week — yours and all the others — with each champion. ‹ › step between weeks.

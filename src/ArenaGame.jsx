@@ -49,7 +49,7 @@ import { roosterName, trait, standing } from "./models/persona";
 import { buildIssue, buildSpecialEdition, rankMap } from "./engine/news";
 import { tallyTournament, checkAchievements } from "./engine/achievements";
 import { updateRival, rivalRecord } from "./engine/rivalry";
-import { needsFamily, fillFamily, patchEarned, needsChamps, fillChamps } from "./engine/family";
+import { careerNumbers, needsFamily, fillFamily, patchEarned, needsChamps, fillChamps } from "./engine/family";
 import { uniqueNames, needsUniqueNames, toPts3, needsPts3, retitle, needsTitles, renameWorld, needsWorldNames } from "./engine/migrate";
 import { ageCap, riderCap, toAge, needsAge, retirementPlan, hofReason, hofScore, hofLine, ownYears, no1Streak, HOF_BAR, HOF_CANDIDATE, RETIRE_FROM, causeText } from "./engine/aging";
 import { weekEvents, lowestTierFor, stepDownTier, dropsLeft, DROP_LIMIT } from "./engine/events";
@@ -1024,19 +1024,15 @@ export default function Arena(props) {
     return true;
   }
   /* One investment per tournament week: a private session, a paid entry, or a pedigree certificate */
-  function renamePlayer(n) {
-    n = (n || "").trim().slice(0, 20); if (!n) return;
-    save(Object.assign({}, S, { pName: n }));
+  function renameBoth(n, r) {
+    n = (n || "").trim().slice(0, 20); r = (r || "").trim().slice(0, 24);
+    var np = Object.assign({}, S.player); if (r) np.roosterName = r; else delete np.roosterName; /* no undefined fields: the cloud save rejects them */
+    save(Object.assign({}, S, { pName: n || S.pName, player: np }));
   }
   /* Coach Hettie again from the top, on this same save (nothing else is touched) */
   function replayTips() {
     save(Object.assign({}, S, { player: Object.assign({}, S.player, { tips: {}, tutorial: true }) }));
     setScr("hub"); setTab("home");
-  }
-  function renameRooster(n) {
-    n = (n || "").trim().slice(0, 24);
-    var np = Object.assign({}, S.player); if (n) np.roosterName = n; else delete np.roosterName; /* no undefined fields: the cloud save rejects them */
-    save(Object.assign({}, S, { player: np }));
   }
   function bestOpenTier() { var a = availableTiers(S, true); return a.length ? Math.max.apply(null, a) : 0; }
   function bookCoach() {
@@ -1124,7 +1120,7 @@ export default function Arena(props) {
     var pid = prof ? (prof.p.isP ? 1 : prof.p.id) : null;
     return (
       <>
-        {prof && (<Profile hof={hofOf(S, prof.p)} player={prof.p} rank={prof.rank} me={S.player} myRank={pRank} myTitles={playerTitles(S)} roosterName={S.player.roosterName} onRenameRooster={renameRooster} onRenamePlayer={renamePlayer} isRival={!!(S.player.rival && prof.p.id === S.player.rival.id)} playerName={S.pName} h2h={!prof.p.isP && S.player.h2h ? (S.player.h2h[prof.p.id] || []) : null} timeline={prof.p.isP ? (S.player.timeline || []) : null}
+        {prof && (<Profile key={pid} still={!!treeView} season={S.sNum} career={prof.p.isP ? careerNumbers(S, Math.min(S.player.best.rank || 1001, pRank)) : null} crowns={prof.p.isP ? 0 : (S.champs || []).filter(function(c){ return c && !c.isP && c.id === pid; }).length} onTrain={scr === "hub" && prof.p.isP ? function(){ setProf(null); setSeg(function(o){ return Object.assign({}, o, { train: "skills" }); }); setTab("train"); window.scrollTo(0, 0); } : null} hof={hofOf(S, prof.p)} player={prof.p} rank={prof.rank} me={S.player} myRank={pRank} myTitles={playerTitles(S)} roosterName={S.player.roosterName} onRename={renameBoth} isRival={!!(S.player.rival && prof.p.id === S.player.rival.id)} playerName={S.pName} h2h={!prof.p.isP && S.player.h2h ? (S.player.h2h[prof.p.id] || []) : null} timeline={prof.p.isP ? (S.player.timeline || []) : null}
           weeks={riderWeeks(S.hist, pid)} past={riderPast(S.hist, pid)} onTree={function(w){ setTreeView({ s: w.s, c: w.c, idx: w.idx, focus: pid }); }} onClose={function(){setProf(null)}} />)}
         {weekView && (<WeekEvents week={wkV} nameOf={riderRef} riders={riderList} hasPrev={wi > 0} hasNext={wi >= 0 && wi < allW.length - 1} onPrev={function(){ goW(wi - 1); }} onNext={function(){ goW(wi + 1); }}
           onRider={function(id){ setWeekView(null); openProfileOf(id); }} onOpen={function(idx){ setTreeView({ s: wkV.s, c: wkV.c, idx: idx, focus: 1 }); }} onClose={function(){ setWeekView(null); }} />)}

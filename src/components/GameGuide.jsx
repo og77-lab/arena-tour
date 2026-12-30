@@ -346,10 +346,10 @@ function body(id) {
     case "ranks": return (<>
       <P>The Ranks tab lists all 1,000 riders by season points and opens on your own row, with 25 above and below ("show 25 more" to see further). Switch to <B>Top 50</B> to see the leaders. Golden helmets mark the top ten; the world #1 wears the crown.</P>
       <H>Profiles</H>
-      <P>Tap any granny for her profile: her rider and rooster, trait and quote, ranks and points, natural talent and potential, training levels, titles, and your head-to-head — every match with its result in sets and each set's score.</P>
+      <P>Tap any granny for her profile. <B>About:</B> her rooster, her best rank and titles, every match between you (with each set's score), her crowd love and what it means when you meet, and how close she is to the Hall of Fame. <B>Skills:</B> her natural talent and potential, and her training levels with yours marked on the same bars. <B>Results:</B> her career, her prize money this season and every week she rode.</P>
       <P>A rival's <B>talent</B> grows slowly through her career, up to her <B>potential</B>. Nobody on the tour is below talent 60 — newcomers start at 60–62 — and only three riders can ever pass 90; below them the ceiling falls steadily with each rider's place in the talent order, so every few dozen places down the tour is a step weaker. By ability (not ranking), the three strongest post a set of 100+ about one set in six to eight, the next seven about one in twelve, the 11th–30th about one in twenty, the 31st–60th about one in thirty-five, the 61st–100th about one in seventy, and below the 300th almost never: a matter of chance, never a schedule.</P>
-      <P>Tap your granny on Home for your profile. The ✏️ buttons rename your granny and your rooster.</P>
-      <P>Every profile ends with <B>Week by week</B>: each tournament she rode this season and last, the round she reached and the points she won. Tap a week to see that tournament's whole draw, with her path lit up.</P>
+      <P>Tap your granny on Home for your own. It also shows your accuracy, measured from your strikes, and your milestones. <B>Rename</B> changes your granny's name and your rooster's.</P>
+      <P>Under Results, <B>Week by week</B> lists each tournament she rode this season and last, the round she reached and the points she won. Tap a week to see that tournament's whole draw, with her path lit up.</P>
       <H>Tour results</H>
       <List items={[
         <span key="a"><B>Tour results</B> (Season → Tour) opens every tournament of a week, yours and all the others, with each champion. ‹ › step between weeks.</span>,
