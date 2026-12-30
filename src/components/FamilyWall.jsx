@@ -1,14 +1,14 @@
 /* ═══ FamilyWall ═══ The grannies of your family who rode before you, framed on the wall (newest nearest you), each with
-   her whole career on a plaque (CareerRecord) and her film to watch again, and the tour's Hall of Fame. */
+   her whole career on a plaque (CareerRecord) and her film to watch again. */
 
-import { Rider, Face, PLAYER_PALETTE, paletteFor, withKit, lookPalette } from "./Rider";
-import { C, FONT, HEAD, display, label, button2 } from "../ui/theme";
-import { HOF_RULE } from "../engine/aging";
+import { Rider, PLAYER_PALETTE, withKit, lookPalette } from "./Rider";
+import { C, HEAD, button2, title2 } from "../ui/theme";
 import { useState, useEffect } from "react";
-import { careerNumbers, filmOf } from "../engine/family";
+import { careerNumbers, crownsOf, filmOf } from "../engine/family";
 import { enterGala, leaveGala, hushGala, loadOpening } from "../music";
 import RetireCeremony from "./RetireCeremony";
 import CareerRecord from "./CareerRecord";
+import Room from "./Room";
 
 /* 0 = the granny who retired last, 1 = her mother… */
 function relation(k) { return k === 0 ? "Granny" : k <= 3 ? "Great-" + Array(k).join("great-") + "granny" : "Great ×" + k + " granny"; }
@@ -46,55 +46,18 @@ function Again(props) {
 export default function FamilyWall(props) {
   var _f = useState(null), film = _f[0], setFilm = _f[1];
   useEffect(function () { if ((props.S.family || []).length) loadOpening("torch"); }, []); /* ready before anyone asks for it */
-  var S = props.S, fam = (S.family || []).slice().reverse(), hof = (S.hof || []).slice().reverse();
+  var S = props.S, fam = (S.family || []).slice().reverse();
   var peak = Math.min.apply(null, [(S.player.best || {}).rank || 1001].concat((S.player.rankHist || []).filter(function (x) { return x > 0; })));
   var me = Object.assign({ name: S.pName, s0: Math.max(1, S.sNum - (S.player.y || S.sNum) + 1), peak: peak, titles: (S.player.best || {}).titles || 0, kit: S.player.kit }, careerNumbers(S, peak));
   return (<>
     {film != null && (<Again S={S} k={film} onDone={function () { setFilm(null); }} />)}
-    <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.5)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 12, fontFamily: FONT }} onClick={props.onClose}>
-      <div style={{ background: C.page, borderRadius: 14, padding: 14, maxWidth: 520, width: "100%", maxHeight: "88vh", overflowY: "auto", border: "1px solid " + C.line }} onClick={function (e) { e.stopPropagation(); }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={display(24)}>The family wall</span>
-          <button onClick={props.onClose} aria-label="Close" style={{ background: "none", border: "none", color: "#64748b", fontSize: 20, cursor: "pointer", width: 44, height: 44, margin: "-8px -8px -8px 0" }}>✕</button>
-        </div>
-        <div style={{ fontSize: 12.5, color: C.textSoft, marginBottom: 10 }}>{fam.length ? "Every granny of your family who rode this tour." : "You're the first granny of the family on this tour. From season 15 on tour, the gala lets you retire and pass the lance — your portrait goes up here."}</div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          {fam.map(function (r, k) { return (<Frame key={k} r={r} title={relation(k)} onFilm={function () { setFilm(fam.length - 1 - k); }} />); })}
-          <Frame r={me} me title="Riding now" />
-        </div>
-
-        <div style={Object.assign(label(C.textSoft), { marginTop: 14 })}>🏛️ The Hall of Fame</div>
-        <div style={{ fontSize: 12, color: C.textMuted, margin: "2px 0 8px" }}>Very hard to enter: {HOF_RULE}. Riders are inducted when they retire — you too — and stay here for good.</div>
-        {hof.length ? hof.map(function (g, i) {
-          return (
-            <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "7px 9px", marginBottom: 4, borderRadius: 10, background: g.isP ? C.goldSoft : "#fff", border: "1.5px solid " + C.line }}>
-              {g.isP ? (<Face palette={withKit(lookPalette(g.look), g.kit)} size={38} />) : (<Face palette={paletteFor(g.id, 1)} size={38} />)}
-              <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 14, fontWeight: 900, color: C.text }}>{g.emoji || (g.isP ? "👵" : "")} {g.name}{g.isP ? " · your family" : ""}</div>
-                <div style={{ fontSize: 12, fontWeight: 900, color: C.goldInk }}>{g.hof}</div>
-                <div style={{ fontSize: 11.5, color: C.textSoft }}>Retired after season {g.s1 || g.s} · {g.y} seasons · best #{g.peak} · {g.gsTitles} Slams · {g.titles} titles</div>
-              </div>
-            </div>
-          );
-        }) : (<div style={{ fontSize: 13, color: C.textSoft, fontStyle: "italic" }}>Nobody has made it yet.</div>)}
-
-        {/* who is on course now */}
-        {(props.candidates || []).length > 0 && (<>
-          <div style={Object.assign(label(C.textSoft), { marginTop: 14 })}>On course for the Hall</div>
-          {props.candidates.map(function (g) {
-            return (
-              <div key={g.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 9px", marginTop: 4, borderRadius: 10, background: g.isP ? C.goldSoft : "#fff", border: "1.5px dashed " + C.line }}>
-                {g.isP ? (<Face palette={withKit(PLAYER_PALETTE, props.S.player.kit)} size={34} />) : (<Face palette={paletteFor(g.id, 1)} size={34} />)}
-                <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ fontSize: 13.5, fontWeight: 900, color: C.text }}>{g.emoji || ""} {g.name}{g.isP ? " · you" : ""} <span style={{ fontWeight: 700, color: C.textMuted, fontSize: 11.5 }}>· {g.y} seasons on tour</span></div>
-                  <div style={{ fontSize: 11.5, color: C.textSoft }}>{g.line}</div>
-                </div>
-                <div style={{ fontSize: 12.5, fontWeight: 900, color: g.bound ? C.greenInk : C.goldInk, whiteSpace: "nowrap" }}>{g.bound ? "✓ bound" : g.pts + "/" + g.bar}</div>
-              </div>
-            );
-          })}
-        </>)}
+    <Room label="The family wall" still={film != null} onClose={props.onClose}>
+      <div style={{ padding: "14px 54px 0 6px" }}>
+        <div style={title2(26)}>The family wall</div>
+        <div style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.4, color: C.textSoft, marginTop: 5 }}>{fam.length ? "Every granny of your family who rode this tour." : "You're the first granny of the family on this tour. From season 15 on tour, the gala lets you retire and pass the lance, and your portrait goes up here."}</div>
       </div>
-    </div>
+      {fam.map(function (r, k) { return (<Frame key={k} r={Object.assign({}, r, { crowns: crownsOf(S, r.s0, r.s1) })} title={relation(k)} onFilm={function () { setFilm(fam.length - 1 - k); }} />); })}
+      <Frame r={me} me title="Riding now" />
+    </Room>
   </>);
 }

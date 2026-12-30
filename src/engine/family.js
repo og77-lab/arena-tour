@@ -29,11 +29,20 @@ export function levelsOf(tt, tHist, s0, s1) {
   for (var t = 0; t <= 5; t++) if (tt && tt[t]) seen[t] = 1;
   return [0, 1, 2, 3, 4, 5].filter(function (x) { return seen[x]; });
 }
+/* world titles your family won between two seasons (best.finals counts the Finals' last matches she rode, won or lost) */
+export function crownsOf(S, s0, s1) { return ((S && S.champs) || []).filter(function (c) { return c && c.isP && c.s >= s0 && c.s <= s1; }).length; }
+/* a rival who beat you in the Finals' last match was written down without her number, so her title never counted for the
+   Hall of Fame: found again by her name */
+export function needsChamps(S) { return !!(S && (S.champs || []).some(function (c) { return c && !c.isP && c.id == null; })); }
+export function fillChamps(S) {
+  var by = {}; (S.hof || []).concat(S.gone || [], S.npcs || []).forEach(function (n) { if (n && !n.isP) by[n.name] = n; });
+  return Object.assign({}, S, { champs: S.champs.map(function (c) { if (!c || c.isP || c.id != null) return c; var n = by[c.name]; return Object.assign({}, c, { id: n ? n.id : 0, emoji: c.emoji || (n && n.emoji) || "" }); }) });
+}
 /* the numbers of the career that is ending now */
 export function careerNumbers(S, peak) {
   var P = S.player, st = P.stats || {}, b = P.best || {}, o = { v: 2, tt: playerTitles(S), earned: P.earned != null ? P.earned : P.money || 0, wins: st.wins || 0, pts: b.peakS || 0, m: momentsOf(P, peak) };
   if (st.finals) o.fin = st.finals;
-  if (b.finals) o.crowns = b.finals;
+  var won = crownsOf(S, Math.max(1, (S.sNum || 1) - (P.y || S.sNum || 1) + 1), S.sNum || 1); if (won) o.crowns = won;
   if (st.beatNo1) o.no1 = st.beatNo1;
   return o;
 }

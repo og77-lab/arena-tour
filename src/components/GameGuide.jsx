@@ -125,7 +125,7 @@ function body(id) {
         ["🏋️ Train", "Skills: training points on six stats (tap one to see what it does), the practice lane, the coach and the pedigree. Condition: both fitness meters, injuries, the physio and the season contract. A red badge shows how many skills you can afford."],
         ["📅 Season", "Calendar: the four blocks, what's next and what you're chasing. My results: every tournament you rode. Tour: every draw of every week, last week's champions, the newcomers and the farewells."],
         ["🏆 Ranks", "The world rankings, opening on your own row (Around me / Top 50; tap any granny for her profile), and the leaderboard of real players."],
-        ["👵 Career", "My career: your record, rank trend, the family wall and Hall of Fame, and achievements. Settings: your account, the game guide, the rules, the tutorial, music and sound switches, and saves."]
+        ["👵 Career", "My career: your record, rank trend, the family wall, the Hall of Fame and your achievements. Settings: your account, the game guide, the rules, the tutorial, music and sound switches, and saves."]
       ]} />
     </>);
 
@@ -360,7 +360,7 @@ function body(id) {
     </>);
 
     case "ach": return (<>
-      <P><B>43 achievements</B> in seven groups — on the tour, years on tour (seasons 10, 20, 30, 40, 50, 75 and 100, counted across every granny of your family), with the lance, the ladder, feuds, crowd & press, and the gym. A badge slides down from the top when you earn one; Career shows your collection, with progress bars on the counted ones and how to earn the ones you're missing. The two hardest in the gym are <B>Peak Granny</B> (any match stat to level 14) and <B>Bionic Granny</B> (all five match stats to level 12).</P>
+      <P><B>43 achievements</B> in seven groups — on the tour, years on tour (seasons 10, 20, 30, 40, 50, 75 and 100, counted across every granny of your family), with the lance, the ladder, feuds, crowd & press, and the gym. A badge slides down from the top when you earn one. The cabinet on the Career tab shows your latest on the shelf, then the ones you're at least half way to, then every badge by group. A grey badge's ring fills as you get closer; tap any badge for how it's won. The two hardest in the gym are <B>Peak Granny</B> (any match stat to level 14) and <B>Bionic Granny</B> (all five match stats to level 12).</P>
     </>);
 
     case "gala": return (<>
@@ -392,7 +392,7 @@ function body(id) {
         <span key="c">The next granny of your family starts from nothing, in the same tour with the same rivals: #1000, first season, 10 starting points. You pick her look from the same seven and give her a name. Your badges stay yours.</span>
       ]} />
       <H>The Hall of Fame</H>
-      <P>Very hard to enter: {HOF_RULE}. From 45 points an active rider is a Hall of Fame candidate, and her profile (yours too) shows her points so far; with enough, it says Hall of Fame bound. Riders are inducted when they retire, rivals and you alike, and stay in the Hall for good. The Hall is on the Career tab, next to the family wall, with everyone on course for it listed underneath.</P>
+      <P>Very hard to enter: {HOF_RULE}. From 45 points an active rider is a Hall of Fame candidate, and her profile (yours too) shows her points so far; with enough, it says Hall of Fame bound. Riders are inducted when they retire, rivals and you alike, and stay in the Hall for good. The Hall has its own place on the Career tab: who's in it (tap a granny for her whole career), who's on course, and, under <B>Your way in</B>, your points so far and what else would count. Only your own career counts, not your family's before you.</P>
     </>);
 
     case "settings": return (<>

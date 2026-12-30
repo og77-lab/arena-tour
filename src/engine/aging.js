@@ -117,6 +117,9 @@ export function no1Streak(yearEnd, id) {
   });
   return best;
 }
+/* Year-end No. 1s and world titles are kept for good, and every granny of your family is rider 1 in them: hers are only the
+   ones from the season she started */
+export function ownYears(list, from) { return (list || []).filter(function (e) { return e && e.s >= from; }); }
 /* A career in points, for the Hall of Fame: a Grand Slam 10, a world title (the Season Finals) 8, a year-end No. 1
    8, a Masters 3, a Tour 500 1; winning all four Slams +15, ever reaching world No. 1 +5. The bar is HOF_BAR; from
    HOF_CANDIDATE up an active rider is a candidate. The three old routes (all four Slams, eight Slams, year-end No. 1

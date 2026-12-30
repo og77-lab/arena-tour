@@ -29,7 +29,7 @@ Every one of the 999 other grannies is a full rider too: she plays her own tourn
 | 🏋️ **Train** | **Skills**: training points on six stats (tap one to see what it does), the practice lane, the coach and the pedigree. **Condition**: both fitness meters, injuries, the physio and the season contract. A red badge shows how many skills you can afford. |
 | 📅 **Season** | **Calendar**: the four blocks, what's next and what you're chasing. **My results**: every tournament you rode. **Tour**: every draw of every week, last week's champions, the newcomers and the farewells. |
 | 🏆 **Ranks** | The world rankings, opening on your own row (*Around me* / *Top 50*; tap any granny for her profile), and the leaderboard of real players. |
-| 👵 **Career** | **My career**: your record, rank trend, the family wall and Hall of Fame, and achievements. **Settings**: your account, the game guide, the rules, the tutorial, music and sound switches, and saves. |
+| 👵 **Career** | **My career**: your record, rank trend, the family wall, the Hall of Fame and your achievements. **Settings**: your account, the game guide, the rules, the tutorial, music and sound switches, and saves. |
 
 ## 3. The season
 
@@ -423,7 +423,9 @@ Tap your granny on Home for your profile. The ✏️ buttons rename your granny 
 
 ## 17. Achievements
 
-**43 achievements** in seven groups — on the tour, years on tour (seasons 10, 20, 30, 40, 50, 75 and 100, counted across every granny of your family), with the lance, the ladder, feuds, crowd & press, and the gym. A badge slides down from the top when you earn one; Career shows your collection, with progress bars on the counted ones and how to earn the ones you're missing. The two hardest in the gym are **Peak Granny** (any match stat to level 14) and **Bionic Granny** (all five match stats to level 12).
+**43 achievements** in seven groups — on the tour, years on tour (seasons 10, 20, 30, 40, 50, 75 and 100, counted across every granny of your family), with the lance, the ladder, feuds, crowd & press, and the gym. A badge slides down from the top when you earn one. The cabinet on the Career tab shows your latest on the shelf, then the ones you're at least half way to, then every badge by group. A grey badge's ring fills as you get closer; tap any badge for how it's won. The two hardest in the gym are **Peak Granny** (any match stat to level 14) and **Bionic Granny** (all five match stats to level 12).
+
+![The badge cabinet](guide-img/ach.jpg)
 
 ## 18. End of season
 
@@ -472,11 +474,13 @@ A top rider's five stats together (out of 100), typically:
 
 1. **80 points** gets a rider in. So do all four Grand Slams, 8 Grand Slams, or year-end No. 1 three seasons running, on their own.
 2. From **45 points** an active rider is a **Hall of Fame candidate**: her profile (and yours) says so, with her points so far. Once she has enough, it says **Hall of Fame bound**.
-3. Riders are inducted when they retire — rivals and you alike — and stay in the Hall for good. The Hall is on the Career tab, next to the family wall, with everyone on course for it listed underneath.
+3. Riders are inducted when they retire — rivals and you alike — and stay in the Hall for good. The Hall has its own place on the Career tab: who's in it (tap a granny for her whole career), who's on course, and, under **Your way in**, your points so far and what else would count. Only your own career counts, not your family's before you.
 
 > 🧠 **Why it works this way.** A career should rise, peak and fade, and no two should fade alike. That's why each stat ages on its own schedule and at its own pace, drawn when the granny starts, so one keeps her Reflexes and loses her Aim and the next the other way round. The ceiling starts at the level she holds, so potential drops first and the levels follow. Retirements (about 50 a year) and newcomers keep the tour moving instead of freezing at the top. Your own career can end too, but the game doesn't: the family torch passes to the next granny, in the same world, so your history stays part of it. The farewells are deliberately dull, formal notices, because that's the joke. And the Hall of Fame is very hard to enter on purpose, so it means something. The game doesn't give you a hidden potential: your real potential is your own hands, and the game already measures those.
 
-![The family wall and the Hall of Fame](guide-img/family.jpg)
+![The family wall](guide-img/family.jpg)
+![The Hall of Fame](guide-img/hall.jpg)
+![Your way into the Hall](guide-img/hall-way.jpg)
 
 ## 20. Settings & saves
 

@@ -51,9 +51,9 @@ import { roosterName, trait, standing } from "./models/persona";
 import { buildIssue, buildSpecialEdition, rankMap } from "./engine/news";
 import { tallyTournament, checkAchievements } from "./engine/achievements";
 import { updateRival, rivalRecord } from "./engine/rivalry";
-import { needsFamily, fillFamily, patchEarned } from "./engine/family";
+import { needsFamily, fillFamily, patchEarned, needsChamps, fillChamps } from "./engine/family";
 import { uniqueNames, needsUniqueNames, toPts3, needsPts3, retitle, needsTitles, renameWorld, needsWorldNames } from "./engine/migrate";
-import { ageCap, riderCap, toAge, needsAge, retirementPlan, hofReason, hofScore, hofLine, HOF_BAR, HOF_CANDIDATE, RETIRE_FROM, causeText } from "./engine/aging";
+import { ageCap, riderCap, toAge, needsAge, retirementPlan, hofReason, hofScore, hofLine, ownYears, no1Streak, HOF_BAR, HOF_CANDIDATE, RETIRE_FROM, causeText } from "./engine/aging";
 import { weekEvents, lowestTierFor, stepDownTier, dropsLeft, DROP_LIMIT } from "./engine/events";
 import { ACHIEVEMENTS } from "./engine/achievements";
 import AchievementsSheet, { AchToast, achCount } from "./components/Achievements";
@@ -74,6 +74,7 @@ import { addTitle, titleMix, playerTitles, npcTitles, seasonTitles } from "./eng
 import { recordWeek, findWeek, treeOf, riderWeeks, riderPast } from "./engine/history";
 import WeekEvents from "./components/WeekEvents";
 import FamilyWall from "./components/FamilyWall";
+import HallOfFame from "./components/HallOfFame";
 
 const { useState, useEffect, useRef } = React;
 
@@ -133,10 +134,12 @@ function kitBonus(S, cond, tier) {
     kit: function (p) { if (!p || p.isP) return null; if (!cache[p.id]) cache[p.id] = kitOfNpc(S, p, cond, tier, rm[p.id]); return cache[p.id]; } };
 }
 /* Hall of Fame standing of an active rider (yours from your own titles), and everyone on tour who's a candidate */
+function myStart(S) { return Math.max(1, (S.sNum || 1) - (S.player.y || S.sNum || 1) + 1); }
 function hofOf(S, p) {
   var isP = p.isP || p.id === 1, b = isP ? Object.assign({}, S.player.best, { tt: playerTitles(S) }) : p.best;
-  var sc = hofScore(b, S.yearEnd, S.champs, isP ? 1 : p.id), why = hofReason(b, S.yearEnd, isP ? 1 : p.id, S.champs);
-  return { pts: sc.pts, line: hofLine(sc), bound: !!why, bar: HOF_BAR, candidate: !!why || sc.pts >= HOF_CANDIDATE };
+  var s0 = isP ? myStart(S) : 0, id = isP ? 1 : p.id, ye = ownYears(S.yearEnd, s0), ch = ownYears(S.champs, s0);
+  var sc = hofScore(b, ye, ch, id), why = hofReason(b, ye, id, ch);
+  return { parts: sc.parts, streak: no1Streak(ye, id), gsSet: (b && b.gsSet) || 0, pts: sc.pts, line: hofLine(sc), bound: !!why, bar: HOF_BAR, candidate: !!why || sc.pts >= HOF_CANDIDATE };
 }
 function hofCandidates(S) {
   var out = S.npcs.map(function (n) { return Object.assign({ id: n.id, name: n.name, emoji: n.emoji, y: n.y }, hofOf(S, n)); });
@@ -268,6 +271,7 @@ export default function Arena(props) {
       /* Ages: rivals spread over 1–16 seasons on tour, you counted from season 1 (engine/aging) */
       if (needsAge(d)) { d = toAge(d); try { sSet(d); } catch (e) {} }
       /* The family wall keeps whole careers now: older records are filled in from what the save still has (engine/family) */
+      if (needsChamps(d)) { d = fillChamps(d); try { sSet(d); } catch (e) {} }
       if (needsFamily(d)) { d = fillFamily(d); try { sSet(d); } catch (e) {} }
       if (userId && d.family && d.family.some(function (r) { return r.v === 1 && !r.whole; })) loadAchievements(userId).then(function (row) { setS(function (now) { var n = patchEarned(now, row); if (n) { try { sSet(n); } catch (e) {} } return n || now; }); }).catch(function () {});
       setS(d);
@@ -318,7 +322,8 @@ export default function Arena(props) {
   var _confetti = useState(false), confetti = _confetti[0], setConfetti = _confetti[1];
   var _showBracket = useState(false), showBracket = _showBracket[0], setShowBracket = _showBracket[1];
   var _showGroups = useState(false), showGroups = _showGroups[0], setShowGroups = _showGroups[1];
-  var _fam = useState(false), showFamily = _fam[0], setShowFamily = _fam[1]; /* the family wall and the Hall of Fame */
+  var _fam = useState(false), showFamily = _fam[0], setShowFamily = _fam[1];
+  var _hall = useState(false), showHall = _hall[0], setShowHall = _hall[1];
   var _weekView = useState(null), weekView = _weekView[0], setWeekView = _weekView[1]; /* { s, c }: every event of a past week */
   var _treeView = useState(null), treeView = _treeView[0], setTreeView = _treeView[1]; /* { s, c, idx, focus }: one past draw */
   var _riding = useState(null), riding = _riding[0], setRiding = _riding[1]; /* the match you left the tent for; any other match starts in the tent */
@@ -976,7 +981,7 @@ export default function Arena(props) {
         /* her career, for the retirement ceremony: the same numbers the family wall will keep */
         var b = S.player.best || {}, y = S.player.y || S.sNum, myRank = 1001; ranked2.forEach(function(p, i){ if (p.isP) myRank = i + 1; });
         var peak = Math.min.apply(null, [b.rank || 1001, myRank].concat((S.player.rankHist || []).filter(function(x){ return x > 0; })));
-        return { y: y, hof: hofReason(Object.assign({}, b, { rank: peak, tt: playerTitles(S) }), S2.yearEnd, 1, S2.champs), career: { y: y, s0: Math.max(1, S.sNum - y + 1), s1: S.sNum, peak: peak, titles: b.titles || 0, gs: b.gsTitles || 0, mst: playerTitles(S)[4] || 0, tt: playerTitles(S), hof: hofReason(Object.assign({}, b, { rank: peak, tt: playerTitles(S) }), S2.yearEnd, 1, S2.champs) },
+        return { y: y, hof: hofReason(Object.assign({}, b, { rank: peak, tt: playerTitles(S) }), ownYears(S2.yearEnd, myStart(S)), 1, ownYears(S2.champs, myStart(S))), career: { y: y, s0: Math.max(1, S.sNum - y + 1), s1: S.sNum, peak: peak, titles: b.titles || 0, gs: b.gsTitles || 0, mst: playerTitles(S)[4] || 0, tt: playerTitles(S), hof: hofReason(Object.assign({}, b, { rank: peak, tt: playerTitles(S) }), ownYears(S2.yearEnd, myStart(S)), 1, ownYears(S2.champs, myStart(S))) },
           kit: S.player.kit || null };
       })() : null
     });
@@ -1008,7 +1013,7 @@ export default function Arena(props) {
     if (st.phase==="groups") { m=st.gm[st.pending]; opp=m.a.isP?m.b:m.a; winner=won?(m.a.isP?m.a:m.b):(m.a.isP?m.b:m.a); loser=winner.id===m.a.id?m.b:m.a; m.w=winner; var h=st.houses[m.hi]; for(var x=0;x<h.length;x++){if(h[x].id===winner.id){h[x].gP+=3;h[x].gW++;}if(h[x].id===loser.id){h[x].gL++;}} st.gi++; }
     else if (st.phase==="semis") { m=st.semis[st.pending]; opp=m.a.isP?m.b:m.a; m.w=won?(m.a.isP?m.a:m.b):(m.a.isP?m.b:m.a); }
     else if (st.phase==="final") { m=st.final; opp=m.a.isP?m.b:m.a; winner=won?(m.a.isP?m.a:m.b):(m.a.isP?m.b:m.a); m.w=winner; st.champ=winner;
-      if(S1){ var pb=Object.assign({},S1.player.best||{}); pb.finals=(pb.finals||0)+1; save(Object.assign({},S1,{player:Object.assign({},S1.player,{best:pb}),champs:(S1.champs||[]).concat([{name:winner.isP?S.pName:winner.name,s:S.sNum,isP:winner.isP}])})); }
+      if(S1){ var pb=Object.assign({},S1.player.best||{}); pb.finals=(pb.finals||0)+1; save(Object.assign({},S1,{player:Object.assign({},S1.player,{best:pb}),champs:(S1.champs||[]).concat([{name:winner.isP?S.pName:winner.name,s:S.sNum,isP:!!winner.isP,id:winner.isP?1:winner.id,emoji:winner.isP?"":winner.emoji||""}])})); }
     }
     st.log=st.log.concat([{phase:st.phase,opp:(opp&&opp.name)||"?",oppId:(opp&&opp.id)||0,won:won,oppRank:(opp&&rankMap(S)[opp.id])||null,sc:setScore||null}]); st.pending=null; advF(st); setFS(st);
   }
@@ -1181,7 +1186,8 @@ export default function Arena(props) {
         {gala && (<SeasonGala S={S} champ={gala.champ} runnerUp={gala.runnerUp} champRank={gala.champRank} awards={gala.awards} you={gala.you} hall={gala.hall} goal={gala.goal} farewell={gala.farewell} retire={gala.retire} pName={S.pName} onDone={finishGala} />)}
         {achQ.length > 0 && (<AchToast queue={achQ} onShown={function(){ setAchQ(function(q){ return q.slice(1); }); }} onOpen={function(){ setAchQ([]); setShowAch(true); }} />)}
         {showAch && (<AchievementsSheet S={S} onClose={function(){ setShowAch(false); }} />)}
-        {showFamily && (<FamilyWall S={S} candidates={hofCandidates(S)} onClose={function(){ setShowFamily(false); }} />)}
+        {showFamily && (<FamilyWall S={S} onClose={function(){ setShowFamily(false); }} />)}
+        {showHall && (<HallOfFame S={S} me={hofOf(S, S.player)} candidates={hofCandidates(S)} onClose={function(){ setShowHall(false); }} />)}
         {practice && (<PracticeLane tr={effTr(S.player)} diff={roundDiff(bestOpenTier(), 0)} tierName={TIERS[bestOpenTier()].name} hm={S.player.hm} onClose={function(){ setPractice(false); }} />)}
         {showGuide && (<GameGuide onClose={function(){ setShowGuide(false); }} />)}
         {showLb && createPortal(
@@ -1419,7 +1425,7 @@ export default function Arena(props) {
           {hubTab === "more" && (function(){
             var rowStyle = Object.assign(card({padding:"12px 14px",marginBottom:8}), {display:"flex",alignItems:"center",justifyContent:"space-between",width:"100%",cursor:"pointer",textAlign:"left",fontFamily:FONT});
             var labelStyle = {fontFamily:"'Fredoka','Nunito',sans-serif",fontSize:16,fontWeight:600,color:C.text};
-            var hintStyle = {fontSize:12,color:C.textSoft,marginTop:2};
+            var hintStyle = {fontSize:13,color:C.textSoft,marginTop:2};
             return (
               <div>
                 <Segments value={seg.more} onChange={function(x){ goTab("more", x); }} items={[{ id: "career", icon: "granny", label: "My career" }, { id: "settings", icon: "gear", label: "Settings" }]} />
@@ -1427,7 +1433,11 @@ export default function Arena(props) {
                 <CareerCard S={S} rank={pRank} mix={titleMix(playerTitles(S))} onOpen={function(){ openProfileOf(1); }} />
                 <div style={{marginBottom:8}}><RankSparkline history={S.player.rankHist || []} /></div>
                 <button onClick={function(){ setShowFamily(true); }} style={rowStyle}>
-                  <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name="granny" tint="#fef3c7" size={40} /><div style={{minWidth:0}}><div style={labelStyle}>Family wall & Hall of Fame</div><div style={hintStyle}>{(S.family || []).length ? (S.family.length + " grannies of your family before you") : "The grannies before you, and the tour's legends"}{(S.hof || []).length ? " · " + S.hof.length + " in the Hall" : ""}</div></div></div>
+                  <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name="granny" tint="#fef3c7" size={40} /><div style={{minWidth:0}}><div style={labelStyle}>Family wall</div><div style={hintStyle}>{(S.family || []).length ? (S.family.length === 1 ? "One granny of your family before you" : S.family.length + " grannies of your family before you") : "You're the first of your family on tour"}</div></div></div>
+                  <span style={{color:C.goldInk,fontSize:20,fontWeight:900}}>›</span>
+                </button>
+                <button onClick={function(){ setShowHall(true); }} style={rowStyle}>
+                  <div style={{display:"flex",alignItems:"center",gap:12,minWidth:0}}><IconTile name="crown" tint="#fef3c7" size={40} /><div style={{minWidth:0}}><div style={labelStyle}>Hall of Fame</div><div style={hintStyle}>{(function(){ var h = hofOf(S, S.player), n = (S.hof || []).length; return (h.bound ? "You're in when you retire" : "You have " + h.pts + " of " + h.bar + " points") + (n ? " · " + n + " in the Hall" : ""); })()}</div></div></div>
                   <span style={{color:C.goldInk,fontSize:20,fontWeight:900}}>›</span>
                 </button>
                 <button onClick={function(){setShowAch(true)}} style={rowStyle}>

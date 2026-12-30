@@ -25,7 +25,7 @@ export var FIELDS = {
   soft: { key: "soft", label: "Weaker entrants", stars: 1, pts: 0.9 }
 };
 
-var SLAMS = [{ name: "The Coop Open", cond: "classic" }, { name: "The Swamp Slam", cond: "mud" }, { name: "Wimblehen-on-Wold", cond: "green" }, { name: "The Gale Cup", cond: "wind" }];
+export var SLAMS = [{ name: "The Coop Open", cond: "classic" }, { name: "The Swamp Slam", cond: "mud" }, { name: "Wimblehen-on-Wold", cond: "green" }, { name: "The Gale Cup", cond: "wind" }];
 
 /* Small seeded random, so a week's events never change once seen */
 function rng(seed) { var x = seed >>> 0 || 1; return function () { x ^= x << 13; x >>>= 0; x ^= x >> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; }

@@ -3,7 +3,7 @@
 import { careerNumbers, metOf, levelsOf } from "./family";
 import { TOTAL_EVENTS } from "../models/constants";
 import { mkNPCs } from "./npcGenerator";
-import { turnOver, toAge, ageCap, ageStats, hofReason } from "./aging";
+import { turnOver, toAge, ageCap, ageStats, hofReason, ownYears } from "./aging";
 import { playerTitles } from "./titles";
 import { statCap } from "./investments";
 import { getRanked } from "../models/formulas";
@@ -109,7 +109,7 @@ export function passTheLance(N, prev, name, look) {
   rec.met = metOf(prev); rec.lv = levelsOf(tt, prev.tHist, rec.s0, rec.s1); /* so her film can be watched again from the wall */
   if (P.look) rec.look = P.look;
   if (P.kit) rec.kit = P.kit;
-  var why = hofReason(Object.assign({}, b, { rank: peak, tt: tt }), prev.yearEnd, 1, prev.champs); if (why) rec.hof = why;
+  var why = hofReason(Object.assign({}, b, { rank: peak, tt: tt }), ownYears(prev.yearEnd, rec.s0), 1, ownYears(prev.champs, rec.s0)); if (why) rec.hof = why;
   var zeros = []; for (var i = 0; i < TOTAL_EVENTS; i++) zeros.push(0);
   var player = { id: 1, isP: true, y: 1, ageSeed: 1 + Math.floor(Math.random() * 1e9), sp: 0, ap: 0, tr: { r: 0, p: 0, f: 0, s: 0, g: 0, tp: 0 }, best: { rank: 1001, peakS: 0, titles: 0, gsTitles: 0, finals: 0 },
     def: zeros, res: zeros.slice(), money: 0, seasonMoney: 0, rankHist: [], h2h: {}, timeline: [{ type: "start", s: N.sNum, w: 0 }], startPts: 10 };
