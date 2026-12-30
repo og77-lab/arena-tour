@@ -397,7 +397,7 @@ function body(id) {
 
     case "settings": return (<>
       <Table head={["Where", "What it does"]} rows={[
-        ["👤 Account", "Sign in to keep your career in the cloud and on the world leaderboard, or log out. Guests are saved on this device only."],
+        ["👤 Account", "Sign in to keep your career in the cloud and on the world leaderboard, or log out. Guests are saved on this device only. Forgotten the password? The sign-in page can email you a new link."],
         ["🌍 World leaderboard", "On the Ranks tab: real players by best rank, titles or prize money, with your own place. Tap a name for that player's numbers. Your row updates at the end of each season, or when you tap Update my numbers."],
         ["🏅 Achievements", "Your badge collection."],
         ["🎓 Replay the tutorial", "Coach Hettie's tips again, on this save — your season isn't touched."],

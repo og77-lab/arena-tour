@@ -1,7 +1,7 @@
 import { initializeApp } from "firebase/app";
 import { toCloud, fromCloud } from "./engine/codec";
 import { ownCrowns } from "./engine/family";
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "firebase/auth";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "firebase/auth";
 import { getFirestore, doc, setDoc, getDoc, getDocs, collection, query, orderBy } from "firebase/firestore";
 
 const firebaseConfig = {
@@ -24,6 +24,11 @@ export function registerUser(email, password) {
 
 export function loginUser(email, password) {
   return signInWithEmailAndPassword(auth, email, password);
+}
+
+/* an email with a link to choose a new password */
+export function sendReset(email) {
+  return sendPasswordResetEmail(auth, email);
 }
 
 export function logoutUser() {

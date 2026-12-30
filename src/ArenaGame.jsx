@@ -42,7 +42,7 @@ import BottomNav, { NAV_HEIGHT } from "./components/BottomNav";
 import MatchHeader from "./components/MatchHeader";
 import ScoutSheet from "./components/ScoutSheet";
 import TourneyRoom, { TourneyEnd, FinalsEnd, GroupsSheet, GroupTable, Knockout } from "./components/TourneyRoom";
-import { Rider, Face, paletteFor, setPlayerLook, LookPicker, lookPalette } from "./components/Rider";
+import { Rider, Face, paletteFor, setPlayerLook } from "./components/Rider";
 import { arenaName } from "./components/artSprites";
 import { roosterName, trait, standing } from "./models/persona";
 import { buildIssue, buildSpecialEdition, rankMap } from "./engine/news";
@@ -57,6 +57,7 @@ import AchievementsSheet, { AchToast, achCount } from "./components/Achievements
 import { CoachCard } from "./components/Coach";
 import ResultsTab from "./components/ResultsTab";
 import SettingsTab from "./components/SettingsTab";
+import NewGranny from "./components/NewGranny";
 import RanksTab from "./components/RanksTab";
 import TrainTab from "./components/TrainTab";
 import TournamentOpening, { openingArt } from "./components/TournamentOpening";
@@ -389,7 +390,7 @@ export default function Arena(props) {
   }
 
   var _lk = useState(0), lookPick = _lk[0], setLookPick = _lk[1];
-  function newSeason() { var ns = mkSeason(inp, 1, null); ns.player.tutorial = true; if (lookPick) ns.player.look = lookPick; save(ns); setScr("hub"); }
+  function newSeason() { var ns = mkSeason(inp.trim(), 1, null); ns.player.tutorial = true; if (lookPick) ns.player.look = lookPick; save(ns); setScr("hub"); }
   /* Coach tips: each shows once; new games get the full tour, older saves only tips for features added since */
   function tipOn(id) {
     if (!S) return false;
@@ -1055,27 +1056,10 @@ export default function Arena(props) {
   if (scr === "loading") return (<motion.div key="loading" {...screenAnim} style={Object.assign({},W,{background:C.page,display:"flex",alignItems:"center",justifyContent:"center"})}><style dangerouslySetInnerHTML={{__html:CSS}} /><span style={{color:C.goldInk,fontSize:16,fontWeight:800}}>🐓 Saddling the roosters…</span></motion.div>);
 
   if (scr === "title") return (
-    <motion.div key="title" {...screenAnim} style={Object.assign({},W,{background:"radial-gradient(120% 70% at 50% 0%, #fff3c4 0%, #fff8e7 55%, #fdf0d0 100%)",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",textAlign:"center",fontFamily:FONT})}>
+    <motion.div key="title" {...screenAnim}>
       <style dangerouslySetInnerHTML={{__html:CSS}} />
-      <img src="/icon-192.png" alt="" width="96" height="96" style={{borderRadius:26,boxShadow:"0 2px 0 rgba(63,42,29,0.25), 0 10px 26px rgba(146,64,14,0.28)"}} />
-      <div style={{marginTop:14,fontFamily:"'Fredoka','Nunito',sans-serif",fontSize:14,fontWeight:600,letterSpacing:4,color:"#b45309"}}>THE GRAND</div>
-      <h1 style={Object.assign(display(32),{margin:"2px 0 6px"})}>Granny Rooster Joust</h1>
-      <p style={{color:C.textSoft,fontSize:13,margin:"0 0 16px",fontWeight:700}}>1000 grannies · 5 tournament tiers · Grand Slams · Season Finals</p>
-      <div style={card({padding:"14px 18px 18px",maxWidth:320,width:"100%",boxSizing:"border-box",borderRadius:20})}>
-        <div style={{display:"flex",justifyContent:"center",margin:"-4px 0 4px"}}><Rider palette={lookPalette(lookPick)} width={120} pose="cheer" /></div>
-        <div style={{fontFamily:"'Fredoka','Nunito',sans-serif",fontSize:18,fontWeight:600,color:C.text,marginBottom:6}}>Pick your granny</div>
-        <div style={{marginBottom:12}}><LookPicker value={lookPick} onChange={function(i){ setLookPick(i); }} /></div>
-        <div style={{fontFamily:"'Fredoka','Nunito',sans-serif",fontSize:18,fontWeight:600,color:C.text,marginBottom:8}}>Name your granny</div>
-        <input value={inp} onChange={function(e){setInp(e.target.value)}} placeholder="e.g. Grandma Ruth, Nana Rosa…" onKeyDown={function(e){if(e.key==="Enter"&&inp.trim())newSeason()}}
-          style={{width:"100%",padding:13,borderRadius:14,border:"1px solid rgba(63,42,29,0.16)",background:"#fffdf7",color:C.text,fontSize:17,fontWeight:800,outline:"none",boxSizing:"border-box",textAlign:"center",marginBottom:12,fontFamily:FONT,boxShadow:"inset 0 1px 2px rgba(63,42,29,0.06)"}} />
-        <button onClick={function(){if(inp.trim())newSeason();}} disabled={!inp.trim()} style={button("gold",{width:"100%",marginBottom:8,opacity:inp.trim()?1:0.45})}>Saddle up · Season 1</button>
-        <button onClick={function(){fileRef.current&&fileRef.current.click()}} style={button("ghost",{width:"100%",fontSize:14,display:"flex",alignItems:"center",justifyContent:"center",gap:8})}><Icon name="upload" size={18} />Load a save file</button>
-        <input ref={fileRef} type="file" accept=".json" onChange={importSave} style={{display:"none"}} />
-      </div>
-      <div style={card({marginTop:12,maxWidth:320,width:"100%",boxSizing:"border-box",padding:"12px 14px",textAlign:"left",background:"rgba(255,255,255,0.7)"})}>
-        <div style={label(C.goldInk)}>How a season works</div>
-        <div style={{color:C.textSoft,fontSize:13,lineHeight:1.55,marginTop:4}}>20 events: <b style={{color:C.text}}>4 blocks</b> of weekly tournaments, each closed by a <b style={{color:C.text}}>Grand Slam</b>. Climb from Futures to Masters as your rank rises. The <b style={{color:C.text}}>top 16</b> ride in the Season Finals.</div>
-      </div>
+      <NewGranny look={lookPick} onLook={setLookPick} name={inp} onName={setInp} onStart={newSeason} onLoad={function(){ setLoadNote(""); if (fileRef.current) fileRef.current.click(); }} note={loadNote} onSignIn={props.account && props.account.guest ? props.account.onSignIn : null} />
+      <input ref={fileRef} type="file" accept=".json" onChange={importSave} style={{display:"none"}} />
     </motion.div>
   );
 

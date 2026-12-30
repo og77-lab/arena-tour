@@ -12,6 +12,10 @@ Every one of the 999 other grannies is a full rider too: she plays her own tourn
 
 **Your granny's look.** On the first screen you pick one of seven looks for her (the original, the colander, the night owl, the kitchen general, the Sunday best, the sporty nan or the tweed lady) and give her a name. The look is for show only: it changes nothing in a match.
 
+**Your first granny.** Tap *Play now* to start as a guest, or open an account to keep your career in the cloud. Then pick one of seven looks and give her a name.
+
+![Pick a look, give her a name, saddle up](guide-img/start.jpg)
+
 **Your starting talent.** Before your first event you spread **10 points** over the six stats — any way you like, even all in one. Older saves get the same 10 points once.
 
 > 📣 The whole game rests on one skill: stopping the moving marker on the centre of the gold zone. Everything else — training, money, fans — shifts the odds, but your timing decides matches.
@@ -492,7 +496,7 @@ A top rider's five stats together (out of 100), typically:
 
 | Where | What it does |
 |---|---|
-| 👤 Account | Sign in to keep your career in the cloud and on the world leaderboard, or log out. Guests are saved on this device only. |
+| 👤 Account | Sign in to keep your career in the cloud and on the world leaderboard, or log out. Guests are saved on this device only. Forgotten the password? The sign-in page can email you a new link. |
 | 🌍 World leaderboard | On the Ranks tab: real players by best rank, titles or prize money, with your own place. Tap a name for that player's numbers. Your row updates at the end of each season, or when you tap *Update my numbers*. |
 | 📖 Game Guide | This guide. |
 | 🏅 Achievements | Your badge collection. |

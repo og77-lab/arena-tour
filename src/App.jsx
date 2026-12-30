@@ -9,12 +9,13 @@ const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
 function App() {
   const [user, setUser] = useState(undefined)
   const [guest, setGuest] = useState(false)
+  const [ask, setAsk] = useState(false) /* a guest who tapped Sign in goes straight to the form */
   const [splashDone, setSplashDone] = useState(splashSeen)
 
   useEffect(() => {
     return onAuthChange((u) => {
       setUser(u || null)
-      if (u) setGuest(false)
+      if (u) { setGuest(false); setAsk(false) }
     })
   }, [])
 
@@ -35,14 +36,14 @@ function App() {
   }
 
   if (!user && !guest) {
-    return <LoginScreen onGuest={() => setGuest(true)} />
+    return <LoginScreen start={ask ? 'login' : undefined} onGuest={() => setGuest(true)} />
   }
 
   /* No top bar: sign-in, account and the global leaderboard live in the game's More tab, so the whole screen is the game */
   return (
     <Arena
       userId={user ? user.uid : undefined}
-      account={user ? { email: user.email, onLogout: () => logoutUser() } : { guest: true, onSignIn: () => setGuest(false) }}
+      account={user ? { email: user.email, onLogout: () => logoutUser() } : { guest: true, onSignIn: () => { setAsk(true); setGuest(false) } }}
     />
   )
 }
