@@ -60,7 +60,7 @@ Tap **Choose tournament** on Home or Season. Your rank decides which tiers are o
 
 Each tournament is a knockout bracket (32 riders, 64 at a Slam). Every round you win adds points and prize money; the totals above are for winning the whole thing. Lose and your week is over.
 
-Every step up is a real step: **winning a tier is worth about reaching the quarterfinal of the tier above**, and winning one round at a Masters is worth a quarterfinal or semifinal at a Tour 500. Points you hold once you reach each round — reach the final and lose it, you keep the **F** number; win it, you get the **Win** number (shown on every tournament card):
+Every step up is a real step: **winning a tier is worth about reaching the quarterfinal of the tier above**, and winning one round at a Masters is worth a quarterfinal or semifinal at a Tour 500. Points you hold once you reach each round — reach the final and lose it, you keep the **F** number; win it, you get the **Win** number (shown when you tap a tournament):
 
 | Tier | R16 | QF | SF | F | Win |
 |---|---|---|---|---|---|
@@ -77,7 +77,7 @@ Beating a higher-ranked rider earns no extra ranking points (the same as in tenn
 
 **Named events: pick your week**
 
-Each week several tournaments run at once in every tier, and all 1,000 riders play one of them. Tap a tier to see its events. Each card shows:
+Each week several tournaments run at once in every tier, and all 1,000 riders play one of them. Each tier open to you has its own tab; the lock at the end shows all of them. Tap a tournament and it opens into a poster of its ground, with what every round pays; if you're defending points from last season, it says how far you must get to beat them. **Ride here** goes on to Get ready. Each shows:
 - **A picture of the lanes** and the event's name. The lanes change the match for **both** riders, and each makes one stat count more:
   - ☀️ **Classic** — dry, packed earth on a fair day. Nothing changes: pure timing.
   - 🌧️ **Muddy lanes** — rain-soaked dirt. The roosters slip, so the bar runs 10% faster for both riders, and the **Reflexes (slower bar)** counts double.
@@ -88,25 +88,26 @@ Each week several tournaments run at once in every tier, and all 1,000 riders pl
   - ★★★ tough entrants: mostly the tier's top-ranked riders, +10% points.
   - ★★ mixed entrants.
   - ★ weaker entrants: mostly lower-ranked riders, −10% points.
-- **Chips** for what the lanes and the entrants change (see *Reading the chips* below), the champion's points and prize, and the two top seeds.
+- The champion's points and prize, and the two top seeds.
 
-**🗺 Compare the 5 lanes** (top of the list) shows all five side by side, and the riders' tent shows today's lanes again before every match. Which lanes suit you depends on your stats and your kit: strong Reflexes (slower bar) love the mud, strong Steady Stride (bigger gold) loves the wind, strong Stamina (less speed-up) loves a heatwave, and the village green helps whoever is behind on stats. The game works it out for you: a weighted stat chip says what the weighting does to **your** bar against that event's entrants — *Steady Stride (bigger gold) ×2 · you lead by 1.5 → gold zone +1.8% for you* — green when it helps you, red when it hurts. In her full report it compares you with your actual opponent.
+**The five lanes** (above the list) shows all five side by side, and the riders' tent shows today's lanes again before every match. Which lanes suit you depends on your stats and your kit: strong Reflexes (slower bar) love the mud, strong Steady Stride (bigger gold) loves the wind, strong Stamina (less speed-up) loves a heatwave, and the village green helps whoever is behind on stats. The game works it out for you: a weighted stat chip says what the weighting does to **your** bar against that event's entrants — *Steady Stride (bigger gold) ×2 · you lead by 1.5 → gold zone +1.8% for you* — green when it helps you, red when it hurts. In her full report it compares you with your actual opponent.
 
 Grand Slam weeks have a single named Slam (The Coop Open, The Swamp Slam, Wimblehen-on-Wold, The Gale Cup), each with its own lanes.
 
 **Getting into a higher tier early**
 - **Fan wildcard:** if you're ranked just outside the tier above (within 15% of its cut) and have 70+ fans, it opens for free.
-- **Paid entry:** at the bottom of the tournament list you can buy your way into the tier above for this week only (it uses this week's investment).
+- **Paid entry:** under the tournaments you can buy your way into the tier above for this week only (it uses this week's investment).
 
 **Stepping down a tier**
 1. Any rider may enter the tier just **below** her rank range — at most **4 times a season**. The count starts again each season.
-2. You choose when. It's marked **STEP DOWN** in the tournament list, with how many you have left.
+2. You choose when. Its tab says **Step down**, and how many you have left.
 3. Rivals follow the same limit. A rival steps down only when she's worn (under 45% on either meter) or carrying an injury.
 
 > 🧠 **Why it works this way.** Access is earned by merit. Fans alone never open a tier: a wildcard only goes to a rider already just outside the cut. Paid entry costs a third of the champion's prize, so it's a gamble, not a shortcut. Stepping down is capped at four a season, so a strong rider can catch her breath in a softer week but can't farm the tier below. The five lanes exist to make your training a strategy: each one weights one stat, so the riders you can beat depend on where you choose to play.
 
-![Choose your tournament: tiers by rank, events, points per round](guide-img/picker.jpg)
-![Compare the 5 lanes: what each one does to both riders](guide-img/lanes.jpg)
+![Choose your tournament: a tab for each level open to you](guide-img/picker.jpg)
+![A tournament up close: the ground, the entrants and what each round pays](guide-img/picker-open.jpg)
+![The five lanes: what each one does to both riders](guide-img/lanes.jpg)
 
 Between matches you're in **the riders' tent**: who's next, what a win is worth and who it leads to. **Draw** opens the whole draw, a tab for each round. In the Finals the same button shows the four groups.
 
@@ -316,7 +317,7 @@ You have **two fitness meters**, 0–100%: 👵 the granny's and 🐓 the rooste
 - **A tired granny:** the gold zone gets narrower (up to −4% at 0) and misses score less (up to −10). The strike breakdown shows it as **Tired**.
 - **A tired rooster:** the bar starts faster (up to +18%) and speeds up more after every strike (up to +60%).
 - **How it adds up:** tiredness carries from week to week. A rider who loses early stays fairly fresh (a typical rival starts her week at about 80%); one who keeps going deep week after week sits around half — unless she trains Bounce-back, books the physio or rests.
-- **Fitness only comes back between tournaments:** 36% of whatever is missing comes back after every tournament, plus about 0.5% per level of 🔋 **Bounce-back** (each level a little less). A **rest week** brings back 75% of what's missing (and double the Bounce-back): tap **😴 Rest this week** at the bottom of the tournament list, or skip a Grand Slam you can't enter. You score no points that week and last season's points for it drop off. Only part comes back, so tiredness builds up for anyone who keeps going deep.
+- **Fitness only comes back between tournaments:** 36% of whatever is missing comes back after every tournament, plus about 0.5% per level of 🔋 **Bounce-back** (each level a little less). A **rest week** brings back 75% of what's missing (and double the Bounce-back): tap **Rest this week** at the bottom of the tournament screen, or skip a Grand Slam you can't enter. You score no points that week and last season's points for it drop off. Only part comes back, so tiredness builds up for anyone who keeps going deep.
 - **🔋 Bounce-back** is the sixth stat (0–20). Unlike the others it counts on its own, not against your opponent.
 - **Physio staff** (Train → Condition, as the week's one investment): 👩‍⚕️ Nurse Nellie +25% granny, 🩺 Dr. Featherby the rooster chiropractor +25% rooster, 🛁 a spa weekend at Bingo-on-Sea +14% both — straight away, and it heals injuries on that side a tournament sooner.
 - **Season contract** (Train → Condition): hire Nurse Nellie for the granny **or** Dr. Featherby for the rooster until the season ends. Every week, played or rested, that side gets back another 16% of what it's missing, and its injuries heal a tournament sooner. One contract a season; it doesn't use the week's investment. It costs about 1.5 champion's prizes for a full season ($690K at Masters level), less for every week already gone. Rivals can hire too.

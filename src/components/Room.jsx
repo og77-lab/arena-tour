@@ -1,4 +1,4 @@
-/* ═══ Room ═══ A screen you walk into from the Career tab (the family wall, the Hall of Fame, the badge cabinet): the whole
+/* ═══ Room ═══ A screen you walk into (the family wall, the Hall of Fame, the badge cabinet, the week's tournaments): the whole
    phone, one column, and a way out that stays put however far you've scrolled. */
 
 import { useEffect } from "react";
@@ -14,7 +14,7 @@ export default function Room(props) {
     return function () { window.removeEventListener("keydown", key); };
   });
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={props.label} style={{ position: "fixed", inset: 0, zIndex: 1000, background: C.page, fontFamily: BODY, color: C.text, textAlign: "left" }}>
+    <div role="dialog" aria-modal="true" aria-label={props.label} style={{ position: "fixed", inset: 0, zIndex: props.z || 1000, background: C.page, fontFamily: BODY, color: C.text, textAlign: "left" }}>
       <div style={{ position: "absolute", inset: 0, overflowY: "auto", overflowX: "hidden" }}>
         <div style={{ maxWidth: 520, margin: "0 auto", padding: "calc(env(safe-area-inset-top) + 10px) 10px calc(env(safe-area-inset-bottom) + 28px)", display: "flex", flexDirection: "column", gap: 12 }}>{props.children}</div>
       </div>

@@ -140,7 +140,7 @@ function body(id) {
     </>);
 
     case "tourney": return (<>
-      <P>Tap <B>Choose tournament</B> on Home or Season. Your rank decides which tiers are open:</P>
+      <P>Tap <B>Choose tournament</B> on Home or Season. Your rank decides which tiers are open, and each open tier has its own tab (the lock shows all of them):</P>
       <Table head={["Tier", "Open to ranks", "Sets", "Champion's points", "Champion's prize"]} rows={[
         ["Futures", "601–1000", "Best of 3", champTotal(0).toLocaleString(), "$4.6K"],
         ["Challenger", "301–700", "Best of 3", champTotal(1).toLocaleString(), "$16K"],
@@ -153,7 +153,7 @@ function body(id) {
       <Table head={["Tier", "R16", "QF", "SF", "F", "Win"]} rows={ladderRows()} />
       <P>Beating a higher-ranked rider earns no extra ranking points (the same as in tennis) — the crowd loves an upset, though.</P>
       <H>Named events: pick your week</H>
-      <P>Each week several tournaments run at once in every tier, and all 1,000 riders play one of them. Tap a tier to see its events. Each card shows:</P>
+      <P>Each week several tournaments run at once in every tier, and all 1,000 riders play one of them. Each shows its lanes, its entrants and the champion's points and prize. Tap one and it opens, with what every round pays; if you're defending points from last season, it says how far you must get to beat them. <B>Ride here</B> goes on to Get ready. The details:</P>
       <List items={[
         <span key="n"><B>Name and lanes</B> — the conditions change the match for both riders:</span>,
         <span key="e"><B>Entrants (★)</B> — who signed up. ★★★ tough entrants: mostly the tier's top-ranked riders, +10% points. ★★ mixed. ★ weaker entrants: mostly lower-ranked riders, −10% points.</span>,
@@ -165,12 +165,12 @@ function body(id) {
       <H>Getting into a higher tier early</H>
       <List items={[
         <span key="a"><B>Fan wildcard:</B> if you're ranked just outside the tier above (within 15% of its cut) and have 70+ fans, it opens for free.</span>,
-        <span key="b"><B>Paid entry:</B> at the bottom of the tournament list you can buy your way into the tier above for this week only (it uses this week's investment).</span>
+        <span key="b"><B>Paid entry:</B> under the tournaments you can buy your way into the tier above for this week only (it uses this week's investment).</span>
       ]} />
       <H>Stepping down a tier</H>
       <List items={[
         <span key="a">Any rider may enter the tier just <B>below</B> her rank range — at most <B>{DROP_LIMIT} times a season</B>. The count starts again each season.</span>,
-        <span key="b">You choose when. It's marked <B>STEP DOWN</B> in the tournament list, with how many you have left.</span>,
+        <span key="b">You choose when. Its tab says <B>Step down</B>, and how many you have left.</span>,
         <span key="c">Rivals follow the same limit. A rival steps down only when she's worn (under {STEP_TIRED}% on either meter) or carrying an injury.</span>
       ]} />
       <P>Between matches you're in <B>the riders' tent</B>: who's next, what a win is worth and who it leads to. <B>Draw</B> opens the whole draw, a tab for each round. In the Finals the same button shows the four groups.</P>
@@ -288,7 +288,7 @@ function body(id) {
         <span key="a"><B>Every match tires both of you:</B> −3.4% granny and −4% rooster for every set you ride, so a three-set match tires you more than a two-set one, and a long tournament more than a short one. A deep run leaves you tired in the later rounds — and so is the rider who got there with you.</span>,
         <span key="b"><B>A tired granny:</B> the gold zone gets narrower (up to −4% at 0) and misses score less (up to −10). The strike breakdown shows it as <B>Tired</B>.</span>,
         <span key="c"><B>A tired rooster:</B> the bar starts faster (up to +18%) and speeds up more after every strike (up to +60%).</span>,
-        <span key="d"><B>Fitness only comes back between tournaments:</B> 36% of whatever is missing comes back after every tournament, plus about 0.5% per level of 🔋 <B>Bounce-back</B> (each level a little less than the one before). A **rest week** brings back 75% of what's missing (and double the Bounce-back): tap **😴 Rest this week** at the bottom of the tournament list, or skip a Grand Slam you can't enter. You score no points that week and last season's points for it drop off. Only part comes back, so tiredness builds up: a rider who goes deep every week without a break sits around half, and someone on tour is nearly always tired.</span>,
+        <span key="d"><B>Fitness only comes back between tournaments:</B> 36% of whatever is missing comes back after every tournament, plus about 0.5% per level of 🔋 <B>Bounce-back</B> (each level a little less than the one before). A <B>rest week</B> brings back 75% of what's missing (and double the Bounce-back): tap <B>Rest this week</B> at the bottom of the tournament screen, or skip a Grand Slam you can't enter. You score no points that week and last season's points for it drop off. Only part comes back, so tiredness builds up: a rider who goes deep every week without a break sits around half, and someone on tour is nearly always tired.</span>,
         <span key="e"><B>🔋 Bounce-back</B> is the sixth stat (0–20). Unlike the others it counts on its own, not against your opponent.</span>,
         <span key="f"><B>Physio staff</B> (Train → Condition, as the week's one investment): 👩‍⚕️ Nurse Nellie +25% granny, 🩺 Dr. Featherby the rooster chiropractor +25% rooster, 🛁 a spa weekend at Bingo-on-Sea +14% both — straight away.</span>,
         <span key="h"><B>Season contract</B> (Train → Condition): hire Nurse Nellie for the granny <B>or</B> Dr. Featherby for the rooster until the season ends. Every week, played or rested, that side gets back another 16% of what it's missing, and its injuries heal a tournament sooner. One contract a season; it doesn't use the week's investment. It costs about 1.5 champion's prizes for a full season ($690K at Masters level), less for every week already gone. Rivals can hire too.</span>,

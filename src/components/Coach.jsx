@@ -24,8 +24,8 @@ export var TIPS = {
     { t: "Picking a tournament", b: "You can only enter tiers that suit your rank. Bigger tiers pay more points, but the grannies there are tougher. Everyone starts at the bottom, dear — pick the one on offer." }
   ],
   lanes: [
-    { t: "Several tournaments a week", b: "Each tier runs a few named tournaments at once. Every card shows its lanes, who signed up (★★★ tough to ★ weaker) and what it pays. A tough field pays 10% more points; a weaker one is easier but pays 10% less." },
-    { t: "The lanes", b: "Mud, wind, heat or the village green change the bar for BOTH of you — and make one stat count double (village green halves every gap). Tap 'Compare the 5 lanes' to see them side by side, and pick lanes that suit your stats." }
+    { t: "Several tournaments a week", b: "Each tier runs a few named tournaments at once. Every one shows its lanes, who signed up (★★★ tough to ★ weaker) and what it pays. Tap one for the rest. A tough field pays 10% more points; a weaker one is easier but pays 10% less." },
+    { t: "The lanes", b: "Mud, wind, heat or the village green change the bar for BOTH of you — and make one stat count double (village green halves every gap). Tap 'The five lanes' to see them side by side, and pick lanes that suit your stats." }
   ],
   prep: [
     { t: "Get ready", b: "Before you ride, pick a lance and a saddle. The broom and the tea-cosy are free and change nothing. Anything from Mavis's shop lasts a few tournaments — one used per tournament." },
