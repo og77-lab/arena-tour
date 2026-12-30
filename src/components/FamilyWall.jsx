@@ -1,10 +1,13 @@
 /* ═══ FamilyWall ═══ The grannies of your family who rode before you, framed on the wall (newest nearest you), each with
-   her whole career on a plaque (CareerRecord), and the tour's Hall of Fame. */
+   her whole career on a plaque (CareerRecord) and her film to watch again, and the tour's Hall of Fame. */
 
 import { Rider, Face, PLAYER_PALETTE, paletteFor, withKit, lookPalette } from "./Rider";
-import { C, FONT, HEAD, display, label } from "../ui/theme";
+import { C, FONT, HEAD, display, label, button2 } from "../ui/theme";
 import { HOF_RULE } from "../engine/aging";
-import { careerNumbers } from "../engine/family";
+import { useState, useEffect } from "react";
+import { careerNumbers, filmOf } from "../engine/family";
+import { enterGala, leaveGala, hushGala, loadOpening } from "../music";
+import RetireCeremony from "./RetireCeremony";
 import CareerRecord from "./CareerRecord";
 
 /* 0 = the granny who retired last, 1 = her mother… */
@@ -27,16 +30,27 @@ function Frame(props) {
           {r.hof && (<div style={{ display: "inline-block", marginTop: 6, padding: "3px 9px", borderRadius: 8, background: "#fbbf24", color: "#1c1208", fontSize: 12.5, fontWeight: 900 }}>Hall of Fame</div>)}
         </div>
       </div>
-      <div style={{ padding: "11px 13px 12px" }}><CareerRecord r={r} /></div>
+      <div style={{ padding: "11px 13px 12px" }}><CareerRecord r={r} />{props.onFilm && (<button onClick={props.onFilm} style={button2("gold", { width: "100%", marginTop: 12 })}>▶ Watch her film</button>)}</div>
     </div>
   );
 }
 
+/* the passing of the torch once more, as it was: whoever took over from her, and the wall as it hung that day */
+function Again(props) {
+  var S = props.S, k = props.k, F = S.family, r = F[k], next = F[k + 1];
+  useEffect(function () { enterGala(); hushGala(true); return leaveGala; }, []);
+  return (<RetireCeremony z={1100} rec={r} film={filmOf(r, S)} family={F.slice(0, k)} S={S} name={r.name} heir={next ? next.name : S.pName} heirLook={(next ? next.look : S.player.look) || 0} look={r.look || 0} kit={r.kit}
+    career={{ y: r.y, s0: r.s0, s1: r.s1, peak: r.peak, titles: r.titles || 0, gs: r.gsTitles || 0, mst: r.mst || 0, tt: r.tt || {}, hof: r.hof || null }} onDone={props.onDone} />);
+}
+
 export default function FamilyWall(props) {
+  var _f = useState(null), film = _f[0], setFilm = _f[1];
+  useEffect(function () { if ((props.S.family || []).length) loadOpening("torch"); }, []); /* ready before anyone asks for it */
   var S = props.S, fam = (S.family || []).slice().reverse(), hof = (S.hof || []).slice().reverse();
   var peak = Math.min.apply(null, [(S.player.best || {}).rank || 1001].concat((S.player.rankHist || []).filter(function (x) { return x > 0; })));
   var me = Object.assign({ name: S.pName, s0: Math.max(1, S.sNum - (S.player.y || S.sNum) + 1), peak: peak, titles: (S.player.best || {}).titles || 0, kit: S.player.kit }, careerNumbers(S, peak));
-  return (
+  return (<>
+    {film != null && (<Again S={S} k={film} onDone={function () { setFilm(null); }} />)}
     <div style={{ position: "fixed", inset: 0, background: "rgba(15,23,42,0.5)", zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: 12, fontFamily: FONT }} onClick={props.onClose}>
       <div style={{ background: C.page, borderRadius: 14, padding: 14, maxWidth: 520, width: "100%", maxHeight: "88vh", overflowY: "auto", border: "1px solid " + C.line }} onClick={function (e) { e.stopPropagation(); }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -45,7 +59,7 @@ export default function FamilyWall(props) {
         </div>
         <div style={{ fontSize: 12.5, color: C.textSoft, marginBottom: 10 }}>{fam.length ? "Every granny of your family who rode this tour." : "You're the first granny of the family on this tour. From season 15 on tour, the gala lets you retire and pass the lance — your portrait goes up here."}</div>
         <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          {fam.map(function (r, k) { return (<Frame key={k} r={r} title={relation(k)} />); })}
+          {fam.map(function (r, k) { return (<Frame key={k} r={r} title={relation(k)} onFilm={function () { setFilm(fam.length - 1 - k); }} />); })}
           <Frame r={me} me title="Riding now" />
         </div>
 
@@ -82,5 +96,5 @@ export default function FamilyWall(props) {
         </>)}
       </div>
     </div>
-  );
+  </>);
 }

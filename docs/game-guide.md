@@ -422,7 +422,7 @@ Tap your granny on Home for your profile. The ✏️ buttons rename your granny 
 
 ## 17. Achievements
 
-**35 achievements** in six groups — on the tour, with the lance, the ladder, feuds, crowd & press, and the gym. A badge slides down from the top when you earn one; Career shows your collection, with progress bars on the counted ones and how to earn the ones you're missing. The two hardest in the gym are **Peak Granny** (any match stat to level 14) and **Bionic Granny** (all five match stats to level 12).
+**43 achievements** in seven groups — on the tour, years on tour (seasons 10, 20, 30, 40, 50, 75 and 100, counted across every granny of your family), with the lance, the ladder, feuds, crowd & press, and the gym. A badge slides down from the top when you earn one; Career shows your collection, with progress bars on the counted ones and how to earn the ones you're missing. The two hardest in the gym are **Peak Granny** (any match stat to level 14) and **Bionic Granny** (all five match stats to level 12).
 
 ## 18. End of season
 
@@ -454,7 +454,7 @@ A top rider's five stats together (out of 100), typically:
 **Your own retirement**
 1. From season 15 on the tour, the gala's last page lets you retire. It's always your choice.
 2. A retirement ceremony follows: a lap of honour, your career in numbers, and the family torch passed to the granny who takes over.
-3. Your career goes up on the **family wall** (Career tab): your portrait and the whole career: best rank, wins, prize money, titles by tournament, and the big moments.
+3. Your career goes up on the **family wall** (Career tab): your portrait and the whole career: best rank, wins, prize money, titles by tournament, and the big moments. Every retired granny there has a button to watch her film again.
 4. The next granny of your family starts from nothing, in the same tour with the same rivals: #1000, first season, 10 starting points. You pick her look from the same seven and give her a name. Your badges stay yours.
 
 **The Hall of Fame.** Very hard to enter. A career is counted in Hall of Fame points:

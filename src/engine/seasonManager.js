@@ -1,6 +1,6 @@
 /* ═══ Engine / Season Manager ═══ Calendar + season creation + cross-season carryover */
 
-import { careerNumbers } from "./family";
+import { careerNumbers, metOf, levelsOf } from "./family";
 import { TOTAL_EVENTS } from "../models/constants";
 import { mkNPCs } from "./npcGenerator";
 import { turnOver, toAge, ageCap, ageStats, hofReason } from "./aging";
@@ -106,6 +106,7 @@ export function passTheLance(N, prev, name, look) {
   var rec = { name: prev.pName, s0: Math.max(1, (prev.sNum || 1) - y + 1), s1: prev.sNum || 1, y: y, peak: peak, titles: b.titles || 0, gsTitles: b.gsTitles || 0, mst: tt[4] || 0 };
   Object.assign(rec, careerNumbers(prev, peak));
   if (b.gsSet) rec.gsSet = b.gsSet;
+  rec.met = metOf(prev); rec.lv = levelsOf(tt, prev.tHist, rec.s0, rec.s1); /* so her film can be watched again from the wall */
   if (P.look) rec.look = P.look;
   if (P.kit) rec.kit = P.kit;
   var why = hofReason(Object.assign({}, b, { rank: peak, tt: tt }), prev.yearEnd, 1, prev.champs); if (why) rec.hof = why;

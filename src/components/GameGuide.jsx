@@ -360,7 +360,7 @@ function body(id) {
     </>);
 
     case "ach": return (<>
-      <P><B>35 achievements</B> in six groups — on the tour, with the lance, the ladder, feuds, crowd & press, and the gym. A badge slides down from the top when you earn one; Career shows your collection, with progress bars on the counted ones and how to earn the ones you're missing. The two hardest in the gym are <B>Peak Granny</B> (any match stat to level 14) and <B>Bionic Granny</B> (all five match stats to level 12).</P>
+      <P><B>43 achievements</B> in seven groups — on the tour, years on tour (seasons 10, 20, 30, 40, 50, 75 and 100, counted across every granny of your family), with the lance, the ladder, feuds, crowd & press, and the gym. A badge slides down from the top when you earn one; Career shows your collection, with progress bars on the counted ones and how to earn the ones you're missing. The two hardest in the gym are <B>Peak Granny</B> (any match stat to level 14) and <B>Bionic Granny</B> (all five match stats to level 12).</P>
     </>);
 
     case "gala": return (<>
@@ -388,7 +388,7 @@ function body(id) {
       <List items={[
         <span key="a">From season {RETIRE_FROM} on the tour, the gala's last page lets you retire. It's always your choice.</span>,
         <span key="r">A retirement ceremony follows: a lap of honour, your career in numbers, and the family torch passed to the granny who takes over.</span>,
-        <span key="b">Your career goes up on the <B>family wall</B> (Career tab): your portrait and the whole career: best rank, wins, prize money, titles by tournament, and the big moments.</span>,
+        <span key="b">Your career goes up on the <B>family wall</B> (Career tab): your portrait and the whole career: best rank, wins, prize money, titles by tournament, and the big moments. Every retired granny there has a button to watch her film again.</span>,
         <span key="c">The next granny of your family starts from nothing, in the same tour with the same rivals: #1000, first season, 10 starting points. You pick her look from the same seven and give her a name. Your badges stay yours.</span>
       ]} />
       <H>The Hall of Fame</H>

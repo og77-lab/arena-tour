@@ -23,6 +23,7 @@ function progress(id, S) {
     gym_25: [trTotal(S.player.tr), 25], gym_100: [gymAllRound(S.player.tr), GYM_ALL * GYM_KEYS.length],
     gym_max: [Math.max.apply(null, GYM_KEYS.map(function (k) { return (S.player.tr || {})[k] || 0; })), GYM_PEAK]
   }[id];
+  if (!m && id.indexOf("season_") === 0) m = [S.sNum || 1, +id.slice(7)];
   return m ? [Math.max(0, Math.min(m[1], m[0] || 0)), m[1]] : null;
 }
 

@@ -16,6 +16,19 @@ function momentsOf(P, peak) {
   return m;
 }
 
+/* the grannies she met most often and are still riding; her rival first (for the film) */
+export function metOf(S) {
+  var P = (S && S.player) || {}, h2h = P.h2h || {}, on = {}; ((S && S.npcs) || []).forEach(function (n) { on[n.id] = n; });
+  return Object.keys(h2h).filter(function (id) { return on[id] && h2h[id].length; }).map(function (id) { return { id: +id, name: on[id].name, n: h2h[id].length, w: h2h[id].filter(function (m) { return m.w; }).length, rival: !!(P.rival && P.rival.id === +id) }; })
+    .sort(function (a, z) { return (z.rival - a.rival) || (z.n - a.n); }).slice(0, 4);
+}
+/* the levels she rode at, Futures to Slam */
+export function levelsOf(tt, tHist, s0, s1) {
+  var seen = { 0: 1 };
+  (tHist || []).forEach(function (h) { if ((h.season || 0) >= s0 && (h.season || 0) <= s1) seen[h.tier] = 1; });
+  for (var t = 0; t <= 5; t++) if (tt && tt[t]) seen[t] = 1;
+  return [0, 1, 2, 3, 4, 5].filter(function (x) { return seen[x]; });
+}
 /* the numbers of the career that is ending now */
 export function careerNumbers(S, peak) {
   var P = S.player, st = P.stats || {}, b = P.best || {}, o = { v: 2, tt: playerTitles(S), earned: P.earned != null ? P.earned : P.money || 0, wins: st.wins || 0, pts: b.peakS || 0, m: momentsOf(P, peak) };
@@ -23,6 +36,13 @@ export function careerNumbers(S, peak) {
   if (b.finals) o.crowns = b.finals;
   if (st.beatNo1) o.no1 = st.beatNo1;
   return o;
+}
+
+/* What the film shows, from a record on the wall: the same as on the day, or for a granny who retired before the film kept
+   its own notes, as much as is known (every level up to her highest: nobody skips the village greens) */
+export function filmOf(r, S) {
+  var lv = r.lv; if (!lv) { var top = levelsOf(r.tt, S.tHist, r.s0, r.s1).pop(); lv = [0, 1, 2, 3, 4, 5].slice(0, top + 1); }
+  return { levels: lv, met: r.met || [], wins: r.from ? 0 : r.wins || 0, gsSet: r.gsSet || 0 };
 }
 
 export function needsFamily(S) { return !!(S && S.family && S.family.some(function (r) { return !r.v; })); }

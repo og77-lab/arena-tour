@@ -19,7 +19,7 @@ import { fistAt } from "./ArtRider";
 import { CountUp, REDUCED_MOTION, vibrate } from "./fx";
 import { TIERS } from "../models/constants";
 import { sh } from "../models/formulas";
-import { careerNumbers } from "../engine/family";
+import { careerNumbers, metOf, levelsOf } from "../engine/family";
 import CareerRecord from "./CareerRecord";
 import { hushGala, loadOpening, filmAt, stopOpening, openingPlaying } from "../music";
 import { playVictoryBig, playTitle, playWhoosh, playClang, playCluck, playDrum, playImpact, playFlame, playHeartbeat, playCrowdRoar, playFanfare, playRankUp } from "../sounds";
@@ -38,19 +38,11 @@ function brass(play) { return function () { if (!openingPlaying()) play(); }; }
 
 function plural(n, w) { return n.toLocaleString() + " " + w + (n === 1 ? "" : "s"); }
 
-/* What the film needs to know, all of it from the save */
-function storyOf(c, S) {
-  var P = (S && S.player) || {}, st = P.stats || {}, tt = c.tt || {}, seen = {};
-  ((S && S.tHist) || []).forEach(function (h) { if ((h.season || 0) >= c.s0) seen[h.tier] = 1; });
-  for (var t = 0; t <= 5; t++) if (tt[t]) seen[t] = 1;
-  seen[0] = 1;
-  var levels = [0, 1, 2, 3, 4, 5].filter(function (x) { return seen[x]; }), top = levels[levels.length - 1];
-  var bits = (P.best || {}).gsSet || 0, slam = 0; for (var b = 0; b < 4; b++) if (bits & (1 << b)) slam = b;
-  /* the grannies she met most often and are still riding; her rival first */
-  var h2h = P.h2h || {}, on = {}; ((S && S.npcs) || []).forEach(function (n) { on[n.id] = n; });
-  var met = Object.keys(h2h).filter(function (id) { return on[id] && h2h[id].length; }).map(function (id) { return { id: +id, name: on[id].name, n: h2h[id].length, w: h2h[id].filter(function (m) { return m.w; }).length, rival: !!(P.rival && P.rival.id === +id) }; })
-    .sort(function (a, z) { return (z.rival - a.rival) || (z.n - a.n); }).slice(0, 4);
-  return { levels: levels, top: top, slamName: SLAM_NAMES[slam], met: met, wins: st.wins || 0, tt: tt };
+/* What the film needs to know: from the save, or for a granny long retired (film: engine/family filmOf) from her record */
+function storyOf(c, S, film) {
+  var P = (S && S.player) || {}, tt = c.tt || {}, f = film || { levels: levelsOf(tt, S && S.tHist, c.s0, c.s1), met: metOf(S), wins: (P.stats || {}).wins || 0, gsSet: (P.best || {}).gsSet || 0 };
+  var slam = 0; for (var b = 0; b < 4; b++) if (f.gsSet & (1 << b)) slam = b;
+  return { levels: f.levels, top: f.levels[f.levels.length - 1], slamName: SLAM_NAMES[slam], met: f.met, wins: f.wins, tt: tt };
 }
 /* what is said about each level as it goes by */
 function lineFor(t, tt) {
@@ -153,14 +145,19 @@ function salute(g, i) {
   if (g.rival) return nm + ", her great rival, came too. Something in her eye, she says.";
   return [nm + " held up a lance. They met " + met + ". It was " + sc + ".", nm + " met her " + met + " and it ended " + sc + ". She has asked for a recount.", nm + " brought sandwiches. They met " + met + ", " + sc + ", and never once shared a pie.", nm + " says the rooster started it. They met " + met + ". It was " + sc + "."][i % 4];
 }
+/* nobody on record to come and say goodbye: the stands tell it instead */
+function talk(c) {
+  return ["Season " + c.s0 + " she arrived with a broom. She thought it was a cleaning job.", c.titles ? (c.titles === 1 ? "One title. The cup" : c.titles + " titles. Most of them") + " still in use, mainly for soup." : "No titles. She says the cups were ugly anyway.",
+    c.peak <= 1000 ? "World number " + c.peak + " at her best. It's on her mug, her door and her pension form." : "The ranking never quite found her. She never sent it her address.", (c.y === 1 ? "One season" : c.y + " seasons") + " in the saddle. The rooster has asked for a moment."];
+}
 function Last(props) {
-  var W = props.W, H = props.H, c = props.c, S = props.story, n = useStep([RISE, STATS, FEET]), out = useStep(S.met.map(function (_, i) { return SALUTE + i * EACH; })), rw = Math.min(W * 0.72, H * 0.4), gw = Math.min(W * 0.34, H * 0.19);
+  var W = props.W, H = props.H, c = props.c, S = props.story, n = useStep([RISE, STATS, FEET]), lines = S.met.length ? S.met.map(salute) : talk(c), out = useStep(lines.map(function (_, i) { return SALUTE + i * EACH; })), rw = Math.min(W * 0.72, H * 0.4), gw = Math.min(W * 0.34, H * 0.19);
   var cues = useMemo(function () { return salvo(RISE, RISE + 2.6, 5, FIRE3.concat(["#f472b6"])).concat([{ t: RISE, k: "cannon", x: 0, y: 0.6, c: ROSES, n: 40, petal: true }, { t: RISE, k: "cannon", x: 1, y: 0.6, c: ROSES, n: 40, petal: true }, { t: RISE + 0.4, k: "rain", c: ROSES, n: 70, d: 6, petal: true }, { t: FEET, k: "rain", c: ROSES, n: 110, d: 5, petal: true }], salvo(FEET, FEET + 2.4, 7, FIRE3.concat(["#f472b6"]))); }, []);
   useClock([[1.5, playCluck], [RISE, function () { brass(playVictoryBig)(); playCrowdRoar(); vibrate([40, 60, 40]); }], [FEET, playCrowdRoar]].concat(S.met.map(function (_, i) { return [SALUTE + i * EACH, function () { playWhoosh(); if (i % 2) playCluck(); }]; })));
   /* the guard of honour: two each side, lances in the air, further back */
   var spots = [[0.13, 0.33, 0], [0.87, 0.33, 1], [0.3, 0.375, 0], [0.7, 0.375, 1]];
-  var says = n >= 3 ? "The whole arena is on its feet." : out ? salute(S.met[out - 1], out - 1) : n >= 2 ? "Some of the grannies she met have come to say goodbye." : n >= 1 ? null : "For once, nobody in the stands says a word.";
-  if (n >= 2 && n < 3 && !S.met.length) says = "She takes her time. She's earned it.";
+  var says = n >= 3 ? "The whole arena is on its feet." : out ? lines[out - 1] : n >= 2 ? "Some of the grannies she met have come to say goodbye." : n >= 1 ? null : "For once, nobody in the stands says a word.";
+  if (n === 2 && !out && !S.met.length) says = "She takes her time. She's earned it.";
   return (<div style={FILL}>
     <GroundShot arena={props.arena} tier={S.top} cheer={n >= 1 ? "party" : null} dark={n >= 1 ? 0.22 : 0.66} fade={0.3} zoom={1} near={true} />
     <div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: 0, height: "34%", background: "linear-gradient(180deg,rgba(8,6,20,0.72),rgba(8,6,20,0))", opacity: n >= 1 ? 1 : 0, transition: "opacity 0.4s" }} />
@@ -239,10 +236,10 @@ function Frame(props) {
 }
 function Wall(props) {
   var W = props.W, H = props.H, c = props.c, n = useStep([0.5, 1.15, 1.8]), fam = props.family, before = fam.slice(-2).reverse(), w = Math.min(W * 0.46, H * 0.23), small = Math.min(W * 0.235, H * 0.14), rw = Math.min(W * 0.44, H * 0.22);
-  var me = { name: props.name, look: props.lookId, kit: props.kit, s0: c.s0, s1: c.s1, peak: c.peak }, rec = Object.assign({ titles: c.titles, peak: c.peak }, props.S ? careerNumbers(props.S, c.peak) : {}, { tt: props.story.tt });
+  var me = { name: props.name, look: props.lookId, kit: props.kit, s0: c.s0, s1: c.s1, peak: c.peak }, rec = props.rec || Object.assign({ titles: c.titles, peak: c.peak }, props.S ? careerNumbers(props.S, c.peak) : {}, { tt: props.story.tt });
   useClock([[0.5, function () { playClang(); }], [0.82, function () { playClang(); }], [1.15, function () { playImpact(true); vibrate(40); }], [1.8, brass(c.hof ? playVictoryBig : playRankUp)]]);
   /* the two generations before her on either side */
-  var spots = [[0.13, 0.14], [0.87, 0.14]], under = H * 0.118 + w * 1.25;
+  var spots = [[0.13, 0.14], [0.87, 0.14]], under = H * 0.118 + w * 1.25, end = props.rec ? "Back to the family wall" : props.heir + "'s career begins";
   return (<div style={Object.assign({}, FILL, { background: "repeating-linear-gradient(90deg,#7c2d3c 0 26px,#702636 26px 52px)" })}>
     <div aria-hidden style={Object.assign({}, FILL, { background: "radial-gradient(ellipse 80% 48% at 50% 30%,rgba(255,214,130,0.5),rgba(255,190,90,0.12) 55%,rgba(24,8,10,0.62) 100%)" })} />
     <div aria-hidden style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: H * 0.24, background: "linear-gradient(180deg,#6b3f1d,#4a2a12)", borderTop: "7px solid #8a5426", boxShadow: "0 -3px 0 " + INK }}><div style={Object.assign({}, FILL, { background: "repeating-linear-gradient(90deg,transparent 0 62px,rgba(28,18,8,0.35) 62px 65px)" })} /></div>
@@ -257,20 +254,20 @@ function Wall(props) {
     {/* the next one, under it, with the first broom of her own */}
     <motion.div initial={REDUCED_MOTION ? false : { x: W * 0.9 }} animate={{ x: 0 }} transition={{ delay: 1.7, duration: 1.3, ease: [0.2, 0.6, 0.3, 1] }} style={Object.assign({}, FILL, { zIndex: 5, pointerEvents: "none" })}><Stand palette={props.heirPal} x={W * 0.73} up={H * 0.125} width={rw} flip={true} phase={null} /></motion.div>
     {n >= 3 && (<motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 }} style={{ position: "absolute", left: 18, width: W * 0.46, bottom: H * 0.145, zIndex: 6, color: "#fffbeb", fontFamily: TITLE }}>
-      <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.28 }}>{props.heir} starts at number 1,000, with 10 points of talent and a broom.</div></motion.div>)}
+      <div style={{ fontSize: 16, fontWeight: 600, lineHeight: 1.28 }}>{props.rec ? props.heir + " took the lance, and the broom, from here." : props.heir + " starts at number 1,000, with 10 points of talent and a broom."}</div></motion.div>)}
     <motion.div initial={{ y: 200 }} animate={{ y: n >= 3 ? 0 : 200 }} transition={{ delay: 0.6, type: "spring", stiffness: 260, damping: 24 }} style={{ position: "absolute", left: 16, right: 16, bottom: "calc(env(safe-area-inset-bottom) + " + Math.round(H * 0.045) + "px)", zIndex: 8 }}>
-      <button onClick={function (e) { e.stopPropagation(); props.onDone(); }} style={{ display: "block", width: "100%", maxWidth: 440, margin: "0 auto", padding: "16px 14px", border: "none", borderRadius: 16, cursor: "pointer", fontFamily: TITLE, fontWeight: 700, fontSize: fitType(props.heir + "'s career begins", Math.min(W, 440) - 40, 21), color: INK, background: "linear-gradient(180deg,#ffd75e,#f5a311)", boxShadow: "0 5px 0 " + INK + ", 0 0 0 2.5px " + INK }}>{props.heir}'s career begins</button></motion.div>
+      <button onClick={function (e) { e.stopPropagation(); props.onDone(); }} style={{ display: "block", width: "100%", maxWidth: 440, margin: "0 auto", padding: "16px 14px", border: "none", borderRadius: 16, cursor: "pointer", fontFamily: TITLE, fontWeight: 700, fontSize: fitType(end, Math.min(W, 440) - 40, 21), color: INK, background: "linear-gradient(180deg,#ffd75e,#f5a311)", boxShadow: "0 5px 0 " + INK + ", 0 0 0 2.5px " + INK }}>{end}</button></motion.div>
   </div>);
 }
 
 export default function RetireCeremony(props) {
-  var c = props.career, s = useScreen(), story = useMemo(function () { return storyOf(c, props.S); }, []);
+  var c = props.career, s = useScreen(), story = useMemo(function () { return storyOf(c, props.S, props.film); }, []);
   var base = props.look != null ? lookPalette(props.look) : PLAYER_PALETTE, pal = withKit(base, props.kit), heirPal = withKit(lookPalette(props.heirLook), null);
   var arena = arenaName(story.top, "classic", story.top === 5 ? story.slamName : TIERS[story.top].name + " " + c.s0);
   var scenes = ["first", "years", "last", "torch", "wall"], _i = useState(-1), i = _i[0], setI = _i[1], at = scenes[i];
   /* the pictures first, so nothing blinks in late */
   useEffect(function () {
-    var on = true; Promise.all([fetchArt(arena, story.top, [pal, heirPal], 2200), Promise.race([loadOpening("torch"), new Promise(function (ok) { setTimeout(ok, 2500); })])]).then(function () { if (on) setI(0); });
+    var on = true; Promise.all([fetchArt(arena, story.top, [pal, heirPal], 2200), Promise.race([loadOpening("torch"), new Promise(function (ok) { setTimeout(ok, 4000); })])]).then(function () { if (on) setI(0); });
     story.levels.forEach(function (t) { fetchArt(arenaName(t, "classic", t === 5 ? story.slamName : TIERS[t].name + " " + c.s0), t, [], 0); });
     return function () { on = false; };
   }, []);
@@ -289,10 +286,10 @@ export default function RetireCeremony(props) {
   useEffect(function () { return function () { stopOpening(0.8); }; }, []);
   var P = { W: s.w, H: s.h, c: c, story: story, palette: pal, look: base, heirPal: heirPal, arena: arena, name: props.name, heir: props.heir };
   return createPortal(
-    <div onClick={function () { if (i >= 0 && at !== "wall") go(i + 1); }} style={{ position: "fixed", inset: 0, zIndex: 980, overflow: "hidden", background: "#0b0713", color: "#fffbeb", userSelect: "none", WebkitUserSelect: "none", cursor: at === "wall" ? "default" : "pointer" }}>
+    <div onClick={function () { if (i >= 0 && at !== "wall") go(i + 1); }} style={{ position: "fixed", inset: 0, zIndex: props.z || 980, overflow: "hidden", background: "#0b0713", color: "#fffbeb", userSelect: "none", WebkitUserSelect: "none", cursor: at === "wall" ? "default" : "pointer" }}>
       {i >= 0 && (<motion.div key={at} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: at === "years" ? 0.12 : 0.5 }} style={FILL}>
         {at === "first" ? <First {...P} /> : at === "years" ? <Years {...P} /> : at === "last" ? <Last {...P} /> : at === "torch" ? <TorchScene {...P} />
-          : <Wall {...P} S={props.S} kit={props.kit} lookId={props.look || 0} family={(props.S && props.S.family) || []} onDone={props.onDone} />}
+          : <Wall {...P} S={props.S} kit={props.kit} lookId={props.look || 0} rec={props.rec} family={props.family || (props.S && props.S.family) || []} onDone={props.onDone} />}
       </motion.div>)}
       {at !== "wall" && (<button onClick={function (e) { e.stopPropagation(); go(4); }} style={{ position: "absolute", right: 10, top: "calc(env(safe-area-inset-top) + 8px)", zIndex: 20, border: "none", borderRadius: 999, padding: "8px 14px", background: "rgba(20,11,5,0.6)", color: "#fffbeb", fontFamily: TITLE, fontWeight: 500, fontSize: 14, cursor: "pointer" }}>Skip</button>)}
     </div>,

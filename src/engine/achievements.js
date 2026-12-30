@@ -8,6 +8,7 @@ var TIER_NAMES = ["Futures", "Challenger", "Tour 250", "Tour 500", "Masters", "G
 
 export var ACH_GROUPS = [
   { k: "tour", title: "On the tour" },
+  { k: "years", title: "Years on tour" },
   { k: "lance", title: "With the lance" },
   { k: "ladder", title: "The ladder" },
   { k: "rival", title: "Feuds" },
@@ -54,7 +55,16 @@ export var ACHIEVEMENTS = [
   { id: "top_100", g: "ladder", icon: "💯", t: "Top Hundred", d: "Reach the top 100", ok: function (S, r) { return r <= 100 || ((S.player.best || {}).rank || 1001) <= 100; } },
   { id: "top_10", g: "ladder", icon: "⛑️", t: "Golden Helmet", d: "Reach the top 10", ok: function (S, r) { return r <= 10 || ((S.player.best || {}).rank || 1001) <= 10; } },
   { id: "no_1", g: "ladder", icon: "🥇", t: "World Number One", d: "Become world number one", ok: function (S, r) { return r === 1 || ((S.player.best || {}).rank || 1001) === 1; } },
-  { id: "season_2", g: "ladder", icon: "📆", t: "Old Hand", d: "Start a second season", ok: function (S) { return (S.sNum || 1) >= 2; } },
+
+  /* seasons count for you, the one holding the phone: every granny of the family adds to them */
+  { id: "season_2", g: "years", icon: "📆", t: "Old Hand", d: "Start a second season", ok: function (S) { return (S.sNum || 1) >= 2; } },
+  { id: "season_10", g: "years", icon: "🧶", t: "Ten Years, One Cardigan", d: "Reach season 10", ok: function (S) { return (S.sNum || 1) >= 10; } },
+  { id: "season_20", g: "years", icon: "🦴", t: "Original Hips", d: "Reach season 20", ok: function (S) { return (S.sNum || 1) >= 20; } },
+  { id: "season_30", g: "years", icon: "🪑", t: "Your Own Chair", d: "Reach season 30", ok: function (S) { return (S.sNum || 1) >= 30; } },
+  { id: "season_40", g: "years", icon: "🫖", t: "Part of the Furniture", d: "Reach season 40", ok: function (S) { return (S.sNum || 1) >= 40; } },
+  { id: "season_50", g: "years", icon: "🏵️", t: "Golden Jubilee", d: "Reach season 50", ok: function (S) { return (S.sNum || 1) >= 50; } },
+  { id: "season_75", g: "years", icon: "🕯️", t: "Outlived the Committee", d: "Reach season 75", ok: function (S) { return (S.sNum || 1) >= 75; } },
+  { id: "season_100", g: "years", icon: "💌", t: "A Card from the Palace", d: "Reach season 100", ok: function (S) { return (S.sNum || 1) >= 100; } },
 
   { id: "rival", g: "rival", icon: "😤", t: "Arch-Enemy", d: "Gain a rival — keep meeting the same granny", ok: function (S) { return !!S.player.rival || (st(S).rivalsSettled || 0) > 0; } },
   { id: "revenge", g: "rival", icon: "😈", t: "Sweet Revenge", d: "Beat your rival", ok: function (S) { return (st(S).revenge || 0) >= 1; } },
