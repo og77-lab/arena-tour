@@ -87,7 +87,7 @@ export default function TierSheet(props) {
       {props.entry && (
         <div style={card2({ display: "flex", alignItems: "center", gap: 12, padding: "13px 14px" })}>
           <Icon name="ticket" size={32} />
-          <div style={{ flex: 1, minWidth: 0 }}><div style={title2(16.5)}>Buy your way into {TIERS[props.entry.tier].name}</div><div style={Object.assign({}, SOFT, { fontSize: 13.5, marginTop: 3 })}>{props.entry.used ? "You've already made this week's investment." : "This week only, and it's your investment for the week. You have " + money(props.entry.cash) + "."}</div></div>
+          <div style={{ flex: 1, minWidth: 0 }}><div style={title2(16.5)}>Buy your way into {TIERS[props.entry.tier].name}</div><div style={Object.assign({}, SOFT, { fontSize: 13.5, marginTop: 3 })}>{props.entry.used ? "You've already made this week's choice (Train, Help)." : "This week only, and it counts as your one booking of the week. You have " + money(props.entry.cash) + "."}</div></div>
           <button disabled={!props.entry.can} onClick={function () { var t = props.entry.tier; props.onBuyEntry(t); go(t); }} style={button2("ghost", { fontSize: 15.5, padding: "11px 13px", flexShrink: 0, opacity: props.entry.can ? 1 : 0.55, cursor: props.entry.can ? "pointer" : "default" })}>{money(props.entry.fee)}</button>
         </div>)}
       <div aria-hidden style={{ height: 58, flexShrink: 0 }} />

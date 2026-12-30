@@ -122,7 +122,7 @@ function body(id) {
       <P>Five tabs live in the bar at the bottom of the screen:</P>
       <Table head={["Tab", "What's there"]} rows={[
         ["🏠 Home", "Your granny on this week's ground (tap her for your profile), the next event and its button, and a card into each place: Condition, Training, Crowd love (your score, why it moved and what it gives you) and your rival. The paper and Knitter are here too, for something to read. The gear opens the settings."],
-        ["🏋️ Train", "Skills: training points on six stats (tap one to see what it does), the practice lane, the coach and the pedigree. Condition: both fitness meters, injuries, the physio and the season contract. A red badge shows how many skills you can afford."],
+        ["🏋️ Train", "Skills: training points on six stats (tap one to see what it does), and the practice lane. Condition: how tired you both are, what it costs you and your injuries. Help: everyone your prize money can hire (the coach, the physio, the pedigree and the season contract). A red badge shows how many skills you can afford."],
         ["📅 Season", "Calendar: the four blocks, what's next and what you're chasing. My results: every tournament you rode. Tour: every draw of every week, last week's champions, the newcomers and the farewells."],
         ["🏆 Ranks", "The world rankings, opening on your own row (Around me / Top 50; tap any granny for her profile), and the leaderboard of real players."],
         ["👵 Career", "My career: your record, rank trend, the family wall, the Hall of Fame and your achievements. Settings: your account, the game guide, the rules, the tutorial, music and sound switches, and saves."]
@@ -253,8 +253,8 @@ function body(id) {
       <P>Each level costs more than the last: 15 TP for level 1, 30 for level 2, 45 for level 3… up to 165 for level 10. From level 11 each level costs almost double the one before (314, 596, 1,132, 2,150…), so every rider tops out at her own height: the best reach 14–16 in a stat over a long career, and nobody maxes them all.</P>
       <H>On the Train tab</H>
       <List items={[
-        <span key="a">Each stat shows what it does, its exact per-level effect, and when it's worth training.</span>,
-        <span key="b">The dark tick on each bar, and the "Vs rivals" line, show the average level of the riders ranked near you — ahead, behind or level.</span>,
+        <span key="a">Tap a stat for what it does, exactly what the next level gives, when it's worth training, and its ceiling once age has lowered it. The gold button trains it straight away.</span>,
+        <span key="b">The dark mark on each bar, and the line under it, show the average level of the riders ranked near you — ahead, behind or level.</span>,
         <span key="c">Every level you buy plays a quick gag: a swatted fly, a bullseye, a bounced pillow, a treadmill, a balance beam.</span>
       ]} />
       <H>The practice lane</H>
@@ -290,8 +290,8 @@ function body(id) {
         <span key="c"><B>A tired rooster:</B> the bar starts faster (up to +18%) and speeds up more after every strike (up to +60%).</span>,
         <span key="d"><B>Fitness only comes back between tournaments:</B> 36% of whatever is missing comes back after every tournament, plus about 0.5% per level of 🔋 <B>Bounce-back</B> (each level a little less than the one before). A <B>rest week</B> brings back 75% of what's missing (and double the Bounce-back): tap <B>Rest this week</B> at the bottom of the tournament screen, or skip a Grand Slam you can't enter. You score no points that week and last season's points for it drop off. Only part comes back, so tiredness builds up: a rider who goes deep every week without a break sits around half, and someone on tour is nearly always tired.</span>,
         <span key="e"><B>🔋 Bounce-back</B> is the sixth stat (0–20). Unlike the others it counts on its own, not against your opponent.</span>,
-        <span key="f"><B>Physio staff</B> (Train → Condition, as the week's one investment): 👩‍⚕️ Nurse Nellie +25% granny, 🩺 Dr. Featherby the rooster chiropractor +25% rooster, 🛁 a spa weekend at Bingo-on-Sea +14% both — straight away.</span>,
-        <span key="h"><B>Season contract</B> (Train → Condition): hire Nurse Nellie for the granny <B>or</B> Dr. Featherby for the rooster until the season ends. Every week, played or rested, that side gets back another 16% of what it's missing, and its injuries heal a tournament sooner. One contract a season; it doesn't use the week's investment. It costs about 1.5 champion's prizes for a full season ($690K at Masters level), less for every week already gone. Rivals can hire too.</span>,
+        <span key="f"><B>Physio staff</B> (Train → Help, one booking a week): 👩‍⚕️ Nurse Nellie +25% granny, 🩺 Dr. Featherby the rooster chiropractor +25% rooster, 🛁 a spa weekend at Bingo-on-Sea +14% both — straight away.</span>,
+        <span key="h"><B>Season contract</B> (Train → Help): hire Nurse Nellie for the granny <B>or</B> Dr. Featherby for the rooster until the season ends. Every week, played or rested, that side gets back another 16% of what it's missing, and its injuries heal a tournament sooner. One contract a season; it doesn't use the week's investment. It costs about 1.5 champion's prizes for a full season ($690K at Masters level), less for every week already gone. Rivals can hire too.</span>,
         <span key="i"><B>Injuries:</B> ride on under 35% and every match risks one (up to 10% a match at 0). An injury knocks 2–3 levels off one or two stats for 2–3 tournaments: 🦵 pulled hamstring (Reflexes), 💪 jouster's elbow (Aim), 🪑 creaky back (Stubbornness), 🐾 sprained claw (Steady Stride), 🪽 pulled wing (Stamina), 🦴 bruised wishbone (both rooster stats). Physio on that side shortens it by a tournament.</span>,
         <span key="sf">The Season Finals tire you too.</span>,
         <span key="g">Every rider on tour plays by the same fitness rules.</span>
@@ -300,14 +300,14 @@ function body(id) {
     </>);
 
     case "money": return (<>
-      <P>Prize money buys <B>one investment per tournament week</B>. After you make one, the rest lock until you play that week's tournament. Prices follow the prizes at your level, so they stay meaningful as you climb.</P>
+      <P>Prize money buys <B>one investment per tournament week</B> (all under <B>Train → Help</B>, except the paid entry). Tap one to see what it does before you pay. After you make one, the rest lock until you play that week's tournament. Prices follow the prizes at your level, so they stay meaningful as you climb.</P>
       <Table head={["Investment", "What you get", "Price"]} rows={[
-        ["📣 Private session", "+10 TP at Futures and Challenger level, 15 at the 250s, 27 at the 500s, 52 at the Masters (Train tab)", "20% of a champion's prize at your top open tier — about $900 at Futures, $90K at Masters"],
+        ["📣 Private session", "+10 TP at Futures and Challenger level, 15 at the 250s, 27 at the 500s, 52 at the Masters", "20% of a champion's prize at your top open tier — about $900 at Futures, $90K at Masters"],
         ["🎟️ Paid entry", "The tier above your range, this week only (tournament list)", "35% of that tier's champion's prize — about $5.7K for Challenger"],
-        ["🩺 Physio", "Fitness back now, injuries heal a tournament sooner (Train tab)", "12–18% of a champion's prize"],
+        ["🩺 Physio", "Fitness back now, injuries heal a tournament sooner", "12–18% of a champion's prize"],
         ["🧬 Pedigree certificate", "On sale once the rooster's Stamina (less speed-up) or Steady Stride (bigger gold) starts to age. Each certificate raises the highest level you can train both to by 2 (+2, +4, +6), on top of their age ceilings", "$250K, $1M, $3M"]
       ]} />
-      <P>Two things don't use the weekly investment: lances and saddles (Get ready screen), and the season contract with the nurse or the chiropractor (Train tab, about 1.5 champion's prizes for a full season).</P>
+      <P>Two things don't use the weekly investment: lances and saddles (Get ready screen), and the season contract with the nurse or the chiropractor (Train → Help, about 1.5 champion's prizes for a full season).</P>
       <P>The world leaderboard counts everything you've ever earned, so spending never costs you places there.</P>
     </>);
 

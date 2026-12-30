@@ -33,10 +33,10 @@ export var TIPS = {
   ],
   fitness: [
     { t: "You're tired, dear", b: "Every match tires your granny and your rooster, and only part of it comes back after a tournament. Keep going deep and it builds up: a narrower gold zone, a faster bar." },
-    { t: "Look after yourselves", b: "It's all under Train, in Condition. Bounce-back (a skill) wins more back every week. Nurse Nellie and Dr. Featherby (this week's investment) patch you up straight away. Skipping a Slam you can't win is a week of rest. Under 35%, every match risks an injury." }
+    { t: "Look after yourselves", b: "It's all under Train. Bounce-back (a skill) wins more back every week. Nurse Nellie and Dr. Featherby (under Help, one booking a week) patch you up straight away. Skipping a Slam you can't win is a week of rest. Under 35%, every match risks an injury." }
   ],
   injury: [{ t: "Injured!", b: "Ouch. An injury knocks a few levels off a stat for a few tournaments — you'll see it on Home and in the riders' tent. The physio on that side heals it a tournament sooner. Rest up, and keep your fitness above 35%." }],
-  train: [{ t: "The gym", b: "Every tournament earns you training points (TP), and the deeper you go the more you get — everyone on tour earns them by the same rule. Spend them here. Every level makes your own bar easier; her levels make hers easier. The dark tick on each bar is what the riders near you have." }],
+  train: [{ t: "The gym", b: "Every tournament earns you training points (TP), and the deeper you go the more you get — everyone on tour earns them by the same rule. Spend them here. Every level makes your own bar easier; her levels make hers easier. The dark mark on each bar is what the riders near you have. Tap a skill to see what it does." }],
   season: [{ t: "Your road map", b: "Every week of the season, the points you're defending from last season, and what you're chasing: a Grand Slam spot and the Finals. Tap this week's row to play." }],
   rankings: [{ t: "The rankings", b: "Your rank is your season points. Points you won at a week last season drop off when that week comes round again — so you have to keep winning just to stay put. Tap any granny for her profile." }],
   news: [{ t: "Something to read", b: "A fresh Daily Cluck prints after every tournament, and the front page goes to the biggest story of the week. Make it you. Next to it is Knitter, where the grannies gossip. Both are just for the pleasure of it, dear." }],

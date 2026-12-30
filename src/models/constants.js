@@ -52,11 +52,6 @@ export const STATS = [
   { k: "b", icon: "🔋", label: "Bounce-back", el: "recovery", who: "recovery", col: "#0d9488", what: "Granny and rooster win back more fitness between tournaments. It counts on its own, not against your opponent",
     per: "+0.5% fitness back after every tournament", best: "Deep runs leave you running on empty the week after" }
 ];
-export const STAT_GROUPS = [
-  { who: "granny", icon: "👵", title: "Granny", sub: "Rider skills" },
-  { who: "rooster", icon: "🐓", title: "Rooster", sub: "Mount conditioning" },
-  { who: "recovery", icon: "🔋", title: "Recovery", sub: "Fitness between tournaments" }
-];
 
 /* Every match in the Season Finals is best of 5 sets */
 export const FINALS_BO = 5;

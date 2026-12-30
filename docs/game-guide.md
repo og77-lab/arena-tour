@@ -26,7 +26,7 @@ Every one of the 999 other grannies is a full rider too: she plays her own tourn
 | Tab | What's there |
 |---|---|
 | 🏠 **Home** | Your granny on this week's ground (tap her for your profile), the next event and its button, and a card into each place: Condition, Training, Crowd love (your score, why it moved and what it gives you) and your rival. The paper and Knitter are here too, for something to read. The gear opens the settings. |
-| 🏋️ **Train** | **Skills**: training points on six stats (tap one to see what it does), the practice lane, the coach and the pedigree. **Condition**: both fitness meters, injuries, the physio and the season contract. A red badge shows how many skills you can afford. |
+| 🏋️ **Train** | **Skills**: training points on six stats (tap one to see what it does), and the practice lane. **Condition**: how tired you both are, what it costs you and your injuries. **Help**: everyone your prize money can hire (the coach, the physio, the pedigree and the season contract). A red badge shows how many skills you can afford. |
 | 📅 **Season** | **Calendar**: the four blocks, what's next and what you're chasing. **My results**: every tournament you rode. **Tour**: every draw of every week, last week's champions, the newcomers and the farewells. |
 | 🏆 **Ranks** | The world rankings, opening on your own row (*Around me* / *Top 50*; tap any granny for her profile), and the leaderboard of real players. |
 | 👵 **Career** | **My career**: your record, rank trend, the family wall, the Hall of Fame and your achievements. **Settings**: your account, the game guide, the rules, the tutorial, music and sound switches, and saves. |
@@ -259,12 +259,12 @@ Each level costs more than the last: 15 TP for level 1, 30 for level 2, 45 for l
 
 > 🧠 **Why it works this way.** Everyone trains by the same rules, so a rival's levels mean what yours mean. The price nearly doubling after level 10 is what keeps the tour honest over many seasons: without it the whole top of the tour ended up at 20 in everything and the best could no longer be told apart. Now each rider tops out at her own height. Training makes you better, but the top 10 belongs to sharp eyes and fingers, not to hours put in. In a simulated career on a fresh tour, a player with average accuracy (about 55) settles around #70–200, a sharp one (about 68) around #40–90, and only exceptional hands (about 82) reach the top 10, after a dozen seasons. When the prices changed, every rider's levels, yours included, were re-bought at the new prices from exactly the points she had spent, with the change returned as training points.
 
-![Train tab: this week's investment](guide-img/train-invest.jpg)
-![Train tab: each stat, its effect and how you compare](guide-img/train-stats.jpg)
+![Train tab: your training points and the six stats](guide-img/train-stats.jpg)
+![A stat up close: what it does and what the next level gives](guide-img/train-skill.jpg)
 
 **On the Train tab**
-- Each stat shows what it does, its exact per-level effect as a chip, and when it's worth training.
-- The dark tick on each bar, and the "Vs rivals" line, show the average level of the riders ranked near you — ahead, behind or level.
+- Tap a stat for what it does, exactly what the next level gives, when it's worth training, and its ceiling once age has lowered it. The gold button trains it straight away.
+- The dark mark on each bar, and the line under it, show the average level of the riders ranked near you — ahead, behind or level.
 - Every level you buy plays a quick gag: a swatted fly, a bullseye, a bounced pillow, a treadmill, a balance beam.
 
 **The practice lane** (Train tab → **Practise**)
@@ -319,9 +319,9 @@ You have **two fitness meters**, 0–100%: 👵 the granny's and 🐓 the rooste
 - **How it adds up:** tiredness carries from week to week. A rider who loses early stays fairly fresh (a typical rival starts her week at about 80%); one who keeps going deep week after week sits around half — unless she trains Bounce-back, books the physio or rests.
 - **Fitness only comes back between tournaments:** 36% of whatever is missing comes back after every tournament, plus about 0.5% per level of 🔋 **Bounce-back** (each level a little less). A **rest week** brings back 75% of what's missing (and double the Bounce-back): tap **Rest this week** at the bottom of the tournament screen, or skip a Grand Slam you can't enter. You score no points that week and last season's points for it drop off. Only part comes back, so tiredness builds up for anyone who keeps going deep.
 - **🔋 Bounce-back** is the sixth stat (0–20). Unlike the others it counts on its own, not against your opponent.
-- **Physio staff** (Train → Condition, as the week's one investment): 👩‍⚕️ Nurse Nellie +25% granny, 🩺 Dr. Featherby the rooster chiropractor +25% rooster, 🛁 a spa weekend at Bingo-on-Sea +14% both — straight away, and it heals injuries on that side a tournament sooner.
-- **Season contract** (Train → Condition): hire Nurse Nellie for the granny **or** Dr. Featherby for the rooster until the season ends. Every week, played or rested, that side gets back another 16% of what it's missing, and its injuries heal a tournament sooner. One contract a season; it doesn't use the week's investment. It costs about 1.5 champion's prizes for a full season ($690K at Masters level), less for every week already gone. Rivals can hire too.
-- **Train → Condition** shows both meters, chips for what tiredness is doing right now, how tired you finished your last tournament, how much comes back next time, your injuries, and a warning under 35%.
+- **Physio staff** (Train → Help, one booking a week): 👩‍⚕️ Nurse Nellie +25% granny, 🩺 Dr. Featherby the rooster chiropractor +25% rooster, 🛁 a spa weekend at Bingo-on-Sea +14% both — straight away, and it heals injuries on that side a tournament sooner.
+- **Season contract** (Train → Help): hire Nurse Nellie for the granny **or** Dr. Featherby for the rooster until the season ends. Every week, played or rested, that side gets back another 16% of what it's missing, and its injuries heal a tournament sooner. One contract a season; it doesn't use the week's investment. It costs about 1.5 champion's prizes for a full season ($690K at Masters level), less for every week already gone. Rivals can hire too.
+- **Train → Condition** shows both meters, what tiredness is doing to your bar right now, how much comes back next time, how tired you finished your last tournament, your injuries, and a warning under 35%.
 - **Injuries:** ride on under 35% and every match risks one (up to 10% a match at 0). An injury knocks 2–3 levels off one or two stats for 2–3 tournaments:
 
 | Injury | Side | Effect | Lasts |
@@ -337,24 +337,25 @@ A week off counts down an injury too.
 - The Season Finals tire you too, and can injure you.
 - Every rider on tour plays by the same fitness rules.
 
-![The season contract on the Train tab](guide-img/train-contract.jpg)
+![Condition: how tired you both are, and what it costs you](guide-img/train-condition.jpg)
+![Help: one booking a week, and one contract a season](guide-img/train-help.jpg)
 
 > 🧠 **Why it works this way.** A deep run should cost something. Without tiredness the best riders would simply win every week; with it, every week asks a question: chase the points while tired, or rest and defend later. Fitness only comes back between tournaments and only in part, so going deep week after week wears anyone down, rivals included.
 
 ## 12. Prize money
 
-Prize money buys **one investment per tournament week**. After you make one, the rest lock until you play that week's tournament. Prices follow the prizes at your level, so they stay meaningful as you climb.
+Prize money buys **one investment per tournament week** (all under **Train → Help**, except the paid entry). Tap one to see what it does before you pay. After you make one, the rest lock until you play that week's tournament. Prices follow the prizes at your level, so they stay meaningful as you climb.
 
 | Investment | What you get | Price |
 |---|---|---|
-| 📣 Private session | +10 TP at Futures and Challenger level, 15 at the 250s, 27 at the 500s, 52 at the Masters (Train tab) | 20% of a champion's prize at your top open tier — about $900 at Futures, $90K at Masters |
+| 📣 Private session | +10 TP at Futures and Challenger level, 15 at the 250s, 27 at the 500s, 52 at the Masters | 20% of a champion's prize at your top open tier — about $900 at Futures, $90K at Masters |
 | 🎟️ Paid entry | The tier above your range, this week only (tournament list) | 35% of that tier's champion's prize — about $5.7K for Challenger |
-| 🩺 Physio | Nurse Nellie, Dr. Featherby or a spa weekend: fitness back now, injuries heal sooner (Train tab) | 12–18% of a champion's prize at your top open tier |
+| 🩺 Physio | Nurse Nellie, Dr. Featherby or a spa weekend: fitness back now, injuries heal sooner | 12–18% of a champion's prize at your top open tier |
 | 🧬 Pedigree certificate | On sale once the rooster's Stamina (less speed-up) or Steady Stride (bigger gold) starts to age. Each certificate raises the highest level you can train both to by 2 (+2, +4, +6), on top of their age ceilings | $250K, $1M, $3M |
 
 **Two things don't use the weekly investment:**
 1. Lances and saddles, from the shop or made to measure (Get ready screen).
-2. The season contract with the nurse or the chiropractor (Train tab, about 1.5 champion's prizes for a full season).
+2. The season contract with the nurse or the chiropractor (Train → Help, about 1.5 champion's prizes for a full season).
 
 The world leaderboard counts everything you've ever earned, so spending never costs you places there.
 

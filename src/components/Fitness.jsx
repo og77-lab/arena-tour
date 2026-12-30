@@ -1,8 +1,7 @@
-/* ═══ Fitness ═══ The two meters (granny, rooster), big under Train › Condition, small everywhere else */
+/* ═══ Fitness ═══ The two meters in one line, for headers (the big ones are in TrainTab), and the crowd love sheet */
 
-import { careOf, fitOf, fatigueFx, fitColor, fitWord, recoveryOf, injuryText, INJURY_LINE } from "../engine/fitness";
-import { effectsOf, EffectList } from "./Effect";
-import { C, FONT, label, card, BODY, HEAD, card2, title2, cap2, button2 } from "../ui/theme";
+import { fitOf, fitColor } from "../engine/fitness";
+import { C, BODY, HEAD, card2, title2, button2 } from "../ui/theme";
 import Icon from "./Icons";
 import { fanChain } from "../engine/social";
 import { fansOf } from "../engine/fans";
@@ -10,43 +9,6 @@ import { useState } from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import FanRules from "./FanRules";
-
-function Meter(props) {
-  var v = props.v, col = fitColor(v);
-  return (
-    <div style={{ display: "grid", gridTemplateColumns: "92px 1fr 66px", alignItems: "center", gap: 8, height: 28 }}>
-      <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontFamily: HEAD, fontWeight: 600, fontSize: 15, color: C.text, whiteSpace: "nowrap" }}><Icon name={props.iconName} size={22} />{props.label}</span>
-      <div style={{ height: 10, borderRadius: 6, background: "#f3ead3", overflow: "hidden", boxShadow: "inset 0 1px 2px rgba(63,42,29,0.12)" }}>
-        <div style={{ width: v + "%", height: "100%", borderRadius: 6, background: "linear-gradient(90deg," + col + "cc," + col + ")", transition: "width 0.6s" }} />
-      </div>
-      <span style={{ textAlign: "right", whiteSpace: "nowrap", lineHeight: 1 }}><span style={{ fontFamily: HEAD, fontWeight: 600, fontSize: 17, color: col }}>{v}%</span><span style={{ display: "block", fontSize: 10, fontWeight: 800, color: C.textMuted }}>{fitWord(v)}</span></span>
-    </div>
-  );
-}
-
-/* The full card: both meters on their own rows, what tiredness does right now (as chips), and what comes back */
-export function FitnessCard(props) {
-  var p = props.player, f = fitOf(p), b = (p.tr && p.tr.b) || 0, x = fatigueFx(f), care = careOf(p, props.sNum);
-  var gChips = effectsOf({ zone: Math.round(x.zone * 10) / 10, miss: Math.round(x.miss) });
-  var rChips = effectsOf({ speed: Math.round(x.speed * 100) / 100, accel: Math.round(x.accel * 100) / 100 });
-  return (
-    <div onClick={props.onTrain} style={card2({ cursor: props.onTrain ? "pointer" : "default" })}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><Icon name="battery" size={22} /><span style={title2(17)}>Fitness</span></span>
-        <span style={cap2(C.textSoft)}>next recovery <b style={{ color: C.greenInk }}>+{Math.round(recoveryOf(b, false, f.g, care.g))}</b> / <b style={{ color: C.greenInk }}>+{Math.round(recoveryOf(b, false, f.r, care.r))}</b></span>
-      </div>
-      {p.fitEnd && (<div style={{ fontSize: 11.5, fontWeight: 800, color: C.textSoft, marginBottom: 5 }}>Last tournament you finished at <span style={{ color: fitColor(p.fitEnd.g), whiteSpace: "nowrap" }}><Icon name="granny" size={15} /> {p.fitEnd.g}%</span> <span style={{ color: fitColor(p.fitEnd.r), whiteSpace: "nowrap" }}><Icon name="rooster" size={15} /> {p.fitEnd.r}%</span> — recovered since.</div>)}
-      <Meter iconName="granny" label="Granny" v={f.g} />
-      <Meter iconName="rooster" label="Rooster" v={f.r} />
-      {Math.min(f.g, f.r) < 95 && (<div style={{ fontSize: 12.5, fontWeight: 900, color: C.redInk, marginTop: 6 }}>Tiredness right now: gold zone −{Math.abs(x.zone).toFixed(1)}%, bar {Math.round((x.speed - 1) * 100 + (x.accel - 1) * 30)}% faster, misses −{Math.round(Math.abs(x.miss))}</div>)}
-      {Math.min(f.g, f.r) >= 95 && (<div style={{ fontSize: 12, color: C.greenInk, fontWeight: 800, marginTop: 4 }}>Both fresh — tiredness changes nothing yet.</div>)}
-      {(p.inj || []).map(function (x) { return (<div key={x.id} style={{ fontSize: 12, fontWeight: 900, color: C.redInk, background: "#fef2f2", border: "1.5px solid #fecaca", borderRadius: 8, padding: "4px 8px", marginTop: 5 }}>🩹 {injuryText(x)}</div>); })}
-      {Math.min(f.g, f.r) < INJURY_LINE && (<div style={{ fontSize: 12, fontWeight: 900, color: C.redInk, marginTop: 5 }}>⚠️ Under {INJURY_LINE}%: every match now risks an injury. Book the physio or skip a Slam to rest.</div>)}
-      <div style={{ fontSize: 11.5, color: C.textMuted, marginTop: 6, fontWeight: 700 }}>Tiredness builds up · Bounce-back and the physio win it back</div>
-      {(care.g || care.r) ? (<div style={{ fontSize: 11.5, color: C.greenInk, marginTop: 2, fontWeight: 800 }}>On contract this season: {care.g ? "Nurse Nellie" : "Dr. Featherby"}</div>) : null}
-    </div>
-  );
-}
 
 /* One-line version for headers: 👵 78 🐓 64 */
 export function FitnessMini(props) {
