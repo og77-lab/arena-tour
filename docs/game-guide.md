@@ -362,7 +362,7 @@ Prize money buys **one investment per tournament week** (all under **Train → H
 1. Lances and saddles, from the shop or made to measure (Get ready screen).
 2. The season contract with the nurse or the chiropractor (Train → Help, about 1.5 champion's prizes for a full season).
 
-The world leaderboard counts everything you've ever earned, so spending never costs you places there.
+The world leaderboard counts everything your granny has ever earned, so spending never costs you places there.
 
 > 🧠 **Why it works this way.** Money should speed you up without replacing the grind, so it buys one investment a week and prices follow your level. The private session used to give 10 training points everywhere, which at Masters level cost $92K for almost nothing; now the lesson grows with your level as the price does. Even booking it every week moves a career by only a few levels.
 
@@ -497,7 +497,7 @@ A top rider's five stats together (out of 100), typically:
 | Where | What it does |
 |---|---|
 | 👤 Account | Sign in to keep your career in the cloud and on the world leaderboard, or log out. Guests are saved on this device only. Forgotten the password? The sign-in page can email you a new link. |
-| 🌍 World leaderboard | On the Ranks tab: real players by best rank, titles or prize money, with your own place. Tap a name for that player's numbers. Your row updates at the end of each season, or when you tap *Update my numbers*. |
+| 🌍 World leaderboard | On the Ranks tab: real players by best rank, titles or prize money, with your own place. Tap a name for that player's numbers. Your row holds the best granny of your family (best rank first, then titles, then prize money), so passing the lance never costs you your place. It updates at the end of each season, or when you tap *Update my numbers*. |
 | 📖 Game Guide | This guide. |
 | 🏅 Achievements | Your badge collection. |
 | 🎓 Replay the tutorial | Coach Hettie's tips again, on this save — your season isn't touched. |

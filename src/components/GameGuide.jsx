@@ -308,7 +308,7 @@ function body(id) {
         ["🧬 Pedigree certificate", "On sale once the rooster's Stamina (less speed-up) or Steady Stride (bigger gold) starts to age. Each certificate raises the highest level you can train both to by 2 (+2, +4, +6), on top of their age ceilings", "$250K, $1M, $3M"]
       ]} />
       <P>Two things don't use the weekly investment: lances and saddles (Get ready screen), and the season contract with the nurse or the chiropractor (Train → Help, about 1.5 champion's prizes for a full season).</P>
-      <P>The world leaderboard counts everything you've ever earned, so spending never costs you places there.</P>
+      <P>The world leaderboard counts everything your granny has ever earned, so spending never costs you places there.</P>
     </>);
 
     case "fans": return (<>
@@ -398,7 +398,7 @@ function body(id) {
     case "settings": return (<>
       <Table head={["Where", "What it does"]} rows={[
         ["👤 Account", "Sign in to keep your career in the cloud and on the world leaderboard, or log out. Guests are saved on this device only. Forgotten the password? The sign-in page can email you a new link."],
-        ["🌍 World leaderboard", "On the Ranks tab: real players by best rank, titles or prize money, with your own place. Tap a name for that player's numbers. Your row updates at the end of each season, or when you tap Update my numbers."],
+        ["🌍 World leaderboard", "On the Ranks tab: real players by best rank, titles or prize money, with your own place. Tap a name for that player's numbers. Your row holds the best granny of your family (best rank first, then titles, then prize money), so passing the lance never costs you your place. It updates at the end of each season, or when you tap Update my numbers."],
         ["🏅 Achievements", "Your badge collection."],
         ["🎓 Replay the tutorial", "Coach Hettie's tips again, on this save — your season isn't touched."],
         ["❓ How to play", "The quick rules card (also the ? button in matches)."],

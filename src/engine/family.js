@@ -49,6 +49,17 @@ export function careerNumbers(S, peak) {
   return o;
 }
 
+/* The family's row on the world leaderboard: one granny, the best so far. That's the best rank, then the most titles, then the
+   most prize money (the board settles ties the same way), so passing the lance never costs you your place. */
+export function boardRow(S, rank) {
+  var P = S.player || {}, b = P.best || {}, n = S.sNum || 1;
+  var rows = [{ playerName: S.pName, seasonsPlayed: P.y || n, bestRank: Math.min(rank || 1001, b.rank || 1001), bestSeasonPts: Math.max(P.sp || 0, b.peakS || 0), careerMoney: P.earned != null ? P.earned : P.money || 0,
+    gsTitles: b.gsTitles || 0, totalTitles: b.titles || 0, finalsWins: ownCrowns(S) }].concat((S.family || []).map(function (r) {
+    return { playerName: r.name || "A granny", seasonsPlayed: r.y || Math.max(1, (r.s1 || 1) - (r.s0 || 1) + 1), bestRank: r.peak || 1001, bestSeasonPts: r.pts || 0, careerMoney: r.earned || 0, gsTitles: r.gsTitles || 0, totalTitles: r.titles || 0, finalsWins: r.crowns || crownsOf(S, r.s0, r.s1) };
+  }));
+  return rows.reduce(function (a, r) { return (r.bestRank - a.bestRank || a.totalTitles - r.totalTitles || a.careerMoney - r.careerMoney) < 0 ? r : a; });
+}
+
 /* What the film shows, from a record on the wall: the same as on the day, or for a granny who retired before the film kept
    its own notes, as much as is known (every level up to her highest: nobody skips the village greens) */
 export function filmOf(r, S) {

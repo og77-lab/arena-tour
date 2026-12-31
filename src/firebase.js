@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { toCloud, fromCloud } from "./engine/codec";
-import { ownCrowns } from "./engine/family";
+import { boardRow } from "./engine/family";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "firebase/auth";
 import { getFirestore, doc, setDoc, getDoc, getDocs, collection, query, orderBy } from "firebase/firestore";
 
@@ -39,23 +39,12 @@ export function onAuthChange(callback) {
   return onAuthStateChanged(auth, callback);
 }
 
-// Firestore: sync player achievements
-export async function syncAchievements(userId, playerName, avatar, seasonData) {
-  const p = seasonData.player;
-  const best = p.best || {};
-  const rank = seasonData._lastRank || best.rank || 1001;
-
+// Firestore: this player's row on the world leaderboard, the best granny of the family (engine/family boardRow)
+export async function syncAchievements(userId, avatar, seasonData) {
   await setDoc(doc(db, "achievements", userId), {
     userId,
-    playerName,
     avatar: avatar || "⚔️",
-    seasonsPlayed: seasonData.sNum || 1,
-    bestRank: Math.min(rank, best.rank || 1001),
-    bestSeasonPts: Math.max(p.sp || 0, best.peakS || 0),
-    careerMoney: p.earned != null ? p.earned : (p.money || 0),
-    gsTitles: best.gsTitles || 0,
-    totalTitles: best.titles || 0,
-    finalsWins: ownCrowns(seasonData), /* won, not ridden (best.finals counts the last matches she rode) */
+    ...boardRow(seasonData, seasonData._lastRank),
     updatedAt: new Date()
   });
 }

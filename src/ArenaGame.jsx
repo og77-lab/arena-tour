@@ -384,7 +384,7 @@ export default function Arena(props) {
     if (!userId || !seasonData) return;
     setSyncMsg("");
     var sd = Object.assign({}, seasonData, { _lastRank: pRankOf(seasonData) });
-    syncAchievements(userId, seasonData.pName, "⚔️", sd)
+    syncAchievements(userId, "⚔️", sd)
       .then(function() { setSyncMsg("Synced!"); setTimeout(function(){ setSyncMsg(""); }, 2000); })
       .catch(function(e) { setSyncMsg("Sync failed"); console.error(e); });
   }
@@ -1155,7 +1155,7 @@ export default function Arena(props) {
         {showHall && (<HallOfFame S={S} me={hofOf(S, S.player)} candidates={hofCandidates(S)} onClose={function(){ setShowHall(false); }} />)}
         {practice && (<PracticeLane tr={effTr(S.player)} diff={roundDiff(bestOpenTier(), 0)} tierName={TIERS[bestOpenTier()].name} hm={S.player.hm} onClose={function(){ setPractice(false); }} />)}
         {showGuide && (<GameGuide onClose={function(){ setShowGuide(false); }} />)}
-        {showLb && (<WorldBoard userId={userId} onSignIn={props.account && props.account.guest ? props.account.onSignIn : null} onSync={function(){ return syncAchievements(userId, S.pName, "⚔️", Object.assign({}, S, { _lastRank: pRankOf(S) })); }} onClose={function(){ setShowLb(false); }} />)}
+        {showLb && (<WorldBoard userId={userId} name={S.pName} onSignIn={props.account && props.account.guest ? props.account.onSignIn : null} onSync={function(){ return syncAchievements(userId, "⚔️", Object.assign({}, S, { _lastRank: pRankOf(S) })); }} onClose={function(){ setShowLb(false); }} />)}
         {reader === "paper" && (<DailyCluck issues={S.news && S.news.length ? S.news : [buildSpecialEdition(S)]} onDraws={function(wk){ setWeekView(wk); }} onClose={function(){ setReader(null); }} />)}
         {reader === "knitter" && (<KnitterFeed issues={S.news || []} kit={S.player.kit} name={S.pName} followers={followersOf(Object.assign({}, S.player, { isP: true }))} gain={(S.player.fansWeek || {}).fol} onClose={function(){ setReader(null); }}
           onLike={function(i, j){ save(Object.assign({}, S, { news: S.news.map(function(it, a){ return a !== i ? it : Object.assign({}, it, { knits: it.knits.map(function(k, b){ return b !== j ? k : Object.assign({}, k, { mine: !k.mine }); }) }); }) })); }} />)}

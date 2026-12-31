@@ -39,7 +39,7 @@ export default function WorldBoard(props) {
   function update() { setPost("busy"); props.onSync().then(function () { return load(); }).then(function () { setPost("done"); }).catch(function () { setPost("bad"); }); }
   var state = post === "busy" ? "Sending…" : post === "done" ? "Up to date" : me < 0 ? "Put my career on the board" : "Update my numbers";
   return (
-    <Room label="World leaderboard" z={960} still={!!open} onClose={props.onClose} over={open && (<Card p={open} mine={open.id === props.userId} onClose={function () { setOpen(null); }} />)}>
+    <Room label="World leaderboard" z={960} still={!!open} onClose={props.onClose} over={open && (<Card p={open} mine={open.id === props.userId} riding={nameOf(open) === props.name} onClose={function () { setOpen(null); }} />)}>
       <Scene h={list.length ? 292 : 190} top={-40} arena={arenaName(5, "classic", "World leaderboard")} title="World leaderboard" sub={!rows ? "Real players" : !rows.length ? "Nobody yet. Be the first!" : rows.length === 1 ? "1 real player" : rows.length.toLocaleString() + " real players"} tools={(<span style={{ width: 46 }} />)}>
         {list.length > 0 && (<div style={{ position: "absolute", left: 12, right: 12, bottom: 34, height: 196, display: "flex", alignItems: "flex-end", gap: 7 }}>
           {[1, 0, 2].map(function (i) { var p = list[i]; return p ? (<Step key={p.id} p={p} i={i} v={B.show(p)} mine={i === me} onOpen={function () { setOpen(p); }} />) : (<span key={"none" + i} style={{ flex: 1 }} />); })}
@@ -52,7 +52,7 @@ export default function WorldBoard(props) {
           <div style={card2({ padding: "14px 15px" })}>
             {me >= 0 ? (<>
               <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}><span style={Object.assign(title2(22), { flex: 1 })}>You're {me + 1}{ord(me + 1)} of {list.length}</span><span style={title2(20, C.goldInk)}>{B.show(list[me])}</span></div>
-              <div style={Object.assign({}, SOFT, { marginTop: 5 })}>{me === 0 ? "Nobody's ahead of you. Mind the view." : B.v(list[me - 1]) === B.v(list[me]) ? "Level with " + nameOf(list[me - 1]) + ", who's ahead on the rest of her career." : B.v(list[me]) ? B.gap(list[me - 1], list[me]) + " behind " + nameOf(list[me - 1]) + "." : nameOf(list[me - 1]) + " is just ahead."}</div>
+              <div style={Object.assign({}, SOFT, { marginTop: 5 })}>{me === 0 ? "Nobody's ahead of you. Mind the view." : B.v(list[me - 1]) === B.v(list[me]) ? "Level with " + nameOf(list[me - 1]) + ", who's ahead on the rest of her career." : B.v(list[me]) ? B.gap(list[me - 1], list[me]) + " behind " + nameOf(list[me - 1]) + "." : nameOf(list[me - 1]) + " is just ahead."}{nameOf(list[me]) !== props.name ? " Your row is " + nameOf(list[me]) + ", the best of your family so far." : ""}</div>
             </>) : (<><div style={title2(18)}>You're not on the board yet</div><div style={Object.assign({}, SOFT, { marginTop: 5 })}>{props.userId ? "Your career goes up by itself at the end of each season, or right now if you like." : "Sign in and your career goes up here at the end of each season."}</div></>)}
             {props.userId ? (<><button onClick={update} disabled={post === "busy" || post === "done"} style={button2(me < 0 ? "gold" : "ghost", { width: "100%", marginTop: 12, opacity: post === "busy" || post === "done" ? 0.6 : 1 })}>{state}</button>{post === "bad" && (<div style={{ marginTop: 9, fontSize: 14, fontWeight: 800, color: C.redInk }}>That didn't go through. Try again in a moment.</div>)}</>) : props.onSignIn && (<button onClick={props.onSignIn} style={button2("gold", { width: "100%", marginTop: 12 })}>Sign in</button>)}
           </div>
@@ -89,8 +89,8 @@ function Card(props) {
   var p = props.p, d = when(p.updatedAt);
   return (<Sheet z={970} label={nameOf(p)} onClose={props.onClose}>
     <div style={Object.assign(title2(23), { overflowWrap: "anywhere" })}>{nameOf(p)}</div>
-    <div style={Object.assign({}, SOFT, { margin: "5px 0 12px" })}>{props.mine ? "Your granny. " : ""}Season {p.seasonsPlayed || 1} on tour.{d ? " Numbers from " + d + "." : ""}</div>
-    {[["rank", "Best rank", BY.rank.show(p)], ["trophy", "Titles", (p.totalTitles || 0).toLocaleString()], ["crown", "Grand Slam titles", (p.gsTitles || 0).toLocaleString()], ["coin", "Prize money", money(p.careerMoney || 0)], ["chart", "Best season", (p.bestSeasonPts || 0).toLocaleString() + " points"]].map(function (r) { return (<div key={r[1]} style={{ display: "flex", alignItems: "center", gap: 11, padding: "11px 0", borderTop: "1px solid " + C.line }}><Icon name={r[0]} size={24} /><span style={{ flex: 1, fontSize: 15, fontWeight: 800 }}>{r[1]}</span><span style={title2(17, C.goldInk)}>{r[2]}</span></div>); })}
+    <div style={Object.assign({}, SOFT, { margin: "5px 0 12px" })}>{props.mine ? (props.riding ? "Your granny. " : "The best of your family so far. ") : ""}{(p.seasonsPlayed || 1) === 1 ? "First season" : p.seasonsPlayed + " seasons"} on tour.{d ? " Numbers from " + d + "." : ""}</div>
+    {[["rank", "Best rank", BY.rank.show(p)], ["trophy", "Titles", (p.totalTitles || 0).toLocaleString()], ["crown", "Grand Slam titles", (p.gsTitles || 0).toLocaleString()], ["coin", "Prize money", money(p.careerMoney || 0)], ["chart", "Best season", p.bestSeasonPts ? p.bestSeasonPts.toLocaleString() + " points" : "—"]].map(function (r) { return (<div key={r[1]} style={{ display: "flex", alignItems: "center", gap: 11, padding: "11px 0", borderTop: "1px solid " + C.line }}><Icon name={r[0]} size={24} /><span style={{ flex: 1, fontSize: 15, fontWeight: 800 }}>{r[1]}</span><span style={title2(17, C.goldInk)}>{r[2]}</span></div>); })}
     <button onClick={props.onClose} style={button2("ghost", { width: "100%", marginTop: 10 })}>Close</button>
   </Sheet>);
 }
