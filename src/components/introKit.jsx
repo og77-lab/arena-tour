@@ -2,6 +2,7 @@
    moves in layers the way she does in the match, and lettering in the game's own display face. */
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import { REDUCED_MOTION } from "./fx";
 import { Rider } from "./Rider";
@@ -24,6 +25,13 @@ export function useScreen() {
   var _s = useState(size), s = _s[0], setS = _s[1];
   useEffect(function () { function f() { setS(size()); } window.addEventListener("resize", f); return function () { window.removeEventListener("resize", f); }; }, []);
   return s;
+}
+
+/* The dip to dark between a screen and a film: the next thing on is as dark as this from its first frame */
+export var NIGHT = "#070b14";
+export function Curtain(props) {
+  useEffect(function () { var t = setTimeout(props.onDone, REDUCED_MOTION ? 60 : 230); return function () { clearTimeout(t); }; }, []);
+  return createPortal(<motion.div aria-hidden initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: REDUCED_MOTION ? 0 : 0.2, ease: "easeOut" }} style={{ position: "fixed", inset: 0, zIndex: 990, background: NIGHT }} />, document.body);
 }
 
 /* The largest type (up to max) that lets a name fit its width on one line */

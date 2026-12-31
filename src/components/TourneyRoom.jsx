@@ -10,11 +10,11 @@ import { fitColor, fitWord } from "../engine/fitness";
 import { conditionOf } from "../engine/events";
 import { enterMatch, leaveMatch } from "../music";
 import { Face, PLAYER_PALETTE, paletteFor, withKit } from "./Rider";
-import { LiveRider, ArenaPic } from "./introKit";
+import { LiveRider, ArenaPic, Curtain, fetchArt } from "./introKit";
 import { LaneRow } from "./Lanes";
 import Icon from "./Icons";
 
-const { useEffect, useRef } = React;
+const { useEffect, useRef, useState } = React;
 
 export var GLASS = { display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, height: 38, padding: "0 13px", borderRadius: 999, border: "none", background: "rgba(255,251,235,0.95)", color: C.ink, fontFamily: HEAD, fontWeight: 600, fontSize: 15, cursor: "pointer", boxShadow: "0 2px 8px rgba(28,18,8,0.25)" };
 var HEADLINE = { fontFamily: HEAD, fontWeight: 600, fontSize: 17, color: C.text, margin: "0 0 8px" };
@@ -102,13 +102,17 @@ export default function TourneyRoom(props) {
   var sc = props.scout, y = sc.you || {}, h = sc.h2h, cd = conditionOf(props.cond || "classic"), e = edges(sc), b = sc.bars;
   var fit = sc.stats.filter(function (s) { return s.who === "fitness"; }), mean = function (k) { return fit.length ? Math.round(fit.reduce(function (a, s) { return a + s[k]; }, 0) / fit.length) : 0; };
   useEffect(function () { enterMatch(); window.scrollTo(0, 0); return leaveMatch; }, []); /* still inside the tournament: the menu's music stays off */
-  useGo(props.onGo, props.busy);
+  /* out of the tent through a dip to dark, so the opening starts from black and never from the match board; its pictures are asked for while you read */
+  var _off = useState(false), off = _off[0], setOff = _off[1], mine = withKit(PLAYER_PALETTE, props.you.kit);
+  useEffect(function () { fetchArt(props.arena, 3, [mine, sc.palette]); }, []);
+  function go() { if (!off) setOff(true); }
+  useGo(go, props.busy);
   var fy = mean("you"), ff = mean("foe");
   return (
     <div style={{ fontFamily: BODY, display: "flex", flexDirection: "column", gap: 12, textAlign: "left" }}>
       <Scene h={236} top={-72} arena={props.arena} title={props.title} sub={props.round + " · best of " + props.bestOf}
         tools={(<><button onClick={props.onDraw} style={GLASS}><Icon name="map" size={18} />{props.group ? "Groups" : "Draw"}</button><button onClick={props.onHelp} aria-label="How it works" style={Object.assign({}, GLASS, { width: 38, padding: 0 })}><Icon name="question" size={20} /></button></>)}>
-        <span style={{ position: "absolute", left: "0%", bottom: 30, width: "50%", display: "flex", justifyContent: "center" }}><LiveRider palette={withKit(PLAYER_PALETTE, props.you.kit)} width={172} /></span>
+        <span style={{ position: "absolute", left: "0%", bottom: 30, width: "50%", display: "flex", justifyContent: "center" }}><LiveRider palette={mine} width={172} /></span>
         <span style={{ position: "absolute", right: "0%", bottom: 30, width: "50%", display: "flex", justifyContent: "center" }}><LiveRider palette={sc.palette} width={172} flip={true} /></span>
       </Scene>
 
@@ -153,7 +157,8 @@ export default function TourneyRoom(props) {
 
       {cd.key !== "classic" && (<div style={card2({ padding: "11px 12px" })}><LaneRow cond={props.cond} /></div>)}
       {props.news && (<div style={card2({ display: "flex", alignItems: "center", gap: 11, padding: "11px 13px" })}>{props.news.face}<span style={{ minWidth: 0, fontSize: 14, fontWeight: 700, color: C.textSoft, lineHeight: 1.4 }}><b style={{ display: "block", color: C.text, fontWeight: 900 }}>{props.news.title}</b>{props.news.text}</span></div>)}
-      <Bottom kind="red" onClick={props.onGo}>{props.resume ? "Back to set " + props.resume + " →" : props.isFinal ? "🏆 Ride the final" : "To the lanes →"}</Bottom>
+      {off && (<Curtain onDone={props.onGo} />)}
+      <Bottom kind="red" onClick={go}>{props.resume ? "Back to set " + props.resume + " →" : props.isFinal ? "🏆 Ride the final" : "To the lanes →"}</Bottom>
     </div>
   );
 }

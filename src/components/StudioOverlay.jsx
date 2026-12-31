@@ -8,6 +8,7 @@
    Enter and Escape end it. */
 
 import * as React from "react";
+import { motion } from "framer-motion";
 import { REDUCED_MOTION } from "./fx";
 import { tickerItems } from "../engine/commentary";
 import { loadLine, playLine } from "../voice";
@@ -102,7 +103,10 @@ export default function StudioOverlay(props) {
     var t = setTimeout(function () { setOnAir(true); }, voices[0] ? 250 : 900);
     return function () { clearTimeout(t); };
   }, [voices[0]]);
-  function finish() { if (finished.current) return; finished.current = true; props.onDone && props.onDone(); }
+  /* the set goes dark before the next picture comes on */
+  var _off = React.useState(false), off = _off[0], setOff = _off[1], doneRef = React.useRef(null);
+  doneRef.current = props.onDone;
+  function finish() { if (finished.current) return; finished.current = true; setOff(true); setTimeout(function () { if (doneRef.current) doneRef.current(); }, REDUCED_MOTION ? 0 : 240); }
 
   /* Bed music: a short tune loops under the dialogue, ducked low so voices stay forward. The player kicks off
      silently if autoplay is blocked — the first voice-audio click unblocks the browser's audio policy too. */
@@ -185,6 +189,7 @@ export default function StudioOverlay(props) {
   return (
     <div style={{ position: "fixed", inset: 0, zIndex: 1000, background: "#070b14", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "12px", boxSizing: "border-box", touchAction: "manipulation", userSelect: "none", WebkitUserSelect: "none" }}>
       <style>{CSS}</style>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: off ? 0 : 1 }} transition={{ duration: REDUCED_MOTION ? 0 : 0.24 }} style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}>
       <div style={{ width: "100%", maxWidth: 760, borderRadius: 18, overflow: "hidden", boxShadow: "0 4px 24px rgba(0,0,0,0.5), 0 0 0 3px #78350f" }}>
         <div style={{ position: "relative", width: "100%", aspectRatio: CANVAS_W + "/" + CANVAS_H, background: "#000", overflow: "hidden" }}>
           {/* The picture: everything in here moves with the camera */}
@@ -229,6 +234,7 @@ export default function StudioOverlay(props) {
           <div style={{ fontSize: 16, lineHeight: 1.4, fontWeight: 600 }}>{current.text}</div>
         </>)}
       </div>
+      </motion.div>
     </div>
   );
 }

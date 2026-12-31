@@ -34,9 +34,9 @@ export function Sparks(props) {
       {parts.current.map(function (p, i) {
         return (
           <motion.div key={i}
-            initial={{ x: 0, y: 0, opacity: 1, scale: 1 }}
-            animate={{ x: p.x, y: p.y, opacity: 0, scale: 0.3 }}
-            transition={{ duration: p.d, delay: delay, ease: [0.15, 0.7, 0.4, 1] }}
+            initial={{ x: 0, y: 0, opacity: 0, scale: 1 }}   /* unseen until its delay is up */
+            animate={{ x: p.x, y: p.y, opacity: [0, 1, 0], scale: 0.3 }}
+            transition={{ duration: p.d, delay: delay, ease: [0.15, 0.7, 0.4, 1], opacity: { duration: p.d, delay: delay, times: [0, 0.02, 1] } }}
             style={{ position: "absolute", width: p.size, height: p.size, marginLeft: -p.size / 2, marginTop: -p.size / 2, borderRadius: "50%", background: p.c, boxShadow: "0 0 8px " + p.c }} />
         );
       })}

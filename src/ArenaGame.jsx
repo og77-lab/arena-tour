@@ -1311,7 +1311,7 @@ export default function Arena(props) {
           h2h={(function(){ var m = (S.player.h2h && S.player.h2h[fopp.id]) || []; return { w: m.filter(function(x){return x.w;}).length, l: m.filter(function(x){return !x.w;}).length, last: m.length ? !!m[m.length-1].w : null }; })()}
           oppCareer={fopp.best || {}} playerCareer={S.player.best || {}}
           oppSeasons={fopp.y || null} playerSeasons={S.player.y || 1} playerRooster={S.player.roosterName || null} hurt={(S.player.inj || []).length > 0} eventKey={S.sNum + "-finals"}
-          tierName={"Season "+S.sNum+" Finals"} youSub={"World #"+pRank} foeSub={talentLabel(fopp.skill)}
+          tierName={"Season "+S.sNum+" Finals"} youSub={"World #"+pRank} foeSub={"World #"+fRank+" · "+talentLabel(fopp.skill)}
           isFinal={fs.phase==="final"} nextLabel={fs.phase==="semis"?"World Final":null} eliminated={fs.phase!=="groups"}
           bestOf={FINALS_BO} initialProgress={fs.match}
           onProgress={function(p){ setFS(function(prev){ return prev ? Object.assign({}, prev, { match: p }) : prev; }); }} /></>)}</div>);
