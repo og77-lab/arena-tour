@@ -221,14 +221,27 @@ export function TourneyEnd(props) {
 }
 
 /* ── the Finals ── */
-export function groupOrder(h) { return h.slice().sort(function (a, b) { return (b.gP - a.gP) || (b.gW - a.gW); }); }
+/* A house in order: wins first. Level on wins, the matches between the riders who are level decide; if those are level too
+   (three beat each other in a ring), the higher-ranked one, which is the order the houses are drawn in. */
+function amongLevel(h, gm) {
+  var on = {}; h.forEach(function (p) { on[p.id] = p; });
+  var won = {}; (gm || []).forEach(function (m) { if (m.w && on[m.a.id] && on[m.b.id] && on[m.a.id].gW === on[m.b.id].gW) won[m.w.id] = (won[m.w.id] || 0) + 1; });
+  return won;
+}
+export function groupOrder(h, gm) { var won = amongLevel(h, gm); return h.slice().sort(function (a, b) { return (b.gP - a.gP) || ((won[b.id] || 0) - (won[a.id] || 0)); }); }
+/* …and, once it's over, why the first of them went through when the wins don't say it */
+function levelNote(order, won, name) {
+  var top = order.filter(function (p) { return p.gW === order[0].gW; });
+  if (top.length < 2) return null;
+  return (won[top[0].id] || 0) > (won[top[1].id] || 0) ? "Level on wins, but " + name(top[0]) + " won when they met." : "Three of them level, even against each other, so the higher-ranked goes through.";
+}
 
 export function GroupTable(props) {
-  var i = props.i, done = props.done;
+  var i = props.i, done = props.done, order = groupOrder(props.house, props.gm), why = done ? levelNote(order, amongLevel(props.house, props.gm), function (p) { return p.isP ? props.playerName : sh(p.name); }) : null;
   return (
     <div style={card2({ borderTop: "5px solid " + HC[i], padding: "11px 14px 8px" })}>
       <div style={Object.assign({}, HEADLINE, { display: "flex", alignItems: "center", gap: 7, marginBottom: 4 })}><span aria-hidden>{HI[i]}</span>{HN[i]}<span style={{ marginLeft: "auto", fontFamily: BODY, fontSize: 13, fontWeight: 800, color: C.textMuted }}>won · lost</span></div>
-      {groupOrder(props.house).map(function (p, k) {
+      {order.map(function (p, k) {
         return (
           <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 7px", margin: "0 -7px", borderRadius: 10, background: p.isP ? "#fef3c7" : "none", borderTop: k ? "1px solid " + C.line : "none" }}>
             <Face palette={p.isP ? PLAYER_PALETTE : paletteFor(p.id, props.ranks[p.id] || 500)} size={32} />
@@ -237,6 +250,7 @@ export function GroupTable(props) {
           </div>
         );
       })}
+      {why && (<div style={{ padding: "6px 0 4px", fontSize: 13.5, fontWeight: 700, lineHeight: 1.4, color: C.textSoft }}>{why}</div>)}
     </div>
   );
 }
@@ -266,7 +280,7 @@ export function GroupsSheet(props) {
           <button onClick={props.onClose} aria-label="Close" style={{ width: 38, height: 38, borderRadius: 19, border: "none", background: C.cardWarm, color: C.ink, cursor: "pointer", fontSize: 18, fontWeight: 900 }}>✕</button></div>
         <div style={{ padding: "14px 14px 30px", display: "flex", flexDirection: "column", gap: 12 }}>
           <Knockout fs={f} ranks={props.ranks} playerName={props.playerName} />
-          {f.houses.map(function (h, i) { return (<GroupTable key={i} i={i} house={h} ranks={props.ranks} playerName={props.playerName} done={f.phase !== "groups"} />); })}
+          {f.houses.map(function (h, i) { return (<GroupTable key={i} i={i} house={h} gm={f.gm} ranks={props.ranks} playerName={props.playerName} done={f.phase !== "groups"} />); })}
         </div>
       </div>
     </div>
@@ -293,7 +307,7 @@ export function FinalsEnd(props) {
       </div>
       {f.log.length > 0 && (<Results log={f.log.map(function (m) { return { opp: m.opp, oppId: m.oppId, oppRank: m.oppRank, won: m.won, sc: m.sc, round: m.phase === "groups" ? "Group stage" : m.phase === "semis" ? "Semifinal" : "World Final" }; })} />)}
       <Knockout fs={f} ranks={props.ranks} playerName={props.you.name} />
-      {f.houses.map(function (h, i) { return (<GroupTable key={i} i={i} house={h} ranks={props.ranks} playerName={props.you.name} done={true} />); })}
+      {f.houses.map(function (h, i) { return (<GroupTable key={i} i={i} house={h} gm={f.gm} ranks={props.ranks} playerName={props.you.name} done={true} />); })}
       <Bottom onClick={props.onDone}>🎩 To the Season Gala</Bottom>
     </div>
   );

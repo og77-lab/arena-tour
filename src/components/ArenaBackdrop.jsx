@@ -228,7 +228,7 @@ export default function ArenaBackdrop(props) {
       <div style={{ position: "absolute", inset: 0, background: sky }} />
       {cond === "heat" && (<div style={{ position: "absolute", right: "12%", top: 3, width: 26, height: 26, borderRadius: "50%", background: "radial-gradient(circle,#fffbeb 0%,#fde047 45%,#f59e0b 100%)", boxShadow: "0 0 24px 10px rgba(253,224,71,0.6)" }} />)}
       {!L.gold && cond !== "heat" && [0, 1].map(function (i) {
-        return (<div key={i} style={{ position: "absolute", top: 4 + i * 7, left: i ? "55%" : "8%", width: 46, height: 12, borderRadius: 10, background: "rgba(255,255,255,0.85)", boxShadow: "14px -4px 0 -2px rgba(255,255,255,0.85), -12px 2px 0 -3px rgba(255,255,255,0.8)",
+        return (<div key={i} style={{ position: "absolute", top: 4 + i * 7, left: i ? "55%" : "8%", width: 46, height: 12, borderRadius: 10, boxShadow: "14px -4px 0 -2px rgba(255,255,255,0.85), -12px 2px 0 -3px rgba(255,255,255,0.8)",
           background: cond === "mud" ? "rgba(100,116,139,0.85)" : "rgba(255,255,255,0.85)",
           animation: REDUCED_MOTION ? "none" : "cloudDrift " + ((cond === "wind" ? 9 : 38) + i * (cond === "wind" ? 4 : 14)) + "s linear " + (-i * 17) + "s infinite" }} />);
       })}

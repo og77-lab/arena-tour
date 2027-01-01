@@ -136,7 +136,7 @@ function body(id) {
       <H>Grand Slams</H>
       <P>Only the <B>top 64</B> may enter a Slam. A rider ranked 65–74 with <B>80+ fans</B> gets a fan wildcard. If you can't enter, the Slam is played without you by the 64 rivals who made it, and your week counts as a rest week (no points; last season's points for that week drop off, as for everyone). Slams are 64 riders, best of 5 sets, and worth enormous points.</P>
       <H>Season Finals</H>
-      <P>The top 16 after event 20 are split into four houses of four (🔥 Phoenix, 🌊 Kraken, 🐉 Wyvern, ⚡ Chimera). Everyone plays everyone in her house (3 points a win); the four house winners meet in the semifinals and then the World Final. Every Finals match is best of 5, and every one tires you (and her). If you don't qualify, the Finals are played without you and a world champion is crowned all the same.</P>
+      <P>The top 16 after event 20 are split into four houses of four (🔥 Phoenix, 🌊 Kraken, 🐉 Wyvern, ⚡ Chimera). Everyone plays everyone in her house (3 points a win; level on wins, whoever won when they met is ahead, and after that the higher-ranked); the four house winners meet in the semifinals and then the World Final. Every Finals match is best of 5, and every one tires you (and her). If you don't qualify, the Finals are played without you and a world champion is crowned all the same.</P>
     </>);
 
     case "tourney": return (<>

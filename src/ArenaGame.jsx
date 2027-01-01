@@ -41,8 +41,8 @@ import { BY_ID as GEAR_ID, kitFx, fxLines } from "./engine/gear";
 import BottomNav, { NAV_HEIGHT } from "./components/BottomNav";
 import MatchHeader from "./components/MatchHeader";
 import ScoutSheet from "./components/ScoutSheet";
-import TourneyRoom, { TourneyEnd, FinalsEnd, GroupsSheet, GroupTable, Knockout } from "./components/TourneyRoom";
-import { Rider, Face, paletteFor, setPlayerLook } from "./components/Rider";
+import TourneyRoom, { TourneyEnd, FinalsEnd, GroupsSheet, GroupTable, Knockout, groupOrder } from "./components/TourneyRoom";
+import { Rider, Face, paletteFor, setPlayerLook, lookPalette } from "./components/Rider";
 import { arenaName } from "./components/artSprites";
 import { roosterName, trait, standing } from "./models/persona";
 import { buildIssue, buildSpecialEdition, rankMap } from "./engine/news";
@@ -987,7 +987,7 @@ export default function Arena(props) {
     if (st.champ) return;
     if (st.phase==="groups") {
       while (st.gi < st.gm.length) { var m = st.gm[st.gi]; if (m.a.isP||m.b.isP){st.pending=st.gi;return;} var w=nW(m.a,m.b,finCtx(S,3)),l=w.id===m.a.id?m.b:m.a;m.w=w; var h=st.houses[m.hi]; for(var x=0;x<h.length;x++){if(h[x].id===w.id){h[x].gP+=3;h[x].gW++;}if(h[x].id===l.id){h[x].gL++;}} st.gi++; }
-      var hw=st.houses.map(function(h){return h.slice().sort(function(a,b){return(b.gP-a.gP)||(b.gW-a.gW);})[0];}); st.semis=[{a:hw[0],b:hw[2],w:null},{a:hw[1],b:hw[3],w:null}]; st.phase="semis"; st.pending=null; advF(st);
+      var hw=st.houses.map(function(h){return groupOrder(h,st.gm)[0];}); st.semis=[{a:hw[0],b:hw[2],w:null},{a:hw[1],b:hw[3],w:null}]; st.phase="semis"; st.pending=null; advF(st);
     } else if (st.phase==="semis") {
       for(var i=0;i<st.semis.length;i++){var sm=st.semis[i];if(sm.w)continue;if(sm.a.isP||sm.b.isP){st.pending=i;return;}sm.w=nW(sm.a,sm.b,finCtx(S,4));} if(st.semis[0].w&&st.semis[1].w){st.final={a:st.semis[0].w,b:st.semis[1].w,w:null};st.phase="final";st.pending=null;advF(st);}
     } else if (st.phase==="final"&&st.final&&!st.final.w) { if(st.final.a.isP||st.final.b.isP){st.pending="final";return;} st.final.w=nW(st.final.a,st.final.b,finCtx(S,5));st.champ=st.final.w; }
@@ -996,7 +996,7 @@ export default function Arena(props) {
     if (!fs) return;
     /* Finals matches count towards the career counters too (S1 carries them into the champion save below) */
     var S1 = S;
-    if (S && xtra) { var gst = Object.assign({}, S.player.stats || {}); gst.gold = (gst.gold || 0) + (xtra.gold || 0); gst.flawless = (gst.flawless || 0) + (xtra.flawless || 0); if (won) gst.wins = (gst.wins || 0) + 1; var fp = Object.assign({}, S.player, { stats: gst }); if (xtra.hands && xtra.hands.length) fp.hm = xtra.hands.reduce(addHands, S.player.hm || null); var ff = afterSets(fitOf(S.player), setsOf(setScore)); putFit(fp, ff); var fh = rollInjury(ff); if (fh) fp.inj = addInjury(S.player.inj, fh); S1 = Object.assign({}, S, { player: fp }); save(S1); }
+    if (S && xtra) { var gst = Object.assign({}, S.player.stats || {}); gst.gold = (gst.gold || 0) + (xtra.gold || 0); gst.flawless = (gst.flawless || 0) + (xtra.flawless || 0); if (won) gst.wins = (gst.wins || 0) + 1; var fp = Object.assign({}, S.player, { stats: gst }); if (xtra.hands && xtra.hands.length) fp.hm = xtra.hands.reduce(addHands, S.player.hm || null); var ff = afterSets(fitOf(S.player), setsOf(setScore)); putFit(fp, ff); var fh = rollInjury(ff); if (fh) { fp.inj = addInjury(S.player.inj, fh); fp.newInj = fh.id; } else delete fp.newInj; S1 = Object.assign({}, S, { player: fp }); save(S1); }
     var st = JSON.parse(JSON.stringify(fs)); var m, opp, winner, loser;
     delete st.match;
     if (st.phase==="groups") { m=st.gm[st.pending]; opp=m.a.isP?m.b:m.a; winner=won?(m.a.isP?m.a:m.b):(m.a.isP?m.b:m.a); loser=winner.id===m.a.id?m.b:m.a; m.w=winner; var h=st.houses[m.hi]; for(var x=0;x<h.length;x++){if(h[x].id===winner.id){h[x].gP+=3;h[x].gW++;}if(h[x].id===loser.id){h[x].gL++;}} st.gi++; }
@@ -1301,9 +1301,9 @@ export default function Arena(props) {
           return (<div style={{maxWidth:520,margin:"0 auto 6px",textAlign:"left"}}>
           {showScout && (<ScoutSheet scout={scoutF} onClose={function(){setShowScout(false)}} />)}
           {tent && (<TourneyRoom title={"Season " + S.sNum + " Finals"} round={stage ? stageName : "Group match " + (wins.length + 1) + " of 3"} bestOf={FINALS_BO} arena={arenaName(6)} you={{ name: S.pName, kit: null }} scout={scoutF} hurt={newHurt(S)} isFinal={stage === 2} resume={resumeSet(fs.match)}
-            group={stage === 0 ? (<GroupTable i={hi} house={fs.houses[hi]} ranks={rkF} playerName={S.pName} />) : (<Knockout fs={fs} ranks={rkF} playerName={S.pName} />)}
+            group={stage === 0 ? (<GroupTable i={hi} house={fs.houses[hi]} gm={fs.gm} ranks={rkF} playerName={S.pName} />) : (<Knockout fs={fs} ranks={rkF} playerName={S.pName} />)}
             prizeTitle={["Top of the group goes through","Win this and you're in the World Final","Win this and you're world champion"][stage]} road={["Groups","Semifinal","World Final"].map(function(l, i){ return { label: l, state: i < stage ? "won" : i === stage ? "now" : "" }; })}
-            next={stage === 0 ? "Three matches each, and only the winner of every group rides on." : other ? (other.w ? (<span>In the final: <b style={{color:C.text}}>{sh(other.w.name)}</b> (#{rkF[other.w.id]}).</span>) : (<span>In the final: <b style={{color:C.text}}>{sh(other.a.name)}</b> or <b style={{color:C.text}}>{sh(other.b.name)}</b>.</span>)) : null}
+            next={stage === 0 ? "Three matches each, and only the winner of every group rides on. Level on wins? Whoever won when they met goes through." : other ? (other.w ? (<span>In the final: <b style={{color:C.text}}>{sh(other.w.name)}</b> (#{rkF[other.w.id]}).</span>) : (<span>In the final: <b style={{color:C.text}}>{sh(other.a.name)}</b> or <b style={{color:C.text}}>{sh(other.b.name)}</b>.</span>)) : null}
             busy={showGroups || showScout || showHelp} onDraw={function(){ setShowGroups(true); }} onReport={function(){ setShowScout(true); }} onHelp={function(){ setHelp(true); }} onGo={function(){ setRiding(fKey); }} />)}
           {!tent && (<>
           <MatchHeader tierName={"Season " + S.sNum + " Finals"} fit={fitOf(S.player)} injured={(S.player.inj || []).length > 0} roundLabel={stageName} bestOf={FINALS_BO} rounds={["Groups","Semifinal","World Final"]} roundIdx={stage} />
