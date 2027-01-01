@@ -149,7 +149,7 @@ Everything that changes a match — lanes, gear, tiredness, training, injuries �
 - The chip on the picture shows the set and strike. On the last strike of a set it turns into *Last strike of the set*, *Last strike for the match*, *Save the match* or *All on the line*. On its right: whose nerves are showing, or that the crowd roars for you.
 - Under the picture: the sets won, and a tile for each strike of this set, coloured by its score (the better one of each pair is solid). The bar below them is the set's running gap, and the line under it says the averages so far or, on the last strike, the score you need.
 - Your strike leaves a tick on the bar, hers a red ▲. Under your score a line shows where it came from: *In the gold 92 + 2 Aim (extra points) + 3 Gear − 0 Tired = 97*. Between sets a break screen shows the set result.
-- The header shows the round and your fitness (👵 / 🐓, with a plaster or a red cross if you're injured). If you get injured during a tournament, a red **Ouch!** note appears in the tent.
+- The header shows the round and your fitness (👵 / 🐓, with a plaster or a cross if you're injured). If you get injured during a tournament, a red **Ouch!** note appears in the tent.
 - When the match is decided, the loser is unseated, and one screen shows the score, each set, the points and the prize. A final has its own: the trophy (or the silver medal) first, then the sets.
 
 > 📣 Progress is saved after every strike. Close the game mid-match and you'll pick up exactly where you left off.
@@ -346,7 +346,7 @@ A bad one ridden on without the physio (or a contract on that side) has a 6% cha
 | 🪽 Wing | Rooster | Bar 10% faster, speeds up 40% more | 30%, 120% | No |
 | 🦴 Wishbone | Rooster | Gold 1.5% narrower, speeds up 30% more | 4.5%, 90% | Yes |
 
-**A sign beside the name** shows who's hurt, you or a rival: a plaster for a knock, a red cross for a bad injury or a rider who's laid up. It's in the rankings, the draw, the tent, the match and her profile, where you can also read what she's carrying.
+**A sign beside the name** shows who's hurt, you or a rival: a plaster for a knock, a white cross on red for a bad injury or a rider who's laid up. It's in the rankings, the draw, the tent, the match and her profile, where you can also read what she's carrying.
 
 A week off counts down an injury too. The physio heals a knock or a bad one a tournament sooner; laid up, only time helps.
 

@@ -15,6 +15,7 @@ import { ArenaPic } from "./introKit";
 import { effectsOf, statEffect } from "./Effect";
 import { GLASS } from "./TourneyRoom";
 import Icon, { IconTile, StatIcon } from "./Icons";
+import InjuryMark from "./InjuryMark";
 import Segments from "./Segments";
 import Sheet from "./Sheet";
 import { Dose, doseFor } from "./LaidUp";
@@ -117,7 +118,7 @@ function Condition(props) {
   var S = props.S, p = S.player, f = fitOf(p), b = (p.tr && p.tr.b) || 0, care = careOf(p, S.sNum), x = fatigueFx(f), worst = Math.min(f.g, f.r), used = weekInvestment(S);
   var side = [{ k: "g", icon: "granny", name: "You", fx: effectsOf({ zone: Math.round(x.zone * 10) / 10, miss: Math.round(x.miss) }) }, { k: "r", icon: "rooster", name: p.roosterName || "Rooster", fx: effectsOf({ speed: Math.round(x.speed * 100) / 100, accel: Math.round(x.accel * 100) / 100 }) }];
   return (<div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-    {(p.inj || []).map(function (i) { return (<div key={i.id} style={card2({ display: "flex", alignItems: "center", gap: 11, background: "#fff1f2" })}><Icon name="cross" size={28} /><span style={{ flex: 1, fontSize: 15, fontWeight: 800, lineHeight: 1.4, color: C.redInk }}><span style={{ display: "block", fontSize: 14, fontWeight: 800, color: C.text }}>{INJ_BY_ID[i.id].side === "g" ? "You" : p.roosterName || "Your rooster"}</span>{injuryName(i)}<span style={{ display: "block", fontSize: 14, fontWeight: 700, color: C.textSoft }}>{i.j ? "Numbed for this tournament: " + injuryEffect(i) + ". The bill comes when it's over." : (sevOf(i) === 3 ? "Laid up, no riding" : "In a match: " + injuryEffect(i)) + ". " + (i.left === 1 ? "This tournament only." : i.left + " tournaments left.") + (sevOf(i) === 2 && !i.t && !(care[INJ_BY_ID[i.id].side]) ? " Ride on it without the physio and any match could make it worse." : "")}</span></span></div>); })}
+    {(p.inj || []).map(function (i) { return (<div key={i.id} style={card2({ display: "flex", alignItems: "center", gap: 11, background: "#fff1f2" })}><InjuryMark inj={[i]} size={28} /><span style={{ flex: 1, fontSize: 15, fontWeight: 800, lineHeight: 1.4, color: C.redInk }}><span style={{ display: "block", fontSize: 14, fontWeight: 800, color: C.text }}>{INJ_BY_ID[i.id].side === "g" ? "You" : p.roosterName || "Your rooster"}</span>{injuryName(i)}<span style={{ display: "block", fontSize: 14, fontWeight: 700, color: C.textSoft }}>{i.j ? "Numbed for this tournament: " + injuryEffect(i) + ". The bill comes when it's over." : (sevOf(i) === 3 ? "Laid up, no riding" : "In a match: " + injuryEffect(i)) + ". " + (i.left === 1 ? "This tournament only." : i.left + " tournaments left.") + (sevOf(i) === 2 && !i.t && !(care[INJ_BY_ID[i.id].side]) ? " Ride on it without the physio and any match could make it worse." : "")}</span></span></div>); })}
     {numbable(p) && !used && (<button onClick={props.onHelp} style={button2("gold", { width: "100%" })}>Something for the pain?</button>)}
     {side.map(function (s) { var v = f[s.k], back = Math.min(100, Math.round(v + recoveryOf(b, false, v, care[s.k]))); return (
       <div key={s.k} style={card2({ padding: "14px 15px" })}>
