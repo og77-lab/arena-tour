@@ -68,14 +68,17 @@ export default function ArtRider(props) {
     if (props.hold !== undefined) return props.hold ? (<span style={{ position: "absolute", left: p[0] * w, top: p[1] * h, width: 0, height: 0 }}>{props.hold}</span>) : null;
     return (<img src={"/art/lance-" + lance + ".webp"} alt="" draggable={false} style={Object.assign({}, img, { left: p[0] * w - lw * gripAt, top: p[1] * h - lh * (SHAFT_Y[lance] || 0.5), width: lw, height: lh, transformOrigin: (gripAt * 100) + "% " + ((SHAFT_Y[lance] || 0.5) * 100) + "%", transform: "rotate(" + tilt + "deg)" })} />);
   }
+  /* her dressings move with her and his with him, in the pose of the picture they're drawn over */
+  function hurts(side, file) { var ps = file === "hit" ? "knocked" : file; return props.inj && props.inj.length ? (<Hurts art={key} pose={ps} side={side} inj={props.inj} head={(R.poses[ps] || {}).head} />) : null; }
   function mount(file, seat, size) {
     var mw = size * w, mh = mw * 0.625;
     return (<React.Fragment>
       <img src={"/art/layers/rooster-" + name + "-" + file + ".webp"} alt="" draggable={false} style={Object.assign({}, img, { left: 0, top: 0, width: w, height: h, filter: props.tint && props.tint !== "none" ? props.tint : undefined })} />
       <img src={"/art/saddle-" + saddle + ".webp"} alt="" draggable={false} style={Object.assign({}, img, { left: seat[0] * w - mw / 2, top: seat[1] * h - mh * 0.4, width: mw, height: mh })} />
+      {hurts("r", file)}
     </React.Fragment>);
   }
-  function granny(file) { return (<img src={"/art/layers/rider-" + name + "-" + file + ".webp"} alt="" draggable={false} style={Object.assign({}, img, { left: 0, top: 0, width: w, height: h })} />); }
+  function granny(file) { return (<React.Fragment><img src={"/art/layers/rider-" + name + "-" + file + ".webp"} alt="" draggable={false} style={Object.assign({}, img, { left: 0, top: 0, width: w, height: h })} />{hurts("g", file)}</React.Fragment>); }
 
   /* The fall: she leaves the saddle in an arc, turning over, and lands on her back; her lance goes its own way and the
      rooster is left standing. One set of elements from the hit to the end, so nothing jumps when the phase changes. */
@@ -99,15 +102,14 @@ export default function ArtRider(props) {
 
   /* On the move (the match only): the whole mount, the rooster alone, the granny in her saddle, and the lance in her fist
      each have their own motion, so she sways on the rooster instead of the picture sliding along in one piece */
-  var hurtR = pose === "idle" && props.inj ? (<Hurts art={key} side="r" inj={props.inj} />) : null, hurtG = pose === "idle" && props.inj ? (<Hurts art={key} side="g" inj={props.inj} head={head} />) : null;
   if (props.move) {
     var mv = props.move;
     return (
       <span style={Object.assign({}, base, { "--p": mv.power == null ? 1 : mv.power })}>
         <span style={Object.assign({}, full, { transformOrigin: "50% 100%", animation: mv.mount || "none" })}>
-          <span style={Object.assign({}, full, { transformOrigin: "50% 100%", animation: mv.rooster || "none" })}>{mount(f, rig.seat, rig.saddle)}{hurtR}</span>
+          <span style={Object.assign({}, full, { transformOrigin: "50% 100%", animation: mv.rooster || "none" })}>{mount(f, rig.seat, rig.saddle)}</span>
           <span style={Object.assign({}, full, { transformOrigin: (rig.seat[0] * 100) + "% " + (rig.seat[1] * 100) + "%", animation: mv.rider || "none" })}>
-            {granny(f)}{hurtG}
+            {granny(f)}
             <span style={Object.assign({}, full, { transformOrigin: (at[0] * 100) + "% " + (at[1] * 100) + "%", animation: mv.lance || "none" })}>{lanceImg(at, rig.tilt)}</span>
             {hat}
           </span>
@@ -117,7 +119,7 @@ export default function ArtRider(props) {
   }
   return (
     <span style={base}>
-      {mount(f, rig.seat, rig.saddle)}{hurtR}{granny(f)}{hurtG}{lanceImg(at, rig.tilt)}
+      {mount(f, rig.seat, rig.saddle)}{granny(f)}{lanceImg(at, rig.tilt)}
       {hat}
     </span>
   );

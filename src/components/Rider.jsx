@@ -303,7 +303,7 @@ export function Rider(props) {
   /* the painted rider, when there is one: the same picture for the same pose, mirrored for the far side */
   if (ART_ON && p.art && !props.svg) return (
     <span aria-hidden style={{ position: "relative", display: "block", width: w, height: h, animation: run ? "riderBob 0.28s ease-in-out infinite" : "none" }}>
-      <ArtRider art={p.art} tint={p.tint} pose={pose} width={w} flip={props.flip} lance={lance} saddle={saddle} hat={L.crown ? "crown" : L.hat === "golden" ? "golden" : null} />
+      <ArtRider art={p.art} tint={p.tint} inj={p.inj} pose={pose} width={w} flip={props.flip} lance={lance} saddle={saddle} hat={L.crown ? "crown" : L.hat === "golden" ? "golden" : null} />
     </span>
   );
   function clip(n) { return "url(#" + n + id + ")"; }

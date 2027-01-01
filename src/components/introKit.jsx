@@ -87,7 +87,7 @@ export function LiveRider(props) {
   if (!p.art) return (<Rider palette={p} width={props.width} flip={props.flip} pose={POSE_OF[ph] || "idle"} running={ph === "charge"} />);
   return (<span aria-hidden style={{ position: "relative", display: "block", width: props.width, height: props.width * 0.8 }}><style>{KEYFRAMES}</style>
     <span style={{ position: "absolute", left: "16%", bottom: -props.width * 0.02, width: "68%", height: "9%", borderRadius: "50%", background: "radial-gradient(ellipse,rgba(20,10,4,0.5),rgba(20,10,4,0) 70%)" }} />
-    <ArtRider art={p.art} tint={p.tint} pose={props.pose || POSE_OF[ph] || "idle"} inj={props.inj} hold={props.hold} width={props.width} flip={props.flip} lance={kit.lance} saddle={kit.saddle} hat={L.crown ? "crown" : L.hat === "golden" ? "golden" : null}
+    <ArtRider art={p.art} tint={p.tint} pose={props.pose || POSE_OF[ph] || "idle"} inj={props.inj || p.inj} hold={props.hold} width={props.width} flip={props.flip} lance={kit.lance} saddle={kit.saddle} hat={L.crown ? "crown" : L.hat === "golden" ? "golden" : null}
       move={REDUCED_MOTION || props.still ? null : rideMotion(ph, { isYou: isYou, lost: ph === "impact", power: 0.7 })} /></span>);
 }
 

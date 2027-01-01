@@ -250,8 +250,9 @@ export default function PowerBar(props) {
   var oppEmoji = props.oppEmoji || "👤";
   var tierColor = props.tierColor || "#f59e0b";
   /* Both riders carry this week's kit into every scene: the walk-out, the lanes, the podium */
-  var youPal = withKit(PLAYER_PALETTE, props.gear);
-  var foePal = withKit(paletteFor(props.oppId, props.oppRank), props.oppGear);
+  /* a palette carries the injuries too, so the dressings show wherever the two are drawn: the opening, the lanes, the ending */
+  var hurtOf = props.scout || {}, youPal = Object.assign({}, withKit(PLAYER_PALETTE, props.gear), { inj: hurtOf.myInj });
+  var foePal = Object.assign({}, withKit(paletteFor(props.oppId, props.oppRank), props.oppGear), { inj: hurtOf.inj });
 
   /* Scoring, the same for both riders: where the lance lands on the bar decides the score.
      Inside the gold zone: 100 on the centre line, sliding to 85 at the zone's edge.
