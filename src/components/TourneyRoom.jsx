@@ -112,8 +112,8 @@ export default function TourneyRoom(props) {
     <div style={{ fontFamily: BODY, display: "flex", flexDirection: "column", gap: 12, textAlign: "left" }}>
       <Scene h={236} top={-72} arena={props.arena} title={props.title} sub={props.round + " · best of " + props.bestOf}
         tools={(<><button onClick={props.onDraw} style={GLASS}><Icon name="map" size={18} />{props.group ? "Groups" : "Draw"}</button><button onClick={props.onHelp} aria-label="How it works" style={Object.assign({}, GLASS, { width: 38, padding: 0 })}><Icon name="question" size={20} /></button></>)}>
-        <span style={{ position: "absolute", left: "0%", bottom: 30, width: "50%", display: "flex", justifyContent: "center" }}><LiveRider palette={mine} width={172} /></span>
-        <span style={{ position: "absolute", right: "0%", bottom: 30, width: "50%", display: "flex", justifyContent: "center" }}><LiveRider palette={sc.palette} width={172} flip={true} /></span>
+        <span style={{ position: "absolute", left: "0%", bottom: 30, width: "50%", display: "flex", justifyContent: "center" }}><LiveRider palette={mine} width={172} inj={sc.myInj} /></span>
+        <span style={{ position: "absolute", right: "0%", bottom: 30, width: "50%", display: "flex", justifyContent: "center" }}><LiveRider palette={sc.palette} width={172} flip={true} inj={sc.inj} /></span>
       </Scene>
 
       {/* who's next */}
@@ -194,7 +194,7 @@ export function TourneyEnd(props) {
   return (
     <div style={{ fontFamily: BODY, display: "flex", flexDirection: "column", gap: 12, textAlign: "left" }}>
       <Scene h={250} top={-66} arena={props.arena} title={props.title} sub={props.won ? "Champion" : "Your tournament is over"} tools={(<button onClick={props.onDraw} style={GLASS}><Icon name="map" size={18} />Draw</button>)}>
-        <span style={{ position: "absolute", left: 0, right: 0, bottom: 28, display: "flex", justifyContent: "center" }}><LiveRider palette={withKit(PLAYER_PALETTE, props.you.kit)} width={200} pose={props.won ? "cheer" : "idle"} /></span>
+        <span style={{ position: "absolute", left: 0, right: 0, bottom: 28, display: "flex", justifyContent: "center" }}><LiveRider palette={withKit(PLAYER_PALETTE, props.you.kit)} width={200} pose={props.won ? "cheer" : "idle"} inj={props.inj} /></span>
         {props.won && (<span style={{ position: "absolute", right: "9%", bottom: 40 }}><Icon name="trophy" size={64} style={{ filter: "drop-shadow(0 4px 8px rgba(28,18,8,0.5))" }} /></span>)}
       </Scene>
       <div style={card2({ position: "relative", marginTop: -34, borderRadius: 22, padding: "15px 16px", textAlign: "center" })}>

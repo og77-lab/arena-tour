@@ -26,7 +26,9 @@ export function Dose(props) {
 
 /* props: player, price, used, finals, slam, def (points to defend this week), onTake, onRest, onClose */
 export default function LaidUp(props) {
-  var x = laidUp(props.player); if (!x) return null;
+  var x = laidUp(props.player), only = !x && numbable(props.player);
+  if (only) return (<Sheet label="Something for the pain" onClose={props.onClose}><Dose x={only} price={props.price} cash={props.player.money || 0} used={props.used} finals={props.finals} onTake={props.onTake} /><button onClick={props.onClose} style={button2("ghost", { width: "100%", marginTop: 10 })}>Not now</button></Sheet>); /* a bad one she can ride with */
+  if (!x) return null;
   var d = INJ_BY_ID[x.id], can = numbable(props.player), who = d.side === "g" ? "You're" : (props.player.roosterName || "Your rooster") + " is";
   return (
     <Sheet label="Laid up" onClose={props.onClose}>

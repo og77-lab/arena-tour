@@ -348,7 +348,7 @@ A bad one ridden on without the physio (or a contract on that side) has a 6% cha
 
 A week off counts down an injury too. The physio heals a knock or a bad one a tournament sooner; laid up, only time helps.
 
-- **Something for the pain** (Train → Help, or the button on Home when you're laid up): 🍲 Mavis's special soup for the granny, 🌽 pep corn for the rooster. You ride this tournament with only a knock. When it's over there's a **40% chance you're laid up for the next two tournaments**, whatever happened in it and whatever you do after: the riding numb is what does the damage. Otherwise the injury runs its course. Once per injury, and it uses the week's booking.
+- **Something for the pain** (on Home, right above Condition, or Train → Help): 🍲 Mavis's special soup for the granny, 🌽 pep corn for the rooster. You ride this tournament with only a knock. When it's over there's a **40% chance you're laid up for the next two tournaments**, whatever happened in it and whatever you do after: the riding numb is what does the damage. Otherwise the injury runs its course. Once per injury, and it uses the week's booking.
 - **Walkovers:** rivals get hurt by the same rules. If your next opponent can't go on you're through without riding: you get the points, but the crowd doesn't count it as a win. The final is always ridden.
 - **The Season Finals are a tournament like any other:** they tire you and can injure you, and what's left of an injury afterwards goes with you into the first weeks of the new season. If you're laid up for them, the next in line takes your place.
 - Every rider on tour plays by the same fitness rules.

@@ -7,6 +7,7 @@ import * as React from "react";
 import { riderSrc } from "./artSprites";
 import { RIGS, HEADS } from "./artRigs";
 import { MIDS, FALL } from "./riderMotion";
+import Hurts from "./Hurts";
 import { artOf } from "../engine/gear";
 
 var FILE = { idle: "idle", charge: "charge", deflect: "deflect", knocked: "hit", fallen: "fallen", cheer: "cheer" };
@@ -98,14 +99,15 @@ export default function ArtRider(props) {
 
   /* On the move (the match only): the whole mount, the rooster alone, the granny in her saddle, and the lance in her fist
      each have their own motion, so she sways on the rooster instead of the picture sliding along in one piece */
+  var hurtR = pose === "idle" && props.inj ? (<Hurts art={key} side="r" inj={props.inj} />) : null, hurtG = pose === "idle" && props.inj ? (<Hurts art={key} side="g" inj={props.inj} head={head} />) : null;
   if (props.move) {
     var mv = props.move;
     return (
       <span style={Object.assign({}, base, { "--p": mv.power == null ? 1 : mv.power })}>
         <span style={Object.assign({}, full, { transformOrigin: "50% 100%", animation: mv.mount || "none" })}>
-          <span style={Object.assign({}, full, { transformOrigin: "50% 100%", animation: mv.rooster || "none" })}>{mount(f, rig.seat, rig.saddle)}</span>
+          <span style={Object.assign({}, full, { transformOrigin: "50% 100%", animation: mv.rooster || "none" })}>{mount(f, rig.seat, rig.saddle)}{hurtR}</span>
           <span style={Object.assign({}, full, { transformOrigin: (rig.seat[0] * 100) + "% " + (rig.seat[1] * 100) + "%", animation: mv.rider || "none" })}>
-            {granny(f)}
+            {granny(f)}{hurtG}
             <span style={Object.assign({}, full, { transformOrigin: (at[0] * 100) + "% " + (at[1] * 100) + "%", animation: mv.lance || "none" })}>{lanceImg(at, rig.tilt)}</span>
             {hat}
           </span>
@@ -115,7 +117,7 @@ export default function ArtRider(props) {
   }
   return (
     <span style={base}>
-      {mount(f, rig.seat, rig.saddle)}{granny(f)}{lanceImg(at, rig.tilt)}
+      {mount(f, rig.seat, rig.saddle)}{hurtR}{granny(f)}{hurtG}{lanceImg(at, rig.tilt)}
       {hat}
     </span>
   );

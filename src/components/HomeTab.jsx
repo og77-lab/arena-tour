@@ -5,10 +5,11 @@ import { motion } from "framer-motion";
 import { TOTAL_EVENTS, champTotal, TIERS } from "../models/constants";
 import { C, card2, title2, cap2, button2, money, BODY, HEAD } from "../ui/theme";
 import Icon, { IconTile } from "./Icons";
+import { doseFor } from "./LaidUp";
 import { LiveRider, ArenaPic } from "./introKit";
 import { Face, PLAYER_PALETTE, paletteFor, withKit } from "./Rider";
 import { arenaName } from "./artSprites";
-import { fitOf, fitColor, fitWord, laidUp, numbable, injuryName, sevOf, INJ_BY_ID } from "../engine/fitness";
+import { fitOf, fitColor, fitWord, laidUp, numbable, injuryName, sevOf, INJ_BY_ID, NUMB_RISK } from "../engine/fitness";
 import { weekEvents, inFinals } from "../engine/events";
 import { sponsorTP, fansOf } from "../engine/fans";
 import { frontHeadline } from "./DailyCluck";
@@ -41,7 +42,7 @@ function Scene(props) {
       <ArenaPic arena={G} top={-84} />
       <div aria-hidden style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(28,18,8,0.55) 0,rgba(28,18,8,0) 38%)" }} />
       <button onClick={props.onProfile} aria-label={"Profile of " + S.pName} style={{ position: "absolute", inset: 0, border: "none", background: "none", cursor: "pointer", padding: 0 }}>
-        <span style={{ position: "absolute", left: "50%", bottom: 26, marginLeft: -110, width: 220, display: "block" }}><LiveRider palette={withKit(PLAYER_PALETTE, S.player.kit)} width={220} /></span>
+        <span style={{ position: "absolute", left: "50%", bottom: 26, marginLeft: -110, width: 220, display: "block" }}><LiveRider palette={withKit(PLAYER_PALETTE, S.player.kit)} width={220} inj={S.player.inj} /></span>
       </button>
       <div style={{ position: "absolute", left: 14, right: 12, top: 12, display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8, pointerEvents: "none" }}>
         <div style={{ minWidth: 0, color: "#fff", textShadow: "0 2px 6px rgba(28,18,8,0.65)" }}>
@@ -73,6 +74,16 @@ function SeasonStrip(props) {
   );
 }
 
+/* Why there's no soup or corn for this one, in a few words; null when there is, or when it's been taken */
+function whyNot(x) {
+  if (x.j || (sevOf(x) >= 2 && INJ_BY_ID[x.id].numb && !x.u)) return null;
+  return x.u ? "One dose is the limit. Now it needs time" : sevOf(x) === 3 ? "No quick fix, only time" : "No quick fix. The physio helps";
+}
+/* Who is hurt, for the line at the top of the Condition box; only the one who is laid up when someone is */
+function hurtWho(P) {
+  var down = laidUp(P), s = (down ? [down] : P.inj).map(function (x) { return INJ_BY_ID[x.id].side; }), g = s.indexOf("g") >= 0, r = s.indexOf("r") >= 0;
+  return g && r ? "You're both" : g ? "You're" : (P.roosterName || "Your rooster") + " is";
+}
 /* Under a meter in the Condition box: what that side is carrying, and how the soup or the corn turned out */
 function Hurt(props) {
   var nb = props.P.numbed && INJ_BY_ID[props.P.numbed.id].side === props.side ? props.P.numbed : null, dose = props.side === "g" ? "soup" : "corn";
@@ -81,8 +92,9 @@ function Hurt(props) {
   return (<span style={{ display: "flex", flexDirection: "column", gap: 5, margin: "5px 0 3px" }}>
     {list.map(function (x) { return (
       <span key={x.id} style={{ display: "block", padding: "6px 9px 7px", borderRadius: 10, background: "#fff", fontSize: 13, fontWeight: 700, lineHeight: 1.3, color: C.textSoft }}>
-        <span style={{ display: "block", fontSize: 14, fontWeight: 900, color: C.redInk }}>{injuryName(x)}</span>
+        <span style={{ display: "block", fontSize: 14, fontWeight: 900, color: C.redInk }}><span style={{ display: "block", fontSize: 13, fontWeight: 800, color: C.text }}>{props.side === "g" ? "You" : props.P.roosterName || "Your rooster"}</span>{injuryName(x)}</span>
         {x.j ? "Numbed for this tournament" : sevOf(x) === 3 ? "No riding: " + (x.left === 1 ? "this tournament" : x.left + " tournaments") : x.left === 1 ? "This tournament only" : x.left + " tournaments left"}
+        {whyNot(x) && (<span style={{ display: "block", marginTop: 3, color: C.text }}>{whyNot(x)}</span>)}
       </span>); })}
     {nb && (<span style={{ fontSize: 13, fontWeight: 800, lineHeight: 1.3, color: nb.r === "out" ? C.redInk : C.greenInk }}>{"The " + dose + " wore off, " + (nb.r === "out" ? "and made it worse" : "and did no harm")}</span>)}
   </span>);
@@ -113,7 +125,7 @@ export default function HomeTab(props) {
   var week = seasonDone ? [] : weekEvents(S), top = seasonDone ? 6 : isGS ? 5 : props.topTier;
   var here = week.filter(function (e) { return e.tier === top; })[0], arena = arenaName(top, here ? here.cond : "classic", here ? here.name : "");
 
-  var sick = laidUp(P), mates = P.roosterName || "Your rooster", inF = seasonDone && inFinals(S);
+  var sick = laidUp(P), mates = P.roosterName || "Your rooster", inF = seasonDone && inFinals(S), dose = (!seasonDone || pRank <= 16) && doseFor(numbable(P));
 
   var hero;
   if (sick && (!seasonDone || pRank <= 16)) {
@@ -149,9 +161,11 @@ export default function HomeTab(props) {
 
       {offSeasonNews(S) ? (<Row onClick={function () { go("season", "tour"); }} icon="granny" tint="#dcfce7" bg="#f0fdf4" chev={C.greenInk} title="The off-season's news" sub={S.farewell.n + " retired, and " + S.farewell.n + " newcomers took their places"} />) : null}
 
+      {/* the quick fix for an injury, offered before the week is ridden: soup for her, corn for him, with its price in plain sight */}
+      {dose && (<Row onClick={props.onSick} icon={dose.id} tint="#fef3c7" bg="linear-gradient(160deg,#fffbeb,#fdeebd)" chev={C.goldInk} title={dose.name + (dose.id === "soup" ? " for you" : " for " + mates)} sub={(seasonDone ? "Ride the Finals" : "Ride this week") + " with only a knock. " + Math.round(NUMB_RISK * 100) + "% chance it lays " + (dose.id === "soup" ? "you" : "him") + " up afterwards"} />)}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
         <Door icon="battery" title="Condition" bg={inj ? "linear-gradient(160deg,#fff1f2,#ffdada)" : "linear-gradient(160deg,#f0fdf4,#d1fadf)"} ink={inj ? "#9f1239" : "#166534"} onClick={function () { go("train", "condition"); }}>
-          <span style={Object.assign({}, LINE, { marginTop: 0, color: inj || low < 55 ? C.redInk : C.greenInk })}>{sick ? "Laid up" : inj ? "Injured, " + fitWord(low).toLowerCase() : fitWord(low) + (low < 35 ? ", injury risk" : "")}</span>
+          <span style={Object.assign({}, LINE, { marginTop: 0, color: inj || low < 55 ? C.redInk : C.greenInk })}>{inj ? hurtWho(P) + (sick ? " laid up" : " hurt") : fitWord(low) + (low < 35 ? ", injury risk" : "")}</span>
           <Fit icon="granny" v={fit.g} /><Hurt P={P} side="g" />
           <Fit icon="rooster" v={fit.r} /><Hurt P={P} side="r" />
         </Door>

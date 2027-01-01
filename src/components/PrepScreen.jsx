@@ -94,7 +94,7 @@ export default function PrepScreen(props) {
         <div style={{ maxWidth: 520, margin: "0 auto", padding: "10px 10px 96px", display: "flex", flexDirection: "column", gap: 12 }}>
           <Scene h={226} top={-78} arena={arenaName(props.tier, cond, ev ? ev.name : T.name)} title={ev ? ev.name : T.name} sub={"Get ready · " + T.name}
             tools={(<><span style={Object.assign({}, GLASS, { cursor: "default" })}><Icon name="coin" size={18} />{money(cash)}</span><button onClick={props.onCancel} aria-label="Back to the tournament list" style={Object.assign({}, GLASS, { width: 38, padding: 0, fontSize: 17, fontWeight: 900 })}>✕</button></>)}>
-            <span style={{ position: "absolute", left: 0, right: 0, bottom: 28, display: "flex", justifyContent: "center" }}><LiveRider palette={withKit(PLAYER_PALETTE, kit)} width={186} /></span>
+            <span style={{ position: "absolute", left: 0, right: 0, bottom: 28, display: "flex", justifyContent: "center" }}><LiveRider palette={withKit(PLAYER_PALETTE, kit)} width={186} inj={S.player.inj} /></span>
           </Scene>
           <div style={card2({ position: "relative", marginTop: -32, borderRadius: 20, padding: "12px 13px" })}>
             <LaneRow cond={cond} />

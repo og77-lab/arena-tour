@@ -35,7 +35,7 @@ import { seasonAwards, yourSeason, hallOfHelmets, nextGoal } from "./engine/awar
 import TierSheet from "./components/TierSheet";
 import PrepScreen from "./components/PrepScreen";
 import { BY_ID as GEAR_BY_ID } from "./engine/gear";
-import { careOf, signContract, contractPrice, fitOf, putFit, afterMatches, afterSets, setsOf, recover, recoveryOf, STAFF, rollInjury, addInjury, tickInjuries, treatInjuries, effTr, injuryText, injuryName, laidUp, sevOf, numbable, numbInjury, afterTournament, NUMB_MUL } from "./engine/fitness";
+import { careOf, signContract, contractPrice, fitOf, putFit, afterMatches, afterSets, setsOf, recover, recoveryOf, STAFF, rollInjury, addInjury, tickInjuries, treatInjuries, effTr, injuryText, injuryName, laidUp, sevOf, INJ_BY_ID, numbable, numbInjury, afterTournament, NUMB_MUL } from "./engine/fitness";
 import { npcKit, npcStaff, npcContract, prizeFor, kitStrength } from "./engine/npcBrain";
 import { BY_ID as GEAR_ID, kitFx, fxLines } from "./engine/gear";
 import BottomNav, { NAV_HEIGHT } from "./components/BottomNav";
@@ -206,7 +206,9 @@ function outHurt(S, o, n, bo) {
   return null;
 }
 /* The injury picked up in the last match, in words */
-function newHurt(S) { var id = S.player.newInj, x = id && (S.player.inj || []).filter(function (i) { return i.id === id; })[0]; return x ? injuryText(x) : null; }
+function newHurt(S) { var id = S.player.newInj, x = id && (S.player.inj || []).filter(function (i) { return i.id === id; })[0]; return x ? whose(S.player, x) + ": " + injuryText(x) : null; }
+/* Who carries it: you, or your rooster by name */
+function whose(p, x) { return INJ_BY_ID[x.id].side === "g" ? "You" : p.roosterName || "Your rooster"; }
 /* A match whose last set is ridden (the app closed before its result was shown): straight to the result, no tent */
 function settled(m, bo) { var need = Math.ceil((bo || 3) / 2), w = ((m && m.sets) || []).filter(function (x) { return x.won; }).length; return !!m && (w >= need || (m.sets || []).length - w >= need); }
 /* The set a half-ridden match picks up from, or null for a fresh one */
@@ -230,7 +232,8 @@ function buildScout(S, o, oRank, d, me) {
     h2h: { w: w, l: meetings.length - w }, rival: !!(S.player.rival && S.player.rival.id === o.id),
     kit: o._kit ? kitIcons(o._kit) : null,
     gear: { you: kitCard(me && me.gear, cond), foe: kitCard(o._kit, cond) },
-    injuries: ((S.player.inj || []).map(function (x) { return "You " + injuryText(x); })).concat((o.inj || []).map(function (x) { return "Her " + injuryText(x); })),
+    inj: o.inj || null, myInj: S.player.inj || null, /* drawn on the riders in the tent */
+    injuries: ((S.player.inj || []).map(function (x) { return whose(S.player, x) + ": " + injuryText(x); })).concat((o.inj || []).map(function (x) { return (INJ_BY_ID[x.id].side === "g" ? sh(o.name) : "Her rooster") + ": " + injuryText(x); })),
     stats: STATS.filter(function (s) { return s.k !== "b"; }).map(function (s) { return { k: s.k, icon: s.icon, label: s.label + (s.el ? " (" + s.el + ")" : ""), what: s.what, who: s.who, you: mine[s.k] || 0, foe: hers[s.k] || 0 }; })
       .concat(fitRows(S, o)),
     diff: diffInfo(d)
@@ -582,11 +585,11 @@ export default function Arena(props) {
       if (!nh) break;
       me.tP = (me.tP||0) + tier.pts[r.round]; nm.w = me; gone = gone.concat([{ id: no.id, inj: nh }]);
       log = log.concat([{ round: rNames[r.round], opp: no.name, oppId: no.id, oppRank: rankMap(S)[no.id] || 0, myRank: pRankOf(S), won: true, walk: true, pts: Math.round(tier.pts[r.round] * (ts.ptsMul || 1)), sc: null, seq: "", gold: 0, flawless: 0 }]);
-      walks.push({ name: no.name, why: injuryName(nh), to: rNames[r.round + 1] });
+      walks.push({ name: no.name, why: (INJ_BY_ID[nh.id].side === "r" ? "her rooster: " : "") + injuryName(nh), to: rNames[r.round + 1] });
       r.bracket._pts = tier.pts; r = runBk(r.bracket, r.round, true, tier.rounds, kitBonus(S, ts.cond, ts.tierIdx));
     }
     var nts = Object.assign({}, ts, { bracket: r.bracket, round: r.round, pending: r.pending, done: r.done, alive: won && !down, log: log }); delete nts.match; /* no undefined fields in saves */
-    if (down) nts.withdrew = injuryName(hurt); if (gone.length) nts.wo = gone; if (walks.length) nts.walks = walks; else delete nts.walks;
+    if (down) nts.withdrew = whose(S.player, hurt) + ": " + injuryName(hurt).toLowerCase(); if (gone.length) nts.wo = gone; if (walks.length) nts.walks = walks; else delete nts.walks;
     setTS(nts);
     /* Record head-to-head vs this opponent */
     if (opp && opp.id) {
@@ -1047,7 +1050,7 @@ export default function Arena(props) {
     else if (st.phase==="final") { m=st.final; opp=m.a.isP?m.b:m.a; winner=won?(m.a.isP?m.a:m.b):(m.a.isP?m.b:m.a); m.w=winner; st.champ=winner;
       if(S1){ var pb=Object.assign({},S1.player.best||{}); pb.finals=(pb.finals||0)+1; save(Object.assign({},S1,{player:Object.assign({},S1.player,{best:pb}),champs:(S1.champs||[]).concat([{name:winner.isP?S.pName:winner.name,s:S.sNum,isP:!!winner.isP,id:winner.isP?1:winner.id,emoji:winner.isP?"":winner.emoji||""}])})); }
     }
-    st.log=st.log.concat([{phase:st.phase,opp:(opp&&opp.name)||"?",oppId:(opp&&opp.id)||0,won:won,oppRank:(opp&&rankMap(S)[opp.id])||null,sc:setScore||null}]); st.pending=null; if (fh && sevOf(fh) === 3 && !st.champ) st.out = injuryName(fh); advF(st); setFS(st);
+    st.log=st.log.concat([{phase:st.phase,opp:(opp&&opp.name)||"?",oppId:(opp&&opp.id)||0,won:won,oppRank:(opp&&rankMap(S)[opp.id])||null,sc:setScore||null}]); st.pending=null; if (fh && sevOf(fh) === 3 && !st.champ) st.out = whose(S.player, fh) + ": " + injuryName(fh).toLowerCase(); advF(st); setFS(st);
   }
 
   /* ─── Prize money ─── */
@@ -1195,7 +1198,7 @@ export default function Arena(props) {
           entry={(function(){ var top = Math.max.apply(null, availableTiers(S, true)), ti = top + 1; if (ti > 4 || paidEntryTier(S) >= 0) return null; var fee = entryFee(ti); return { tier: ti, fee: fee, used: !!weekInvestment(S), can: !weekInvestment(S) && (S.player.money || 0) >= fee, cash: S.player.money || 0 }; })()}
           onBuyEntry={buyEntry} onRest={restWeek} rest={(function(){ var f = fitOf(S.player), care = careOf(S.player, S.sNum), b = (S.player.tr || {}).b || 0; return { g: Math.round(recoveryOf(b, true, f.g, care.g)), r: Math.round(recoveryOf(b, true, f.r, care.r)), ng: Math.round(recoveryOf(b, false, f.g, care.g)), nr: Math.round(recoveryOf(b, false, f.r, care.r)), fit: f, def: (S.player.def && S.player.def[S.calIdx]) || 0 }; })()} onClose={function(){setPicking(false)}} events={weekEvents(S)} nearGaps={(function(){ var o = {}, me = effTr(S.player); GAP_KEYS.forEach(function(k){ o[k] = (me[k] || 0) - (rivalTr[k] || 0); }); return o; })()} onPickEvent={function(ev){ setPicking(false); setPrep({ tier: ev.tier, ev: ev }); }}
           onPick={function(ti){ setPicking(false); setPrep({ tier: ti, ev: null }); }} />)}
-        {sickbed && laidUp(S.player) && (<LaidUp player={S.player} price={staffPrice({ priceMul: NUMB_MUL })} used={!!weekInvestment(S)} finals={seasonDone} slam={!seasonDone && S.cal[S.calIdx].type === "gs"} def={(S.player.def && S.player.def[S.calIdx]) || 0} onTake={takeDose} onRest={sitOut} onClose={function(){ setSickbed(false); }} />)}
+        {sickbed && (laidUp(S.player) || numbable(S.player)) && (<LaidUp player={S.player} price={staffPrice({ priceMul: NUMB_MUL })} used={!!weekInvestment(S)} finals={seasonDone} slam={!seasonDone && S.cal[S.calIdx].type === "gs"} def={(S.player.def && S.player.def[S.calIdx]) || 0} onTake={takeDose} onRest={sitOut} onClose={function(){ setSickbed(false); }} />)}
         {prep && (<PrepScreen S={S} ev={prep.ev} tier={prep.tier} tr={effTr(S.player)} topTier={Math.max.apply(null, availableTiers(S))} onCancel={function(){ var t = prep.tier, e = prep.ev; setPrep(null); if (t < 5) setPicking(e ? e.id : true); }} onConfirm={confirmPrep} />)}
         {gala && (<SeasonGala S={S} champ={gala.champ} runnerUp={gala.runnerUp} champRank={gala.champRank} awards={gala.awards} you={gala.you} hall={gala.hall} goal={gala.goal} farewell={gala.farewell} retire={gala.retire} pName={S.pName} onDone={finishGala} />)}
         {achQ.length > 0 && (<AchToast queue={achQ} onShown={function(){ setAchQ(function(q){ return q.slice(1); }); }} onOpen={function(){ setAchQ([]); setShowAch(true); }} />)}
@@ -1323,7 +1326,7 @@ export default function Arena(props) {
               onProgress={function(p){ setTS(function(prev){ return prev ? Object.assign({}, prev, { match: p }) : prev; }); }} />
           </div>
         )}
-        {ts.done && (<TourneyEnd title={ts.eventName || tier.name} arena={arena} you={{ name: S.pName, kit: ts.gear || null }} won={!!ts.alive} withdrew={ts.withdrew} outIn={(ts.log[ts.log.length-1] || {}).round || ""} log={ts.log} hurt={hurtNow}
+        {ts.done && (<TourneyEnd title={ts.eventName || tier.name} arena={arena} you={{ name: S.pName, kit: ts.gear || null }} won={!!ts.alive} withdrew={ts.withdrew} inj={S.player.inj} outIn={(ts.log[ts.log.length-1] || {}).round || ""} log={ts.log} hurt={hurtNow}
           pts={ts.log.reduce(function(a,m){return a+m.pts},0)} money={prizeFor(ts.tierIdx, ts.log.length + (ts.withdrew ? 1 : 0), ts.moneyMul)} def={(S.player.def && S.player.def[S.calIdx]) || 0} champ={champNow && !champNow.isP ? { id: champNow.id, name: champNow.name, rank: rkMap[champNow.id] } : null}
           road={road} busy={showBracket} onDraw={function(){ setShowBracket(true); }} onDone={function(){ finishT(); }} />)}
         </div>
