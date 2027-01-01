@@ -7,7 +7,7 @@ import * as React from "react";
 import { riderSrc } from "./artSprites";
 import { RIGS, HEADS } from "./artRigs";
 import { MIDS, FALL } from "./riderMotion";
-import Hurts, { hasWorn, wornFile } from "./Hurts";
+import Hurts, { hasWorn, wornFile, roosterFiles } from "./Hurts";
 import { artOf } from "../engine/gear";
 
 var FILE = { idle: "idle", charge: "charge", deflect: "deflect", knocked: "hit", fallen: "fallen", cheer: "cheer" };
@@ -69,11 +69,12 @@ export default function ArtRider(props) {
     return (<img src={"/art/lance-" + lance + ".webp"} alt="" draggable={false} style={Object.assign({}, img, { left: p[0] * w - lw * gripAt, top: p[1] * h - lh * (SHAFT_Y[lance] || 0.5), width: lw, height: lh, transformOrigin: (gripAt * 100) + "% " + ((SHAFT_Y[lance] || 0.5) * 100) + "%", transform: "rotate(" + tilt + "deg)" })} />);
   }
   /* her dressings move with her and his with him, in the pose of the picture they're drawn over */
-  function hurts(side, file) { var ps = file === "hit" ? "knocked" : file; return props.inj && props.inj.length ? (<Hurts art={key} pose={ps} side={side} name={name} file={file} inj={props.inj} />) : null; }
+  function hurts(side, file, under) { var ps = file === "hit" ? "knocked" : file; return props.inj && props.inj.length ? (<Hurts art={key} pose={ps} side={side} under={under} name={name} file={file} inj={props.inj} />) : null; }
   function mount(file, seat, size) {
     var mw = size * w, mh = mw * 0.625;
     return (<React.Fragment>
       <img src={"/art/layers/rooster-" + name + "-" + file + ".webp"} alt="" draggable={false} style={Object.assign({}, img, { left: 0, top: 0, width: w, height: h, filter: props.tint && props.tint !== "none" ? props.tint : undefined })} />
+      {hurts("r", file, true)}
       <img src={"/art/saddle-" + saddle + ".webp"} alt="" draggable={false} style={Object.assign({}, img, { left: seat[0] * w - mw / 2, top: seat[1] * h - mh * 0.4, width: mw, height: mh })} />
       {hurts("r", file)}
     </React.Fragment>);
@@ -136,5 +137,6 @@ export function artFiles(key, kit, inj) {
   var name = R.name, out = ["/art/lance-" + artOf((kit && kit.lance) || "broom") + ".webp", "/art/saddle-" + artOf((kit && kit.saddle) || "teacosy") + ".webp"];
   Object.keys(FILE).forEach(function (p) { if (R.poses[p]) out.push("/art/layers/rooster-" + name + "-" + FILE[p] + ".webp", "/art/layers/rider-" + name + "-" + FILE[p] + ".webp"); else out.push(riderSrc(key, p)); });
   (inj || []).forEach(function (x) { if (hasWorn(x.id)) Object.keys(FILE).forEach(function (p) { if (R.poses[p]) out.push(wornFile(name, FILE[p], x.id)); }); });
+  Object.keys(FILE).forEach(function (p) { if (R.poses[p]) out = out.concat(roosterFiles(name, FILE[p], inj)); });
   return out;
 }

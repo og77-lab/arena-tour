@@ -29,14 +29,24 @@ var TURN = { knocked: { claw: 8 }, cheer: { wing: 24 } };
 var WORN = { back: "back", hamstring: "knee", elbow: "elbow" };
 export function wornFile(name, file, id) { return "/art/layers/hurt-" + WORN[id] + "-" + name + "-" + file + ".webp"; }
 export function hasWorn(id) { return !!WORN[id]; }
+/* the roosters whose dressings are painted too (a sample, one rooster so far; the others are still drawn here) */
+var PAINTED = { floral: 1 };
+export function roosterFiles(name, file, inj) {
+  if (!PAINTED[name]) return [];
+  var his = (inj || []).filter(function (x) { return INJ_BY_ID[x.id] && INJ_BY_ID[x.id].side === "r"; }), out = his.some(function (x) { return sevOf(x) === 3 && !x.j; });
+  return his.map(function (x) { return x.id; }).concat(out ? ["head"] : []).map(function (k) { return "/art/layers/hurt-" + k + "-" + name + "-" + file + ".webp"; });
+}
 
-/* props: art (the picture), name and file (her picture's own names), pose, side ("g" | "r"), inj (the injuries) */
+/* props: art (the picture), name and file (her picture's own names), pose, side ("g" | "r"), under (his: what goes below the saddle), inj (the injuries) */
 export default function Hurts(props) {
   var pose = props.pose || "idle", list = (props.inj || []).filter(function (x) { return INJ_BY_ID[x.id] && INJ_BY_ID[x.id].side === props.side; });
   if (!list.length) return null;
   var out = list.some(function (x) { return sevOf(x) === 3 && !x.j; });
   var box = { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", maxWidth: "none", display: "block", overflow: "visible", pointerEvents: "none", userSelect: "none" };
   if (props.side === "g") return (<React.Fragment>{list.map(function (x) { return (<img key={x.id} data-hurts="g" src={wornFile(props.name, props.file, x.id)} alt="" draggable={false} style={box} />); })}</React.Fragment>);
+  /* painted: the strapping round his body goes under the saddle, the rest over everything */
+  if (PAINTED[props.name]) return (<React.Fragment>{roosterFiles(props.name, props.file, props.inj).filter(function (f) { return (f.indexOf("hurt-wing-") > 0) === !!props.under; }).map(function (f) { return (<img key={f} data-hurts="r" src={f} alt="" draggable={false} style={box} />); })}</React.Fragment>);
+  if (props.under) return null;
   var sp = (SPOTS[props.art] || {})[pose], at = sp && [0, 1, 2].map(function (i) { return [sp[i * 2] * 1.25, sp[i * 2 + 1]]; });
   if (!at) return null;
   function bad(x) { return sevOf(x) >= 2 && !x.j; }
