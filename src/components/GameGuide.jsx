@@ -283,7 +283,7 @@ function body(id) {
     </>);
 
     case "fitness": return (<>
-      <P>You have <B>two fitness meters</B>, 0–100%: 👵 the granny's and 🐓 the rooster's. They're on Home (Condition), in the Get ready screen, in the match header and in the riders' tent (hers too).</P>
+      <P>You have <B>two fitness meters</B>, 0–100%: 👵 the granny's and 🐓 the rooster's. They're on Home (Condition), with any injury under the one who's carrying it, in the Get ready screen, in the match header and in the riders' tent (hers too).</P>
       <List items={[
         <span key="a"><B>Every match tires both of you:</B> −3.4% granny and −4% rooster for every set you ride, so a three-set match tires you more than a two-set one, and a long tournament more than a short one. A deep run leaves you tired in the later rounds — and so is the rider who got there with you.</span>,
         <span key="b"><B>A tired granny:</B> the gold zone gets narrower (up to −4% at 0) and misses score less (up to −10). The strike breakdown shows it as <B>Tired</B>.</span>,

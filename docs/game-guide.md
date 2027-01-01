@@ -316,7 +316,7 @@ After you pick a tournament you land on **Get ready**: a lance and a saddle, eac
 
 ## 11. Fitness & physio
 
-You have **two fitness meters**, 0–100%: 👵 the granny's and 🐓 the rooster's. They're on Home (Condition), in the Get ready screen, in the match header and in the riders' tent (hers too).
+You have **two fitness meters**, 0–100%: 👵 the granny's and 🐓 the rooster's. They're on Home (Condition), with any injury under the one who's carrying it, in the Get ready screen, in the match header and in the riders' tent (hers too).
 
 - **Every match tires both of you:** −3.4% granny and −4% rooster for every set you ride, so a three-set match tires you more than a two-set one, and a long tournament more than a short one. A deep run leaves you tired in the later rounds — and so is the rider who got there with you.
 - **A tired granny:** the gold zone gets narrower (up to −4% at 0) and misses score less (up to −10). The strike breakdown shows it as **Tired**.

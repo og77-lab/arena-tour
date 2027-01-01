@@ -8,7 +8,7 @@ import Icon, { IconTile } from "./Icons";
 import { LiveRider, ArenaPic } from "./introKit";
 import { Face, PLAYER_PALETTE, paletteFor, withKit } from "./Rider";
 import { arenaName } from "./artSprites";
-import { fitOf, fitColor, fitWord, laidUp, numbable, injuryName, injuryEffect, INJ_BY_ID } from "../engine/fitness";
+import { fitOf, fitColor, fitWord, laidUp, numbable, injuryName, sevOf, INJ_BY_ID } from "../engine/fitness";
 import { weekEvents, inFinals } from "../engine/events";
 import { sponsorTP, fansOf } from "../engine/fans";
 import { frontHeadline } from "./DailyCluck";
@@ -73,6 +73,21 @@ function SeasonStrip(props) {
   );
 }
 
+/* Under a meter in the Condition box: what that side is carrying, and how the soup or the corn turned out */
+function Hurt(props) {
+  var nb = props.P.numbed && INJ_BY_ID[props.P.numbed.id].side === props.side ? props.P.numbed : null, dose = props.side === "g" ? "soup" : "corn";
+  var list = (props.P.inj || []).filter(function (x) { return INJ_BY_ID[x.id] && INJ_BY_ID[x.id].side === props.side; });
+  if (!list.length && !nb) return null;
+  return (<span style={{ display: "flex", flexDirection: "column", gap: 5, margin: "5px 0 3px" }}>
+    {list.map(function (x) { return (
+      <span key={x.id} style={{ display: "block", padding: "6px 9px 7px", borderRadius: 10, background: "#fff", fontSize: 13, fontWeight: 700, lineHeight: 1.3, color: C.textSoft }}>
+        <span style={{ display: "block", fontSize: 14, fontWeight: 900, color: C.redInk }}>{injuryName(x)}</span>
+        {x.j ? "Numbed for this tournament" : sevOf(x) === 3 ? "No riding: " + (x.left === 1 ? "this tournament" : x.left + " tournaments") : x.left === 1 ? "This tournament only" : x.left + " tournaments left"}
+      </span>); })}
+    {nb && (<span style={{ fontSize: 13, fontWeight: 800, lineHeight: 1.3, color: nb.r === "out" ? C.redInk : C.greenInk }}>{"The " + dose + " wore off, " + (nb.r === "out" ? "and made it worse" : "and did no harm")}</span>)}
+  </span>);
+}
+
 /* A door: where it leads, and the one thing worth knowing behind it */
 function Door(props) {
   return (
@@ -98,7 +113,7 @@ export default function HomeTab(props) {
   var week = seasonDone ? [] : weekEvents(S), top = seasonDone ? 6 : isGS ? 5 : props.topTier;
   var here = week.filter(function (e) { return e.tier === top; })[0], arena = arenaName(top, here ? here.cond : "classic", here ? here.name : "");
 
-  var sick = laidUp(P), mates = P.roosterName || "Your rooster", inF = seasonDone && inFinals(S), numb = (P.inj || []).filter(function (x) { return x.j; })[0];
+  var sick = laidUp(P), mates = P.roosterName || "Your rooster", inF = seasonDone && inFinals(S);
 
   var hero;
   if (sick && (!seasonDone || pRank <= 16)) {
@@ -132,14 +147,13 @@ export default function HomeTab(props) {
         <SeasonStrip S={S} onClick={function () { go("season", "calendar"); }} />
       </motion.div>
 
-      {/* what's going on right now, one line at most: an injury first, then the off-season's news */}
-      {P.numbed ? (<Row onClick={function () { go("train", "condition"); }} icon={INJ_BY_ID[P.numbed.id].side === "g" ? "soup" : "corn"} tint={P.numbed.r === "out" ? "#fee2e2" : "#dcfce7"} bg={P.numbed.r === "out" ? "#fff1f2" : "#f0fdf4"} chev={P.numbed.r === "out" ? C.redInk : C.greenInk} title={(INJ_BY_ID[P.numbed.id].side === "g" ? "The soup wore off" : "The corn wore off") + (P.numbed.r === "out" ? ", and how" : "")} sub={P.numbed.r === "out" ? "Riding numb has made it worse. You're laid up." : "You got away with it. No extra damage done."} />) : inj > 0 ? (<Row onClick={function () { go("train", "condition"); }} icon="cross" tint="#fee2e2" bg="#fff1f2" chev={C.redInk} title={numb ? "Numbed for this tournament" : inj === 1 ? injuryName(P.inj[0]) : "You're carrying " + inj + " injuries"} sub={numb ? "You'll hardly feel it. The bill comes when it's over" : inj === 1 && !sick ? "In a match: " + injuryEffect(P.inj[0]) : "See what it costs you, and who can fix it"} />)
-        : offSeasonNews(S) ? (<Row onClick={function () { go("season", "tour"); }} icon="granny" tint="#dcfce7" bg="#f0fdf4" chev={C.greenInk} title="The off-season's news" sub={S.farewell.n + " retired, and " + S.farewell.n + " newcomers took their places"} />) : null}
+      {offSeasonNews(S) ? (<Row onClick={function () { go("season", "tour"); }} icon="granny" tint="#dcfce7" bg="#f0fdf4" chev={C.greenInk} title="The off-season's news" sub={S.farewell.n + " retired, and " + S.farewell.n + " newcomers took their places"} />) : null}
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-        <Door icon="battery" title="Condition" bg="linear-gradient(160deg,#f0fdf4,#d1fadf)" ink="#166534" onClick={function () { go("train", "condition"); }}>
-          <span style={Object.assign({}, LINE, { marginTop: 0, color: low < 55 ? C.redInk : C.greenInk })}>{fitWord(low)}{low < 35 ? ", injury risk" : ""}</span>
-          <Fit icon="granny" v={fit.g} /><Fit icon="rooster" v={fit.r} />
+        <Door icon="battery" title="Condition" bg={inj ? "linear-gradient(160deg,#fff1f2,#ffdada)" : "linear-gradient(160deg,#f0fdf4,#d1fadf)"} ink={inj ? "#9f1239" : "#166534"} onClick={function () { go("train", "condition"); }}>
+          <span style={Object.assign({}, LINE, { marginTop: 0, color: inj || low < 55 ? C.redInk : C.greenInk })}>{sick ? "Laid up" : inj ? "Injured, " + fitWord(low).toLowerCase() : fitWord(low) + (low < 35 ? ", injury risk" : "")}</span>
+          <Fit icon="granny" v={fit.g} /><Hurt P={P} side="g" />
+          <Fit icon="rooster" v={fit.r} /><Hurt P={P} side="r" />
         </Door>
         <Door icon="dumbbell" title="Training" bg="linear-gradient(160deg,#eef2ff,#d9e0ff)" ink="#3730a3" badge={props.ready || null} onClick={function () { go("train", "skills"); }}>
           <span style={Object.assign({}, BIG, { color: "#3730a3" })}>{tp.toLocaleString()}<span style={{ fontSize: 14 }}> points</span></span>
