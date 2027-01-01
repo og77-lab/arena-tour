@@ -223,7 +223,7 @@ export default function JoustStage(props) {
   var cheer = phase === "finale" ? (a.youWon ? "party" : "groan") : impact ? (a.youWon ? (a.big ? "big" : "cheer") : "groan") : (!a && v === "won") ? "party" : null;
 
   return (
-    <div ref={ref} style={{ position: "relative", height: H, margin: "2px -2px 0", overflow: "hidden", borderRadius: 14, background: "#bae6fd", boxShadow: "0 2px 0 rgba(63,42,29,0.10), 0 8px 20px rgba(63,42,29,0.14)" }}>
+    <div ref={ref} style={{ position: "relative", height: H, overflow: "hidden", background: "#bae6fd" }}>
      <style>{KEYFRAMES}</style>
      {/* the camera */}
      <div style={{ position: "absolute", inset: 0, transform: "scale(" + cam.z + ")", transformOrigin: camOrigin, transition: cam.t, willChange: "transform" }}>{/* its own GPU layer: zooming costs nothing to redraw */}
@@ -297,7 +297,7 @@ export default function JoustStage(props) {
           stays in view, the word */}
       {impact && (function () {
         var r1 = (32 + 16 * power) * Math.max(1, k * 0.9), r2 = r1 * 0.58, n = 13, star = [], lines = [], R = Math.max(W, H);
-        var cx = Math.max(r1, Math.min(W - r1, clashX)), cy = Math.max(r1 * 0.9, Math.min(H - r1, clashY - r1 * 0.95));
+        var cx = Math.max(r1, Math.min(W - r1, clashX)), cy = Math.max(r1 * 0.9, 116, Math.min(H - r1, clashY - r1 * 0.95)) /* clear of the score panel on a short stage */;
         for (var i = 0; i < n * 2; i++) { var ang = i / (n * 2) * Math.PI * 2 + (a.id % 7) * 0.2, rr = i % 2 ? r2 : r1 * (0.85 + ((i * 37) % 10) / 40); star.push((Math.cos(ang) * rr).toFixed(1) + "," + (Math.sin(ang) * rr).toFixed(1)); }
         for (var j = 0; j < 20; j++) { var an = j / 20 * Math.PI * 2 + 0.13; lines.push(<line key={j} x1={cx + Math.cos(an) * R * 0.16} y1={cy + Math.sin(an) * R * 0.16} x2={cx + Math.cos(an) * R} y2={cy + Math.sin(an) * R} stroke={j % 2 ? "#3f2a1d" : "#fff"} strokeWidth={j % 3 ? 2 : 3.5} strokeLinecap="round" />); }
         return (<div key={"pow-" + a.id} aria-hidden style={{ position: "absolute", inset: 0, zIndex: 9, pointerEvents: "none" }}>

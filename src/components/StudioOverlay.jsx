@@ -12,6 +12,7 @@ import { motion } from "framer-motion";
 import { REDUCED_MOTION } from "./fx";
 import { tickerItems } from "../engine/commentary";
 import { loadLine, playLine } from "../voice";
+import { BODY, HEAD } from "../ui/theme";
 
 var ART = "/art/studio/", SND = "/sounds/studio/";
 /* The room and the music under the voices: energetic before a match, neutral after it, and dressed up or down for a
@@ -70,8 +71,8 @@ function NewsStrip() {
   }, []);
   var run = items.join("   •   ") + "   •   ";
   return (
-    <div aria-hidden="true" style={{ display: "flex", alignItems: "stretch", background: "#fde68a", color: "#1c1917", fontSize: 12, fontWeight: 700, lineHeight: "22px", height: 22, overflow: "hidden" }}>
-      <span style={{ flex: "none", background: "#b91c1c", color: "#fff", padding: "0 8px", fontSize: 10, fontWeight: 900, letterSpacing: 1.5, position: "relative", zIndex: 1 }}>NEWS</span>
+    <div aria-hidden="true" style={{ display: "flex", alignItems: "stretch", background: "#fde68a", color: "#1c1917", fontSize: 13.5, fontWeight: 700, lineHeight: "26px", height: 26, overflow: "hidden" }}>
+      <span style={{ flex: "none", background: "#b91c1c", color: "#fff", padding: "0 8px", fontSize: 13, fontWeight: 900, letterSpacing: 0.5, position: "relative", zIndex: 1 }}>NEWS</span>
       <div style={{ flex: 1, overflow: "hidden", whiteSpace: "nowrap", paddingLeft: REDUCED_MOTION ? 8 : 0 }}>
         {REDUCED_MOTION ? items[n % items.length] : (
           <div style={{ display: "inline-block", whiteSpace: "pre", animation: "studioTicker " + Math.round(run.length * 0.13) + "s linear infinite" }}>{run + run}</div>
@@ -187,9 +188,9 @@ export default function StudioOverlay(props) {
     : { transform: "scale(1.42)", animation: REDUCED_MOTION ? "none" : (shot === "barry" ? "studioBarry" : "studioReggie") + " 8s linear forwards", transformOrigin: (shot === "barry" ? "100%" : "0%") + " 62%" };
 
   return (
-    <div style={{ position: "fixed", inset: 0, zIndex: 1000, background: "#070b14", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "12px", boxSizing: "border-box", touchAction: "manipulation", userSelect: "none", WebkitUserSelect: "none" }}>
+    <div style={{ position: "fixed", inset: 0, zIndex: 1000, fontFamily: BODY, background: props.phase === "post" ? "none" : "#070b14", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "12px", boxSizing: "border-box", touchAction: "manipulation", userSelect: "none", WebkitUserSelect: "none" }}>
       <style>{CSS}</style>
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: off ? 0 : 1 }} transition={{ duration: REDUCED_MOTION ? 0 : 0.24 }} style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: off ? 0 : 1 }} transition={{ duration: REDUCED_MOTION ? 0 : 0.24, delay: props.phase === "post" && !off && !REDUCED_MOTION ? 0.28 : 0 }} style={{ width: "100%", display: "flex", flexDirection: "column", alignItems: "center" }}>
       <div style={{ width: "100%", maxWidth: 760, borderRadius: 18, overflow: "hidden", boxShadow: "0 4px 24px rgba(0,0,0,0.5), 0 0 0 3px #78350f" }}>
         <div style={{ position: "relative", width: "100%", aspectRatio: CANVAS_W + "/" + CANVAS_H, background: "#000", overflow: "hidden" }}>
           {/* The picture: everything in here moves with the camera */}
@@ -205,22 +206,22 @@ export default function StudioOverlay(props) {
           </div>
           {!onAir && (
             <div style={{ position: "absolute", inset: 0, zIndex: 3, background: "rgba(7,11,20,0.82)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 6, color: "#fde68a", textAlign: "center" }}>
-              <div style={{ fontSize: 26, fontWeight: 900, letterSpacing: 6, animation: REDUCED_MOTION ? "none" : "studioBlink 1s steps(2) infinite" }}>STAND BY</div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: "#e2e8f0" }}>Waking the commentators</div>
+              <div style={{ fontFamily: HEAD, fontSize: 30, fontWeight: 700, letterSpacing: 3, animation: REDUCED_MOTION ? "none" : "studioBlink 1s steps(2) infinite" }}>STAND BY</div>
+              <div style={{ fontSize: 15, fontWeight: 700, color: "#e2e8f0" }}>Waking the commentators</div>
             </div>
           )}
           {onAir && (
-            <div style={{ position: "absolute", top: 8, left: 10, zIndex: 3, display: "inline-flex", alignItems: "center", gap: 5, background: "rgba(185,28,28,0.92)", color: "#fff", fontSize: 11, fontWeight: 900, letterSpacing: 2, padding: "3px 8px", borderRadius: 4 }}>
+            <div style={{ position: "absolute", top: 8, left: 10, zIndex: 3, display: "inline-flex", alignItems: "center", gap: 5, background: "rgba(185,28,28,0.92)", color: "#fff", fontSize: 13, fontWeight: 900, letterSpacing: 1, padding: "3px 8px", borderRadius: 4 }}>
               <span style={{ width: 7, height: 7, borderRadius: "50%", background: "#fff", animation: REDUCED_MOTION ? "none" : "studioBlink 1.4s steps(2) infinite" }} />LIVE
             </div>
           )}
           <button onClick={skip} aria-label="Skip the studio"
-            style={{ position: "absolute", top: 8, right: 8, zIndex: 4, padding: "8px 12px", borderRadius: 10, background: "rgba(0,0,0,0.6)", color: "#fde68a", border: "1px solid rgba(253,230,138,0.5)", fontSize: 11, fontWeight: 900, letterSpacing: 1, cursor: "pointer", textTransform: "uppercase" }}>Skip ⟩⟩</button>
+            style={{ position: "absolute", top: 8, right: 8, zIndex: 4, padding: "8px 12px", borderRadius: 10, background: "rgba(0,0,0,0.6)", color: "#fde68a", border: "1px solid rgba(253,230,138,0.5)", fontFamily: BODY, fontSize: 14, fontWeight: 800, cursor: "pointer" }}>Skip ⟩⟩</button>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 10, rowGap: 2, padding: "6px 10px", background: "#131b2e", color: "#fff" }}>
-          <span style={{ background: "#fde68a", color: "#1c1917", fontSize: 11, fontWeight: 900, letterSpacing: 1, padding: "2px 7px", borderRadius: 4, textTransform: "uppercase" }}>{(props.phase === "post" ? "Full time · " : "") + (m.round || "")}</span>
-          <span style={{ fontSize: 12, fontWeight: 700, color: "#cbd5e1" }}>{m.event}</span>
-          <span style={{ marginLeft: "auto", fontSize: 13, fontWeight: 900 }}>{m.you} <span style={{ color: "#fde68a" }}>{m.score || "v"}</span> {m.foe}</span>
+          <span style={{ background: "#fde68a", color: "#1c1917", fontSize: 13, fontWeight: 800, padding: "2px 8px", borderRadius: 6 }}>{(props.phase === "post" ? "Full time · " : "") + (m.round || "")}</span>
+          <span style={{ fontSize: 13.5, fontWeight: 700, color: "#cbd5e1" }}>{m.event}</span>
+          <span style={{ marginLeft: "auto", fontSize: 15, fontWeight: 800 }}>{m.you} <span style={{ color: "#fde68a" }}>{m.score || "v"}</span> {m.foe}</span>
         </div>
         <NewsStrip />
       </div>
@@ -228,7 +229,7 @@ export default function StudioOverlay(props) {
           there, so the picture doesn't jump. */}
       <div style={{ width: "100%", maxWidth: 760, marginTop: 10, padding: "12px 14px", background: "rgba(19,27,46,0.95)", color: "#fff", borderRadius: 10, border: "1px solid rgba(253,230,138,0.35)", boxSizing: "border-box", minHeight: 88 }}>
         {current && (<>
-          <div style={{ color: current.speaker === "barry" ? "#fde68a" : "#86efac", fontSize: 11, fontWeight: 900, letterSpacing: 2, textTransform: "uppercase", marginBottom: 4 }}>
+          <div style={{ color: current.speaker === "barry" ? "#fde68a" : "#86efac", fontFamily: HEAD, fontSize: 15, fontWeight: 600, marginBottom: 3 }}>
             {current.speaker === "barry" ? "Sir Barry" : "Reggie"}
           </div>
           <div style={{ fontSize: 16, lineHeight: 1.4, fontWeight: 600 }}>{current.text}</div>

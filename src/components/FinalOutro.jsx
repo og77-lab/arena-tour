@@ -1,17 +1,22 @@
-/* ═══ FinalOutro ═══ The end of a final gets its own moment before the usual result card.
+/* ═══ FinalOutro ═══ The end of a final, on one stage from the trophy to the way out.
    Won: golden rain and fireworks, the trophy lifted overhead, CHAMPION in lights, the title and prize counted up.
-   Lost: the lights dim, the silver medal, and a nod across the lane as she lifts the trophy. About seven seconds. */
+   Lost: the lights dim, the silver medal, and a nod across the lane as she lifts the trophy.
+   Then the sets and the story come up underneath, with the button; a tap brings them up at once. */
 
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
+import { button2, money, BODY } from "../ui/theme";
+import { NIGHT } from "./introKit";
+import { EndGround } from "./EndStage";
+import { SetChips } from "./MatchOutro";
 import { Rider } from "./Rider";
-import { Sparks, CountUp, REDUCED_MOTION, vibrate } from "./fx";
+import { Sparks, CountUp, REDUCED_MOTION, TOUCH, vibrate } from "./fx";
 import { playVictoryBig, playTitle, playCrowdRoar, playDefeatBig, playClang } from "../sounds";
 
 var DISPLAY = "'Fredoka', 'Nunito', sans-serif";
 
-const { useEffect, useRef, useMemo } = React;
+const { useState, useEffect, useRef, useMemo } = React;
 
 function GoldRain() {
   var bits = useMemo(function () {
@@ -27,7 +32,9 @@ function GoldRain() {
 
 export default function FinalOutro(props) {
   var won = props.won;
-  var doneRef = useRef(props.onDone); doneRef.current = props.onDone;
+  var _up = useState(false), up = _up[0], setUp = _up[1], isUp = useRef(false);
+  /* the sets, the story and the button */
+  function reveal() { if (isUp.current) return; isUp.current = true; setUp(true); setTimeout(props.onReady, 350); }
   useEffect(function () {
     var ts = [];
     if (won) {
@@ -36,13 +43,14 @@ export default function FinalOutro(props) {
     } else {
       playDefeatBig(); ts.push(setTimeout(playCrowdRoar, 1800));
     }
-    ts.push(setTimeout(function () { doneRef.current(); }, won ? 7200 : 6200));
+    ts.push(setTimeout(reveal, REDUCED_MOTION ? 600 : won ? 4300 : 3400));
     return function () { ts.forEach(clearTimeout); };
   }, []);
 
   return createPortal(
-    <div onClick={function () { doneRef.current(); }} style={{ position: "fixed", inset: 0, zIndex: 1001, overflow: "hidden", cursor: "pointer", textAlign: "center", color: "#fef3c7", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
-      background: won ? "radial-gradient(circle at 50% 40%,#78350f 0%,#1c1917 70%)" : "radial-gradient(circle at 50% 40%,#334155 0%,#0f172a 75%)" }}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: REDUCED_MOTION ? 0 : 0.35 }} onClick={reveal}
+      style={{ position: "fixed", inset: 0, zIndex: 1001, overflow: "hidden", textAlign: "center", color: "#fef3c7", fontFamily: BODY, background: NIGHT, userSelect: "none", WebkitUserSelect: "none" }}>
+      <EndGround arena={props.arena} tier={props.tier} crowd={props.crowd} mood={won ? "title" : "silver"} cheer={won ? "party" : "cheer"} />
       {won && <GoldRain />}
       {won && (<>
         <div style={{ position: "absolute", left: "22%", top: "16%" }}><Sparks count={30} spread={200} delay={0.4} colors={["#fbbf24", "#ffffff", "#f472b6"]} zIndex={2} /></div>
@@ -50,11 +58,11 @@ export default function FinalOutro(props) {
         <div style={{ position: "absolute", left: "50%", top: "22%" }}><Sparks count={36} spread={260} delay={1.9} colors={["#fbbf24", "#fde68a", "#22c55e"]} zIndex={2} /></div>
       </>)}
       <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "0 16px" }}>
-        <motion.div initial={{ opacity: 0, letterSpacing: "14px" }} animate={{ opacity: 1, letterSpacing: "5px" }} transition={{ delay: 0.2, duration: 1 }}
-          style={{ fontSize: 13, fontWeight: 900, textTransform: "uppercase", color: won ? "#fde68a" : "#cbd5e1" }}>{props.tierName} · {won ? "Champion" : "Runner-up"}</motion.div>
+        <motion.div initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 0.6 }}
+          style={{ fontFamily: DISPLAY, fontSize: 20, fontWeight: 600, textShadow: "0 1px 5px rgba(0,0,0,0.8)", color: won ? "#fde68a" : "#cbd5e1" }}>{props.tierName}</motion.div>
 
         {/* The rider (and the trophy or the silver medal) */}
-        <div style={{ position: "relative", marginTop: 10, height: 220, width: 260 }}>
+        <div style={{ position: "relative", marginTop: won ? 34 : 10, height: 200, width: 260, flexShrink: 0 }}>
           {won ? (
             <>
               <motion.div initial={{ y: 40, scale: 0.9 }} animate={{ y: 0, scale: 1 }} transition={{ delay: 0.3, type: "spring", stiffness: 200, damping: 14 }}
@@ -84,13 +92,22 @@ export default function FinalOutro(props) {
           {won ? "CHAMPION!" : "SO CLOSE."}
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: won ? 2.8 : 2.2 }}
-          style={{ marginTop: 10, fontSize: 15, fontWeight: 800, color: won ? "#fde68a" : "#cbd5e1" }}>
-          {won ? (props.pts ? (<span>+<CountUp to={props.pts} duration={1200} /> points · {props.money >= 1000000 ? "$" + (props.money / 1000000).toFixed(1) + "M" : props.money >= 1000 ? "$" + Math.round(props.money / 1000) + "K" : "$" + (props.money || 0)}</span>) : "Champion of the world!")
+          style={{ marginTop: 10, fontSize: 17, lineHeight: 1.35, fontWeight: 800, maxWidth: 360, textShadow: "0 1px 5px rgba(0,0,0,0.8)", color: won ? "#fde68a" : "#e2e8f0" }}>
+          {won ? (props.pts ? (<span>+<CountUp to={props.pts} duration={1200} /> points · {money(props.money)}</span>) : "Champion of the world!")
             : (props.foeName ? props.foeName + " lifts the trophy. Silver is yours — and next time…" : "Silver is yours — and next time…")}
         </motion.div>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.7 }} transition={{ delay: 3.6 }} style={{ position: "absolute", bottom: "calc(env(safe-area-inset-bottom) + 18px)", left: 0, right: 0, fontSize: 11, fontWeight: 800, letterSpacing: 2 }}>TAP TO CONTINUE</motion.div>
+
+        {/* its room is kept from the start, so the trophy doesn't jump when it comes up */}
+        <motion.div initial={false} animate={up ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }} transition={{ duration: REDUCED_MOTION ? 0 : 0.45, ease: "easeOut" }} style={{ marginTop: 16, pointerEvents: up ? "auto" : "none", color: "#fff" }}>
+          <div style={{ fontFamily: DISPLAY, fontSize: 30, fontWeight: 700, lineHeight: 1.1 }}>{props.setsWon}<span style={{ opacity: 0.55, margin: "0 10px", fontSize: 22 }}>–</span>{props.setsLost}</div>
+          <div style={{ fontSize: 15, fontWeight: 700, margin: "3px 0 10px", textShadow: "0 1px 4px rgba(0,0,0,0.8)" }}>sets against {props.foeName} · average {Math.round(props.pa)}–{Math.round(props.oa)}</div>
+          <div style={{ display: "flex", justifyContent: "center" }}><SetChips sets={props.sets} delay={0} /></div>
+          {props.story && (<div style={{ fontSize: 16, fontStyle: "italic", margin: "12px auto 0", maxWidth: 320, lineHeight: 1.4 }}>{props.story}</div>)}
+          <button onClick={function (e) { e.stopPropagation(); props.onContinue(); }} disabled={!up} style={button2(won ? "gold" : "ghost", { fontSize: 18, padding: "14px 34px", marginTop: 14 })}>{won ? "🏆 Take it home" : "Continue →"}</button>
+          {!TOUCH && (<div style={{ fontSize: 13, fontWeight: 700, color: "rgba(255,255,255,0.8)", marginTop: 9 }}>or press Space</div>)}
+        </motion.div>
       </div>
-    </div>,
+    </motion.div>,
     document.body
   );
 }

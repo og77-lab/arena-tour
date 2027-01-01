@@ -1,10 +1,11 @@
 /* ═══ PowerBar ═══ Arena combat: VS intro → best-of-N sets (3 strikes each, higher average wins the set) → outro */
 
 import * as React from "react";
-import { motion } from "framer-motion";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { playStrike, playClash, playBeep, playHeartbeat, playGallop, playCluck, playClang, playImpact } from "../sounds";
 import { STRIKES_PER_SET } from "../models/constants";
-import { CountUp, vibrate, REDUCED_MOTION } from "./fx";
+import { CountUp, vibrate, REDUCED_MOTION, TOUCH } from "./fx";
 import MatchIntro from "./MatchIntro";
 import MatchOutro from "./MatchOutro";
 import SetBreak from "./SetBreak";
@@ -21,6 +22,9 @@ import { fatigueFx } from "../engine/fitness";
 import { riderBar, speedAt, landScore, npcMiss, dayForm, nerves, abilityRating, gapEdge, goldBase, handsSample, CTR } from "../engine/joust";
 import { enterMatch, leaveMatch, startBattle, stopBattle } from "../music";
 import StudioOverlay from "./StudioOverlay";
+import { NIGHT } from "./introKit";
+import { dip } from "./EndStage";
+import { BODY, HEAD, C, SHADOW } from "../ui/theme";
 import { buildPreMatch, buildPostMatch, decideStudioShow } from "../engine/commentary";
 import { roosterName, trait } from "../models/persona";
 
@@ -29,6 +33,8 @@ const { useState, useEffect, useRef } = React;
 function orbColor(v) { return v >= 85 ? "#22c55e" : v >= 70 ? "#eab308" : v >= 55 ? "#f97316" : "#ef4444"; }
 /* Lighter variants for text on the dark reveal overlay */
 function orbColorOnDark(v) { return v >= 85 ? "#4ade80" : v >= 70 ? "#facc15" : v >= 55 ? "#fb923c" : "#f87171"; }
+/* Height of the score under the lane. Fixed, and the strike bar sits right below it: nothing here may move the button */
+var INFO_H = 161;
 var INK_GOLD = "#92400e", INK_RED = "#b91c1c";
 /* The label follows where the lance LANDED (0–100), not the bonuses: PERFECT is a true bullseye */
 function strikeLabel(v) { return v >= 99 ? "PERFECT!" : v >= 85 ? "GOLD!" : v >= 66 ? "CLOSE" : "MISS"; }
@@ -44,34 +50,23 @@ function matchResult(sets, need) {
   return { w: w >= need, setsWon: w, setsLost: l, sets: sets, pa: avg(all.my), oa: avg(all.op), myStrikes: all.my };
 }
 
-/* Nameplate under the joust lane: who, and this set's strike orbs. Module-level so its animations don't restart on every render. */
+/* One side of the score under the lane: who, and this set's strikes, each in the colour of its score. The better one of each
+   pair has the solid tile. Module-level so its animations don't restart on every render. */
 function Fighter(props) {
-  var isYou = props.isYou, strikes = props.strikes, other = props.other;
-  var verdict = props.verdict; /* "won" | "lost" | null */
-  var color = isYou ? INK_GOLD : "#334155";
+  var isYou = props.isYou, from = Math.max(0, props.strikes.length - 5); /* a long tie-break shows its last five */
+  var strikes = props.strikes.slice(from), other = props.other.slice(from), n = Math.max(3, strikes.length);
+  var w = n <= 3 ? 36 : n === 4 ? 29 : 23;
   return (
-    <div style={{ flex: 1, textAlign: "center", position: "relative", minWidth: 0 }}>
-      <div style={{ fontSize: 10, color: color, fontWeight: 900, letterSpacing: 1.2, textTransform: "uppercase", lineHeight: "13px", height: 13 }}>
-        {verdict === "won" ? "👑 " : verdict === "lost" ? "💫 " : ""}{isYou ? "YOU" : "FOE"}
+    <div style={{ flex: 1, minWidth: 0, textAlign: "center" }}>
+      <div style={{ fontFamily: HEAD, fontSize: 17, fontWeight: 600, color: C.text, lineHeight: "22px", height: 22, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+        {props.verdict === "won" ? "👑 " : props.verdict === "lost" ? "💫 " : ""}{props.name}
       </div>
-      <div style={{ fontSize: 13, color: "#0f172a", fontWeight: 800, lineHeight: "18px", height: 18, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", padding: "0 2px" }}>
-        {!isYou && props.emoji ? props.emoji + " " : ""}{props.name}
-      </div>
-      <div style={{ display: "flex", justifyContent: "center", gap: 4, marginTop: 4 }}>
-        {Array.from({ length: Math.max(3, strikes.length) }).map(function (_, i) {
-          var v = strikes[i], filled = v != null;
-          var won = filled && v > other[i];
-          var c = filled ? orbColor(v) : "#e5e7eb";
+      <div style={{ display: "flex", justifyContent: "center", gap: 4, marginTop: 6 }}>
+        {Array.from({ length: n }).map(function (_, i) {
+          var v = strikes[i], filled = v != null, won = filled && v > other[i], c = filled ? orbColor(v) : "#efe3c4";
           return (
-            <div key={i} style={{
-              width: strikes.length > 3 ? 18 : 22, height: strikes.length > 3 ? 18 : 22, borderRadius: "50%",
-              background: filled ? "radial-gradient(circle at 30% 30%,#fff," + c + " 80%)" : "#f1f5f9",
-              border: "2px solid " + c,
-              boxShadow: won ? "0 0 8px " + c : "none",
-              animation: filled ? "orbPop 0.5s ease" : "none",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: filled && v >= 100 ? 8.5 : 10, fontWeight: 900, letterSpacing: filled && v >= 100 ? -0.4 : 0, color: filled ? "#0f172a" : "#cbd5e1"
-            }}>
+            <div key={from + i} style={{ width: w, height: 34, boxSizing: "border-box", borderRadius: 10, border: (filled ? "2px solid " : "2px dashed ") + c, background: won ? c : filled ? c + "26" : "#fffdf6",
+              animation: filled ? "orbPop 0.5s ease" : "none", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: HEAD, fontWeight: 600, fontSize: n <= 3 ? 16 : n === 4 ? 14 : 13, letterSpacing: v >= 100 && n > 3 ? -0.6 : 0, color: C.text }}>
               {filled ? Math.round(v) : ""}
             </div>
           );
@@ -81,26 +76,22 @@ function Fighter(props) {
   );
 }
 
-/* Tug-of-war bar for the current set: average point gap. Positive = you lead; its sign after strike 3 decides the set. */
-function Momentum(props) {
-  var n = props.my.length;
-  if (n === 0) return (<div style={{ height: 30 }} />);
-  var sm = 0, so = 0; for (var i = 0; i < n; i++) { sm += props.my[i]; so += props.op[i]; }
-  var a = Math.round(sm / n) - Math.round(so / n); /* the same rounded averages that decide the set */
-  var frac = Math.min(1, Math.abs(a) / 20);
-  var ahead = a >= 0;
-  var label = a === 0 ? "SET: DEAD EVEN" : ahead ? "SET: YOU LEAD +" + Math.round(a) : "SET: TRAILING " + Math.round(a);
+/* Tug-of-war for the current set, and the one line that matters now: what decides the set, who is ahead, or (on its last
+   strike) what you need. The bar and the line use the same rounded averages that decide the set. */
+function SetRace(props) {
+  var n = props.my.length, a = Math.round(avg(props.my)), b = Math.round(avg(props.op)), gap = a - b, ahead = gap >= 0;
+  var frac = n ? Math.min(1, Math.abs(gap) / 20) : 0;
   return (
-    <div style={{ maxWidth: 260, margin: "0 auto", height: 30 }}>
-      <div style={{ position: "relative", height: 8, borderRadius: 4, background: "rgba(15,23,42,0.08)", overflow: "hidden" }}>
-        <motion.div
-          initial={false}
-          animate={{ width: (frac * 50) + "%", left: ahead ? (50 - frac * 50) + "%" : "50%" }}
-          transition={{ type: "spring", stiffness: 180, damping: 20 }}
-          style={{ position: "absolute", top: 0, bottom: 0, background: ahead ? "linear-gradient(90deg,#facc15,#f59e0b)" : "linear-gradient(90deg,#ef4444,#f87171)", borderRadius: 4 }} />
-        <div style={{ position: "absolute", top: -2, bottom: -2, left: "calc(50% - 1px)", width: 2, background: "#0f172a", opacity: 0.35 }} />
+    <div style={{ marginTop: 15 }}>
+      <div aria-hidden style={{ position: "relative", height: 10, borderRadius: 5, background: "#f3ead2", overflow: "hidden" }}>
+        <motion.div initial={false} animate={{ width: (frac * 50) + "%", left: ahead ? (50 - frac * 50) + "%" : "50%" }} transition={{ type: "spring", stiffness: 180, damping: 20 }}
+          style={{ position: "absolute", top: 0, bottom: 0, background: ahead ? "linear-gradient(90deg,#facc15,#f59e0b)" : "linear-gradient(90deg,#ef4444,#f87171)" }} />
+        <div style={{ position: "absolute", top: 0, bottom: 0, left: "calc(50% - 1px)", width: 2, background: C.ink, opacity: 0.4 }} />
       </div>
-      <div style={{ fontSize: 10, fontWeight: 900, letterSpacing: 1.5, marginTop: 4, color: ahead ? INK_GOLD : INK_RED }}>{label}</div>
+      {/* Fixed-height slot: the STRIKE button must never move mid-match */}
+      <div style={{ height: 22, marginTop: 9, fontSize: 15, fontWeight: 800, lineHeight: "22px", textAlign: "center", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", color: props.target ? props.col : n === 0 || gap === 0 ? C.textSoft : ahead ? INK_GOLD : INK_RED }}>
+        {props.target || (n === 0 ? "Best average of three strikes takes the set" : "Set average " + a + "–" + b + (gap === 0 ? " · dead even" : n >= STRIKES_PER_SET ? (ahead ? " · your set" : " · her set") : ahead ? " · you lead" : " · she leads"))}
+      </div>
     </div>
   );
 }
@@ -112,32 +103,32 @@ function StrikeReveal(props) {
   return (
     <motion.div
       initial={{ opacity: 0, y: -8 }} animate={{ opacity: r.leaving ? 0 : 1, y: 0 }} transition={{ duration: 0.15 }}
-      style={{ position: "absolute", top: 4, left: "50%", marginLeft: -125, width: 250, zIndex: 30, borderRadius: 12, background: "rgba(15,23,42,0.9)", boxShadow: "0 6px 18px rgba(0,0,0,0.3)", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 12px", boxSizing: "border-box", pointerEvents: "none" }}>
+      style={{ position: "absolute", top: 8, left: "50%", marginLeft: -145, width: 290, zIndex: 30, borderRadius: 12, background: "rgba(15,23,42,0.9)", boxShadow: "0 6px 18px rgba(0,0,0,0.3)", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "5px 14px", boxSizing: "border-box", pointerEvents: "none" }}>
       <motion.div animate={r.stamped ? (r.youWon ? { scale: 1.2 } : { scale: 0.85, opacity: 0.5 }) : { scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }}
-        style={{ fontFamily: "'Fredoka', 'Nunito', sans-serif", fontSize: 34, fontWeight: 700, color: "#facc15", textShadow: "0 0 14px rgba(250,204,21,0.6)", animation: r.stamped && r.youWon && r.you >= 85 ? "scoreGlow 0.9s ease-in-out 2" : "none", width: 56, textAlign: "left", lineHeight: 1.05 }}>
+        style={{ fontFamily: HEAD, fontSize: 34, fontWeight: 700, color: "#facc15", textShadow: "0 0 14px rgba(250,204,21,0.6)", animation: r.stamped && r.youWon && r.you >= 85 ? "scoreGlow 0.9s ease-in-out 2" : "none", width: 56, textAlign: "left", lineHeight: 1.05 }}>
         <CountUp to={r.you} duration={360} tick={true} />
       </motion.div>
       <div style={{ textAlign: "center", flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 9, color: "#cbd5e1", letterSpacing: 1.2, fontWeight: 900, whiteSpace: "nowrap" }}>SET {r.set} · STRIKE {r.strike}</div>
+        <div style={{ fontSize: 13, color: "#cbd5e1", fontWeight: 800, whiteSpace: "nowrap" }}>Set {r.set} · strike {r.strike}</div>
         <div style={{ height: 22, display: "flex", alignItems: "center", justifyContent: "center" }}>
           {r.stamped ? (
             <motion.div initial={{ scale: 2.4, opacity: 0, rotate: -14 }} animate={{ scale: 1, opacity: 1, rotate: -5 }} transition={{ type: "spring", stiffness: 520, damping: 16 }}
-              style={{ padding: "0 8px", border: "2px solid " + (r.tie ? "#e2e8f0" : r.youWon ? "#facc15" : "#f87171"), color: r.tie ? "#e2e8f0" : r.youWon ? "#facc15" : "#f87171", fontSize: 15, fontWeight: 900, letterSpacing: 1.5, borderRadius: 5, lineHeight: "18px" }}>
+              style={{ padding: "0 8px", border: "2px solid " + (r.tie ? "#e2e8f0" : r.youWon ? "#facc15" : "#f87171"), color: r.tie ? "#e2e8f0" : r.youWon ? "#facc15" : "#f87171", fontFamily: HEAD, fontSize: 17, fontWeight: 600, letterSpacing: 1, borderRadius: 6, lineHeight: "19px" }}>
               {r.tie ? "TIE" : gap >= 0 ? "+" + gap : "−" + Math.abs(gap)}
             </motion.div>
           ) : (
-            <span style={{ fontSize: 11, fontWeight: 900, letterSpacing: 2, color: orbColorOnDark(r.you) }}>{r.label}</span>
+            <span style={{ fontFamily: HEAD, fontSize: 17, fontWeight: 600, letterSpacing: 1, color: orbColorOnDark(r.you) }}>{r.label}</span>
           )}
         </div>
       </div>
       <motion.div animate={r.stamped ? (r.youWon ? { scale: 0.85, opacity: 0.5 } : { scale: 1.2 }) : { scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }}
-        style={{ fontFamily: "'Fredoka', 'Nunito', sans-serif", fontSize: 34, fontWeight: 700, color: "#f87171", textShadow: "0 0 14px rgba(239,68,68,0.5)", width: 56, textAlign: "right", lineHeight: 1.05 }}>
+        style={{ fontFamily: HEAD, fontSize: 34, fontWeight: 700, color: "#f87171", textShadow: "0 0 14px rgba(239,68,68,0.5)", width: 56, textAlign: "right", lineHeight: 1.05 }}>
         <CountUp to={r.opp} duration={360} />
       </motion.div>
       {/* Where your score came from: the landing spot, then Aim (extra points) on top */}
       {r.why && (
         <div style={{ position: "absolute", left: 0, right: 0, top: "100%", marginTop: 3, display: "flex", justifyContent: "center" }}>
-          <span style={{ fontSize: 10.5, fontWeight: 800, color: "#e2e8f0", background: "rgba(15,23,42,0.88)", borderRadius: 8, padding: "2px 8px", whiteSpace: "nowrap" }}>
+          <span style={{ fontSize: 13, fontWeight: 800, color: "#e2e8f0", background: "rgba(15,23,42,0.9)", borderRadius: 9, padding: "3px 10px", whiteSpace: "nowrap" }}>
             <span style={{ color: r.why.kind === "Gold" ? "#facc15" : r.why.kind === "Floor" ? "#c4b5fd" : "#fb923c" }}>
               {r.why.kind === "Gold" ? "In the gold" : r.why.kind === "Floor" ? "Floor (Stubbornness)" : "Outside the gold"} {r.why.base}
             </span>
@@ -152,24 +143,22 @@ function StrikeReveal(props) {
   );
 }
 
-/* Big in-arena "SET 2" card shown for a beat before the cursor starts */
+/* Big "Set 2" over the lane for a beat before the marker starts. Dark from its first frame: the set break fades off it. */
 function SetIntroCard(props) {
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-      style={{ position: "absolute", inset: 0, zIndex: 30, borderRadius: 12, background: "radial-gradient(ellipse at center,rgba(15,23,42,0.85),rgba(15,23,42,0.6))", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", pointerEvents: "none" }}>
-      <motion.div initial={{ scale: 2.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 480, damping: 18 }}
-        style={{ fontSize: 44, fontWeight: 900, fontStyle: "italic", color: "#fff", letterSpacing: 3, textShadow: "0 4px 0 #92400e, 0 0 24px rgba(250,204,21,0.8)" }}>
-        SET {props.setNum}
-      </motion.div>
+    <motion.div exit={{ opacity: 0 }} transition={{ duration: REDUCED_MOTION ? 0 : 0.2 }}
+      style={{ position: "absolute", inset: 0, zIndex: 30, background: "radial-gradient(ellipse at center,rgba(7,11,20,0.82),rgba(7,11,20,0.6))", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", pointerEvents: "none", fontFamily: HEAD, fontWeight: 700 }}>
+      <motion.div initial={{ scale: 2, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 480, damping: 20, delay: 0.1 }}
+        style={{ fontSize: 58, lineHeight: 1, color: "#fff", textShadow: "0 4px 0 #92400e, 0 0 24px rgba(250,204,21,0.8)" }}>Set {props.setNum}</motion.div>
       {props.tag && (
-        <motion.div initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }}
-          style={{ marginTop: 4, fontSize: 14, fontWeight: 900, letterSpacing: 3, color: props.tagColor, textShadow: "0 0 12px " + props.tagColor }}>
-          {props.tag}
-        </motion.div>
+        <motion.div initial={{ y: 10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25 }} style={{ marginTop: 8, fontSize: 21, fontWeight: 600, color: props.tagColor }}>{props.tag}</motion.div>
       )}
     </motion.div>
   );
 }
+
+/* A label on the picture */
+var CHIP = { display: "inline-flex", alignItems: "center", gap: 6, background: "rgba(28,25,23,0.86)", color: "#fff", fontSize: 13.5, fontWeight: 800, lineHeight: "18px", padding: "4px 11px", borderRadius: 999, whiteSpace: "nowrap" };
 
 export default function PowerBar(props) {
   var bestOf = props.bestOf || 3;
@@ -204,7 +193,6 @@ export default function PowerBar(props) {
   var _res = useState(initRes), res = _res[0], setRes = _res[1];
   var _fx = useState(null), fx = _fx[0], setFx = _fx[1];
   var _tieAlert = useState(null), tieAlert = _tieAlert[0], setTieAlert = _tieAlert[1];
-  var _finalOut = useState(false), finalOutDone = _finalOut[0], setFinalOutDone = _finalOut[1];
   var _reveal = useState(null), reveal = _reveal[0], setReveal = _reveal[1];
   var _joust = useState(null), joust = _joust[0], setJoust = _joust[1];
   var _cont = useState(0), cont = _cont[0], setCont = _cont[1];
@@ -406,10 +394,12 @@ export default function PowerBar(props) {
     setTimeout(function () { posRef.current = 0; dir.current = 1; busy.current = false; setIntroLock.current = false; setPh("go"); }, 1100);
   }
 
+  /* Only from an ending that is up with its button showing (Space also skips the commentators, and must not skip the result) */
+  var endReady = useRef(false);
   function finish() {
-    if (!res || finished.current || Date.now() - doneAt.current < 1200) return;
+    if (!res || finished.current || !endReady.current || Date.now() - doneAt.current < 1200) return;
     finished.current = true;
-    props.onDone(res.w, res.pa, res.oa, res.setsWon + "-" + res.setsLost, res.sets.map(function (s) { return s.won ? "W" : "L"; }).join(""), { gold: goldRef.current.total, flawless: goldRef.current.flawless, hands: handsRef.current.slice(), sets: res.sets.map(function (s) { return [Math.round(avg(s.my)), Math.round(avg(s.op))]; }) });
+    dip(function () { props.onDone(res.w, res.pa, res.oa, res.setsWon + "-" + res.setsLost, res.sets.map(function (s) { return s.won ? "W" : "L"; }).join(""), { gold: goldRef.current.total, flawless: goldRef.current.flawless, hands: handsRef.current.slice(), sets: res.sets.map(function (s) { return [Math.round(avg(s.my)), Math.round(avg(s.op))]; }) }); });
   }
 
   /* Space / Enter drives every phase */
@@ -476,9 +466,9 @@ export default function PowerBar(props) {
   }
 
   var setTag = null, setTagColor = "#fde68a";
-  if (deciding) { setTag = "DECIDING SET"; setTagColor = "#f87171"; }
-  else if (setsWon === need - 1) { setTag = "SET FOR THE MATCH"; setTagColor = "#facc15"; }
-  else if (setsLost === need - 1) { setTag = "ON THE BRINK"; setTagColor = "#f87171"; }
+  if (deciding) { setTag = "Deciding set"; setTagColor = "#f87171"; }
+  else if (setsWon === need - 1) { setTag = "Set for the match"; setTagColor = "#facc15"; }
+  else if (setsLost === need - 1) { setTag = "On the brink"; setTagColor = "#f87171"; }
 
   /* First joust: the coach talks you through the first set (shown over the arena, so nothing moves) */
   var coachText = null;
@@ -512,6 +502,11 @@ export default function PowerBar(props) {
   var showPostStudio = studioPlan.post && ph === "done" && res && !postStudioDone;
   if (ph === "studio" && !preShow.current) preShow.current = buildPreMatch(boothCtx());
   if (showPostStudio && !postShow.current) postShow.current = buildPostMatch(Object.assign(boothCtx(), { over: !!props.isFinal || (!res.w && props.eliminated !== false) }), res, studioPlan.short);
+  var ground = arenaName(props.tier, props.cond, props.eventName || props.tierName);
+  /* once the last set is in, the chip gives the result instead of a set that will never be ridden */
+  var over = setsWon >= need || setsLost >= need;
+  var status = banner ? banner.tag : over ? (setsWon >= need ? "Match won" : "Match lost") : (deciding ? "Deciding set" : "Set " + setNum) + " · strike " + Math.min(cnt + 1, STRIKES_PER_SET) + " of " + STRIKES_PER_SET;
+  var aside = over ? null : banner ? (roar && ph === "go" ? "📣 Crowd roars" : null) : myNerves ? "😰 Your nerves −" + myNerves + "%" : herNerves ? "😰 Her nerves −" + herNerves + "%" : null;
   var boothMatch = { event: props.tierName, round: props.roundLabel, you: props.playerName, foe: props.oppName };
 
   return (
@@ -529,69 +524,63 @@ export default function PowerBar(props) {
           foe={{ name: oppName, emoji: oppEmoji, sub: props.foeSub, palette: foePal }}
           roundLabel={props.roundLabel} tierName={props.tierName} tierColor={tierColor}
           bestOf={bestOf} resumeSet={sets.length > 0 || myH.length > 0 ? setNum : null} scout={props.scout} isFinal={!!props.isFinal} isSlam={props.tier >= 5} isMasters={props.tier === 4} tier={props.tier} road={props.road} oppId={props.oppId} oppRank={props.oppRank}
-          rooster={props.playerRooster} crowd={props.crowd} arena={arenaName(props.tier, props.cond, props.eventName || props.tierName)}
+          rooster={props.playerRooster} crowd={props.crowd} arena={ground}
           onDone={function () { setPh(sets.length > 0 && myH.length === 0 ? "setintro" : "go"); if (sets.length > 0 && myH.length === 0) setTimeout(function () { setPh("go"); }, 1100); }} />
       )}
-      {ph === "setbreak" && lastSet && (
-        <SetBreak set={lastSet} setNum={sets.length} need={need} setsWon={setsWon} setsLost={setsLost}
-          youName={youName} foeName={oppName} eliminated={props.eliminated !== false}
-          continueSignal={cont} onContinue={startNextSet} />
-      )}
-      {isDone && props.isFinal && !finalOutDone && !showPostStudio && (
-        <FinalOutro won={res.w} tierName={props.tierName} youPalette={youPal} foePalette={foePal} foeName={oppName}
-          pts={props.titleStakes ? props.titleStakes.pts : null} money={props.titleStakes ? props.titleStakes.money : null} onDone={function () { setFinalOutDone(true); }} />
-      )}
-      {isDone && (!props.isFinal || finalOutDone) && !showPostStudio && (
+      <AnimatePresence>
+        {ph === "setbreak" && lastSet && (
+          <SetBreak key={"break-" + sets.length} set={lastSet} setNum={sets.length} need={need} setsWon={setsWon} setsLost={setsLost}
+            youName={youName} foeName={oppName} eliminated={props.eliminated !== false} arena={ground} tier={props.tier} crowd={props.crowd}
+            continueSignal={cont} onContinue={startNextSet} />
+        )}
+      </AnimatePresence>
+      {/* The match is over: the board goes dark and stays dark under everything that follows, so it can't flash between them */}
+      {isDone && createPortal(<motion.div aria-hidden initial={{ opacity: initRes ? 1 : 0 }} animate={{ opacity: 1 }} transition={{ duration: REDUCED_MOTION ? 0 : 0.3 }} style={{ position: "fixed", inset: 0, zIndex: 999, background: NIGHT }} />, document.body)}
+      {isDone && !showPostStudio && (props.isFinal ? (
+        <FinalOutro won={res.w} tierName={props.tierName} youPalette={youPal} foePalette={foePal} foeName={oppName} arena={ground} tier={props.tier} crowd={props.crowd}
+          pts={props.titleStakes ? props.titleStakes.pts : null} money={props.titleStakes ? props.titleStakes.money : null}
+          pa={res.pa} oa={res.oa} sets={res.sets} setsWon={res.setsWon} setsLost={res.setsLost} story={story}
+          onReady={function () { endReady.current = true; }} onContinue={finish} />
+      ) : (
         <MatchOutro
-          won={res.w} champion={res.w && !!props.isFinal} eliminated={!res.w && props.eliminated !== false}
+          won={res.w} eliminated={!res.w && props.eliminated !== false}
           pa={res.pa} oa={res.oa} sets={res.sets} setsWon={res.setsWon} setsLost={res.setsLost}
           foeName={oppName} roundLabel={props.roundLabel} nextLabel={props.nextLabel} tierName={props.tierName}
-          stakes={props.stakes} story={story} tier={props.tier} tierColor={tierColor} youPalette={youPal} foePalette={foePal}
-          onContinue={finish} />
-      )}
+          stakes={props.stakes} story={story} tier={props.tier} youPalette={youPal} foePalette={foePal} arena={ground} crowd={props.crowd}
+          onReady={function () { endReady.current = true; }} onContinue={finish} />
+      ))}
 
       <div
         onPointerDown={function (e) { if (ph === "go") { e.preventDefault(); doStrike(); } }}
         style={{
-          position: "relative",
-          background: deciding
-            ? "radial-gradient(ellipse at center top,#fff1f2 0%,#ffe4e6 45%,#fecdd3 100%)"
-            : "radial-gradient(ellipse at center top,#fef3c7 0%,#fff7ed 40%,#fde68a 100%)",
-          borderRadius: 14, padding: "10px 8px 8px",
-          border: "2px solid " + (redAlert ? "rgba(239,68,68,0.6)" : "rgba(250,204,21,0.4)"),
-          overflow: "hidden", animation: shake !== "none" ? shake : (deciding && !REDUCED_MOTION ? "auraFoe 1.6s ease infinite" : "none"),
-          boxShadow: "inset 0 0 40px rgba(250,204,21,0.08), 0 4px 12px rgba(180,83,9,0.08)",
+          position: "relative", background: deciding ? "#fff5f5" : "#ffffff", borderRadius: 18, fontFamily: BODY, overflow: "hidden",
+          boxShadow: "0 0 0 1px rgba(63,42,29,0.06), " + SHADOW, outline: redAlert ? "2.5px solid rgba(239,68,68,0.75)" : "none",
+          animation: shake !== "none" ? shake : (deciding && !REDUCED_MOTION ? "auraFoe 1.6s ease infinite" : "none"),
           cursor: ph === "go" ? "crosshair" : "default",
           touchAction: "manipulation", userSelect: "none", WebkitUserSelect: "none"
         }}>
-        <div aria-hidden style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 40, background: "linear-gradient(180deg,transparent,rgba(180,83,9,0.08))", pointerEvents: "none" }} />
-
-        <div style={{ textAlign: "center" }}>
-          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, background: banner ? banner.col : "#1e293b", color: "#fff", fontSize: 10, fontWeight: 900, letterSpacing: 1.5, padding: "2px 10px", borderRadius: 20, textTransform: "uppercase", boxShadow: "0 2px 6px rgba(0,0,0,0.15)", animation: banner && !REDUCED_MOTION ? "pulse 1s ease infinite" : "none" }}>
-            {!banner && (<span aria-hidden style={{ width: 7, height: 7, borderRadius: "50%", background: tierColor, boxShadow: "0 0 6px " + tierColor }} />)}
-            {banner ? banner.tag + (roar && ph === "go" ? " · 📣 Crowd roars" : "") : (deciding ? "Deciding set" : "Set " + setNum) + " · Strike " + Math.min(cnt + 1, STRIKES_PER_SET) + "/" + STRIKES_PER_SET + (myNerves ? " · 😰 nerves −" + myNerves + "%" : herNerves ? " · 😰 her nerves −" + herNerves + "%" : "")}
-          </span>
-        </div>
-
-        <JoustStage tier={props.tier} cond={props.cond} youArt={playerArt(PLAYER_LOOK)} foeArt={rivalArt(props.oppId)} arenaArt={arenaName(props.tier, props.cond, props.eventName || props.tierName)} crowd={props.crowd == null ? 1 : props.crowd} youKit={props.gear || null} foeKit={props.oppGear || null} you={youPal} foe={foePal} action={joust} verdict={isDone ? (res.w ? "won" : "lost") : null} tierColor={tierColor} />
-
-        <div style={{ display: "flex", justifyContent: "space-around", alignItems: "flex-start", gap: 4, marginTop: 4, marginBottom: 6 }}>
-          <Fighter isYou={true} name={youName} emoji={youEmoji} strikes={myH} other={opH} verdict={isDone ? (res.w ? "won" : "lost") : null} />
-          <div style={{ paddingTop: 2, textAlign: "center", minWidth: 74 }}>
-            <div style={{ fontSize: 9, fontWeight: 900, letterSpacing: 2, color: INK_GOLD }}>SETS</div>
-            <div style={{ fontSize: 28, fontWeight: 900, lineHeight: 1.1, color: "#b45309", textShadow: "0 2px 4px rgba(180,83,9,0.2)" }}>
-              {setsWon}<span style={{ color: "#94a3b8", margin: "0 4px" }}>–</span><span style={{ color: "#334155" }}>{setsLost}</span>
-            </div>
-            <div style={{ fontSize: 9, fontWeight: 800, letterSpacing: 1, color: INK_GOLD }}>BEST OF {bestOf}</div>
+        <div style={{ position: "relative" }}>
+          <JoustStage tier={props.tier} cond={props.cond} youArt={playerArt(PLAYER_LOOK)} foeArt={rivalArt(props.oppId)} arenaArt={ground} crowd={props.crowd == null ? 1 : props.crowd} youKit={props.gear || null} foeKit={props.oppGear || null} you={youPal} foe={foePal} action={joust} verdict={isDone ? (res.w ? "won" : "lost") : null} tierColor={tierColor} />
+          {/* on the picture, and out of the way while a strike's score is up */}
+          <div style={{ position: "absolute", left: 9, right: 9, top: 9, zIndex: 20, display: "flex", justifyContent: "space-between", gap: 6, pointerEvents: "none", opacity: reveal && !reveal.leaving ? 0 : 1, transition: "opacity 0.15s" }}>
+            <span style={Object.assign({}, CHIP, banner ? { background: banner.col, animation: REDUCED_MOTION ? "none" : "pulse 1s ease infinite" } : null)}>
+              {!banner && (<span aria-hidden style={{ width: 8, height: 8, borderRadius: "50%", background: tierColor }} />)}{status}
+            </span>
+            {aside && (<span style={CHIP}>{aside}</span>)}
           </div>
-          <Fighter isYou={false} name={oppName} emoji={oppEmoji} strikes={opH} other={myH} verdict={isDone ? (res.w ? "lost" : "won") : null} />
+          <AnimatePresence>{ph === "setintro" && (<SetIntroCard key="setintro" setNum={setNum} tag={setTag} tagColor={setTagColor} />)}</AnimatePresence>
         </div>
 
-        <Momentum my={myH} op={opH} />
-
-        {/* Fixed-height slot: the STRIKE button must never move mid-match */}
-        <div style={{ height: 18, marginTop: 2, textAlign: "center", fontSize: 12, fontWeight: 800, lineHeight: "18px", color: banner ? banner.col : "transparent", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-          {banner ? banner.target : " "}
+        <div style={{ height: INFO_H, boxSizing: "border-box", padding: "17px 14px 0" }}>
+          <div style={{ display: "flex", alignItems: "flex-start", gap: 6 }}>
+            <Fighter isYou={true} name={youName} strikes={myH} other={opH} verdict={isDone ? (res.w ? "won" : "lost") : null} />
+            <div style={{ textAlign: "center", width: 84, flexShrink: 0 }}>
+              <div style={{ fontFamily: HEAD, fontSize: 40, fontWeight: 700, lineHeight: "42px", color: INK_GOLD, whiteSpace: "nowrap" }}>{setsWon}<span style={{ color: "#c9b68c", margin: "0 5px", fontSize: 28, verticalAlign: 4 }}>–</span><span style={{ color: "#334155" }}>{setsLost}</span></div>
+              <div style={{ fontSize: 14, fontWeight: 800, color: C.textSoft, lineHeight: "18px" }}>sets</div>
+            </div>
+            <Fighter isYou={false} name={oppName} strikes={opH} other={myH} verdict={isDone ? (res.w ? "lost" : "won") : null} />
+          </div>
+          <SetRace my={myH} op={opH} target={banner ? banner.target : null} col={banner ? banner.col : null} />
         </div>
 
         <CoachBubble text={coachText} />
@@ -601,12 +590,11 @@ export default function PowerBar(props) {
           <motion.div key={"tb-" + tieAlert} initial={{ scale: 2.4, opacity: 0, rotate: -8 }} animate={{ scale: 1, opacity: 1, rotate: -3 }} transition={{ type: "spring", stiffness: 420, damping: 14 }}
             style={{ position: "absolute", left: 0, right: 0, top: "34%", zIndex: 40, display: "flex", flexDirection: "column", alignItems: "center", pointerEvents: "none" }}>
             <div style={{ background: "repeating-linear-gradient(135deg,#facc15 0 12px,#1c1917 12px 24px)", padding: 4, borderRadius: 10, boxShadow: "0 8px 22px rgba(0,0,0,0.35)", animation: REDUCED_MOTION ? "none" : "pulse 0.4s ease infinite" }}>
-              <div style={{ background: "#b91c1c", color: "#fff", fontWeight: 900, fontSize: 24, letterSpacing: 3, padding: "6px 16px", borderRadius: 7, fontStyle: "italic", textShadow: "0 2px 0 #450a0a" }}>⚠ TIE-BREAK!</div>
+              <div style={{ background: "#b91c1c", color: "#fff", fontFamily: HEAD, fontWeight: 700, fontSize: 26, letterSpacing: 1, padding: "6px 16px", borderRadius: 7, textShadow: "0 2px 0 #450a0a" }}>⚠ Tie-break!</div>
             </div>
-            <div style={{ marginTop: 6, fontSize: 11.5, fontWeight: 900, color: "#7f1d1d", background: "rgba(255,255,255,0.9)", borderRadius: 8, padding: "2px 8px" }}>Dead level — one more strike each</div>
+            <div style={{ marginTop: 6, fontSize: 15, fontWeight: 800, color: "#7f1d1d", background: "rgba(255,255,255,0.94)", borderRadius: 9, padding: "4px 11px" }}>Dead level — one more strike each</div>
           </motion.div>
         )}
-        {ph === "setintro" && (<SetIntroCard setNum={setNum} tag={setTag} tagColor={setTagColor} />)}
       </div>
 
       {/* Strike track */}
@@ -656,7 +644,7 @@ export default function PowerBar(props) {
           <span aria-hidden style={{ display: "block", height: 26, lineHeight: 0 }}><Icon name="bolt" size={26} /></span>
           STRIKE
         </button>
-        <div style={{ fontSize: 11, color: "#64748b", marginTop: 6 }}>Tap the arena, the button, or press Space</div>
+        <div style={{ fontFamily: BODY, fontSize: 13.5, fontWeight: 700, color: C.textSoft, marginTop: 7, lineHeight: "16px" }}>{TOUCH ? "Tap the button or the arena" : "Tap the button or the arena, or press Space"}</div>
       </div>
     </div>
   );

@@ -146,11 +146,11 @@ Everything that changes a match — lanes, gear, tiredness, training, injuries �
 **4 · Striking.** A blue marker sweeps back and forth across the bar. Tap the big round **STRIKE** button (or the arena, or press Space) when it's in the gold zone — as close to the white centre line as you can. The bar gets a little faster with every strike and every set.
 
 **5 · Reading the screen**
-- The chip at the top shows the set and strike. On the last strike of a set it turns into *Last strike of the set*, *Last strike for the match*, *Save the match* or *All on the line*, with the score you need.
-- Coloured orbs under each name are that set's strikes; the bar below them is the set's running gap.
+- The chip on the picture shows the set and strike. On the last strike of a set it turns into *Last strike of the set*, *Last strike for the match*, *Save the match* or *All on the line*. On its right: whose nerves are showing, or that the crowd roars for you.
+- Under the picture: the sets won, and a tile for each strike of this set, coloured by its score (the better one of each pair is solid). The bar below them is the set's running gap, and the line under it says the averages so far or, on the last strike, the score you need.
 - Your strike leaves a tick on the bar, hers a red ▲. Under your score a line shows where it came from: *In the gold 92 + 2 Aim (extra points) + 3 Gear − 0 Tired = 97*. Between sets a break screen shows the set result.
 - The header shows the round and your fitness (👵 / 🐓, with 🩹 if you're injured). If you get injured during a tournament, a red **Ouch!** note appears in the tent.
-- When the match is decided, the loser is unseated and the outro shows the score, points and prize.
+- When the match is decided, the loser is unseated, and one screen shows the score, each set, the points and the prize. A final has its own: the trophy (or the silver medal) first, then the sets.
 
 > 📣 Progress is saved after every strike. Close the game mid-match and you'll pick up exactly where you left off.
 
