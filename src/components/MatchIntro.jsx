@@ -10,6 +10,7 @@ import { playWhoosh, playImpact, playBeep, playFight, playFightVoice, preloadFig
 import { BODY } from "../ui/theme";
 import { Sparks, vibrate, REDUCED_MOTION } from "./fx";
 import { GroundShot, LiveRider, useScreen, fitType, fetchArt, TITLE, NIGHT } from "./introKit";
+import InjuryMark from "./InjuryMark";
 import { foeLine, yourLine } from "../engine/entrance";
 import EventTitle, { titleKind } from "./EventTitle";
 import FinalReveal from "./FinalReveal";
@@ -52,7 +53,7 @@ function FighterBlock(props) {
   }
   function blow() { if (clock.current.hit) return; clock.current.hit = true; if (mode === "clash") setPh("impact"); if (props.onHit) props.onHit(mode); }
   function rest() { if (mode === "clash") { blow(); setPh(null); } else if (mode === "go") { clock.current.hit = false; blow(); } }
-  var size = fitType(props.name, plateW - 34, 32);
+  var hurt = !!((props.palette || {}).inj || []).length, size = fitType(props.name, plateW - 34 - (hurt ? 27 : 0), 32);
   return (
     <div style={{ position: "absolute", inset: 0, zIndex: left ? 3 : 2, pointerEvents: "none" }}>
       <motion.div onUpdate={tick} onAnimationComplete={rest} initial={mode === "walk" ? { x: off, y: wy } : { x: cx + off, y: cy }}
@@ -65,7 +66,7 @@ function FighterBlock(props) {
       {mode !== "walk" && (<motion.div initial={{ x: left ? -W : W }} animate={{ x: mode === "go" ? (left ? -W : W) : 0 }} transition={mode === "go" ? { duration: 0.3, ease: "easeIn" } : { delay: 0.72, type: "spring", stiffness: 260, damping: 26 }}
         style={{ position: "absolute", [left ? "left" : "right"]: -14, top: y0 + rh * 0.97, width: plateW, boxSizing: "border-box", padding: left ? "7px 20px 9px 26px" : "7px 26px 9px 20px", textAlign: left ? "left" : "right",
           background: "linear-gradient(" + (left ? "90deg" : "270deg") + ",rgba(20,11,5,0.94) 0%,rgba(20,11,5,0.88) 70%,rgba(20,11,5,0.55) 100%)", borderTop: "3px solid " + (left ? "#fbbf24" : "#ef4444"), transform: "skewX(-8deg)", boxShadow: "0 8px 20px rgba(0,0,0,0.4)" }}>
-        <div style={{ fontFamily: TITLE, fontSize: size, fontWeight: 700, color: "#fffbeb", textTransform: "uppercase", letterSpacing: 0.5, lineHeight: 1.08, textShadow: "0 3px 0 rgba(0,0,0,0.6)", whiteSpace: "nowrap" }}>{props.name}</div>
+        <div style={{ fontFamily: TITLE, fontSize: size, fontWeight: 700, color: "#fffbeb", textTransform: "uppercase", letterSpacing: 0.5, lineHeight: 1.08, textShadow: "0 3px 0 rgba(0,0,0,0.6)", whiteSpace: "nowrap" }}>{props.name}<InjuryMark inj={(props.palette || {}).inj} size={20} style={{ marginLeft: 7, verticalAlign: "-0.06em" }} /></div>
         {props.sub && (<div style={{ fontSize: 13, fontWeight: 800, color: left ? "#fde68a" : "#fecaca", marginTop: 2 }}>{props.sub}</div>)}
         {props.line && (<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: left ? 1.05 : 1.3, duration: 0.3 }}
           style={{ fontFamily: TITLE, fontSize: 15, fontWeight: 500, color: "#fff", marginTop: 3, lineHeight: 1.2, textWrap: "balance" }}>{props.line}</motion.div>)}

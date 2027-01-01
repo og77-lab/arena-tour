@@ -13,6 +13,7 @@ import { Face, PLAYER_PALETTE, paletteFor, withKit } from "./Rider";
 import { LiveRider, ArenaPic, Curtain, fetchArt } from "./introKit";
 import { LaneRow } from "./Lanes";
 import Icon from "./Icons";
+import { HurtName } from "./InjuryMark";
 
 const { useEffect, useRef, useState } = React;
 
@@ -120,9 +121,9 @@ export default function TourneyRoom(props) {
       <div style={card2({ position: "relative", marginTop: -34, borderRadius: 22, padding: "13px 16px 12px" })}>
         {sc.rival && (<div style={{ margin: "-1px 0 10px", padding: "7px 12px", borderRadius: 11, background: "#ffe4e6", color: "#9f1239", fontSize: 14, fontWeight: 900, textAlign: "center" }}>😤 Your arch-rival. {h.w > h.l ? "You lead the feud." : h.w < h.l ? "She's got your number." : "All square."}</div>)}
         <div style={{ display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "center", gap: 8 }}>
-          <div style={{ minWidth: 0 }}><div style={Object.assign(title2(props.you.name.length > 12 ? 17 : 20), oneLine)}>{props.you.name}</div><div style={Object.assign(cap2(C.textSoft), { fontSize: 13.5 })}>World #{y.rank}</div></div>
+          <div style={{ minWidth: 0 }}><div style={Object.assign(title2(props.you.name.length > 12 ? 17 : 20), oneLine)}><HurtName inj={sc.myInj} size={19}>{props.you.name}</HurtName></div><div style={Object.assign(cap2(C.textSoft), { fontSize: 13.5 })}>World #{y.rank}</div></div>
           <span style={{ fontFamily: HEAD, fontWeight: 700, fontStyle: "italic", fontSize: 19, color: C.gold }}>VS</span>
-          <div style={{ minWidth: 0, textAlign: "right" }}><div style={Object.assign(title2(sc.name.length > 12 ? 17 : 20), oneLine)}>{sc.name}</div><div style={Object.assign(cap2(C.textSoft), { fontSize: 13.5 })}>World #{sc.rank}</div></div>
+          <div style={{ minWidth: 0, textAlign: "right" }}><div style={Object.assign(title2(sc.name.length > 12 ? 17 : 20), oneLine)}><HurtName inj={sc.inj} size={19} align="flex-end">{sc.name}</HurtName></div><div style={Object.assign(cap2(C.textSoft), { fontSize: 13.5 })}>World #{sc.rank}</div></div>
         </div>
         <div style={{ textAlign: "center", fontSize: 13.5, fontWeight: 800, color: C.textSoft, margin: "8px 0 9px" }}>
           {h.w + h.l === 0 ? "You've never met" : (<>You've met {h.w + h.l === 1 ? "once" : h.w + h.l === 2 ? "twice" : h.w + h.l + " times"}: <b style={{ color: h.w >= h.l ? C.greenInk : C.redInk }}>{h.w}–{h.l}</b></>)} · difficulty <b style={{ color: sc.diff.col }}>{sc.diff.label}</b>
@@ -246,7 +247,7 @@ export function GroupTable(props) {
         return (
           <div key={p.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "6px 7px", margin: "0 -7px", borderRadius: 10, background: p.isP ? "#fef3c7" : "none", borderTop: k ? "1px solid " + C.line : "none" }}>
             <Face palette={p.isP ? PLAYER_PALETTE : paletteFor(p.id, props.ranks[p.id] || 500)} size={32} />
-            <span style={Object.assign({ flex: 1, minWidth: 0, fontSize: 15.5, fontWeight: p.isP ? 900 : 700, color: p.isP ? C.goldInk : C.text }, oneLine)}>{p.isP ? props.playerName : sh(p.name)}{done && k === 0 ? (<span style={{ fontSize: 13, fontWeight: 900, color: C.greenInk }}> · through</span>) : null}</span>
+            <span style={Object.assign({ flex: 1, minWidth: 0, fontSize: 15.5, fontWeight: p.isP ? 900 : 700, color: p.isP ? C.goldInk : C.text }, oneLine)}><HurtName inj={props.hurts && props.hurts(p)}>{p.isP ? props.playerName : sh(p.name)}</HurtName>{done && k === 0 ? (<span style={{ fontSize: 13, fontWeight: 900, color: C.greenInk }}> · through</span>) : null}</span>
             <span style={{ fontFamily: HEAD, fontWeight: 600, fontSize: 17 }}>{p.gW || 0} · {p.gL || 0}</span>
           </div>
         );
@@ -259,7 +260,7 @@ export function GroupTable(props) {
 function Tie(props) {
   var m = props.m, side = function (p) {
     var won = m.w && m.w.id === p.id;
-    return (<div style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 0", opacity: m.w && !won ? 0.6 : 1 }}><Face palette={p.isP ? PLAYER_PALETTE : paletteFor(p.id, props.ranks[p.id] || 500)} size={32} /><span style={Object.assign({ flex: 1, minWidth: 0, fontSize: 15.5, fontWeight: won || p.isP ? 900 : 700, color: p.isP ? C.goldInk : C.text }, oneLine)}>{p.isP ? props.playerName : sh(p.name)}</span>{won && (<b style={{ color: C.green }}>✓</b>)}</div>);
+    return (<div style={{ display: "flex", alignItems: "center", gap: 10, padding: "5px 0", opacity: m.w && !won ? 0.6 : 1 }}><Face palette={p.isP ? PLAYER_PALETTE : paletteFor(p.id, props.ranks[p.id] || 500)} size={32} /><span style={Object.assign({ flex: 1, minWidth: 0, fontSize: 15.5, fontWeight: won || p.isP ? 900 : 700, color: p.isP ? C.goldInk : C.text }, oneLine)}><HurtName inj={props.hurts && props.hurts(p)}>{p.isP ? props.playerName : sh(p.name)}</HurtName></span>{won && (<b style={{ color: C.green }}>✓</b>)}</div>);
   };
   return (<div style={{ padding: "9px 12px", borderRadius: 14, background: C.cardWarm, marginTop: 8 }}><div style={Object.assign(cap2(C.textSoft), { fontSize: 13 })}>{props.label}</div>{side(m.a)}{side(m.b)}</div>);
 }
@@ -267,8 +268,8 @@ function Tie(props) {
 export function Knockout(props) {
   var f = props.fs; if (!f.semis.length) return null;
   return (<div style={card2()}><div style={Object.assign({}, HEADLINE, { marginBottom: 0 })}>The last four</div>
-    {f.final && (<Tie m={f.final} label="World Final" ranks={props.ranks} playerName={props.playerName} />)}
-    {f.semis.map(function (m, i) { return (<Tie key={i} m={m} label="Semifinal" ranks={props.ranks} playerName={props.playerName} />); })}</div>);
+    {f.final && (<Tie m={f.final} label="World Final" ranks={props.ranks} playerName={props.playerName} hurts={props.hurts} />)}
+    {f.semis.map(function (m, i) { return (<Tie key={i} m={m} label="Semifinal" ranks={props.ranks} playerName={props.playerName} hurts={props.hurts} />); })}</div>);
 }
 
 /* All four groups and the last four, over the tent */
@@ -280,8 +281,8 @@ export function GroupsSheet(props) {
         <div style={{ position: "sticky", top: 0, zIndex: 2, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "12px 14px", background: "#fff", boxShadow: "0 1px 0 rgba(63,42,29,0.08)" }}><span style={title2(22)}>The Finals so far</span>
           <button onClick={props.onClose} aria-label="Close" style={{ width: 38, height: 38, borderRadius: 19, border: "none", background: C.cardWarm, color: C.ink, cursor: "pointer", fontSize: 18, fontWeight: 900 }}>✕</button></div>
         <div style={{ padding: "14px 14px 30px", display: "flex", flexDirection: "column", gap: 12 }}>
-          <Knockout fs={f} ranks={props.ranks} playerName={props.playerName} />
-          {f.houses.map(function (h, i) { return (<GroupTable key={i} i={i} house={h} gm={f.gm} ranks={props.ranks} playerName={props.playerName} done={f.phase !== "groups"} />); })}
+          <Knockout fs={f} ranks={props.ranks} playerName={props.playerName} hurts={props.hurts} />
+          {f.houses.map(function (h, i) { return (<GroupTable key={i} i={i} house={h} gm={f.gm} ranks={props.ranks} playerName={props.playerName} hurts={props.hurts} done={f.phase !== "groups"} />); })}
         </div>
       </div>
     </div>

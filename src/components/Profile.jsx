@@ -18,6 +18,8 @@ import { arenaName } from "./artSprites";
 import { LiveRider } from "./introKit";
 import { Scene } from "./TourneyRoom";
 import Icon, { StatIcon } from "./Icons";
+import InjuryMark from "./InjuryMark";
+import { INJ_BY_ID, injuryText } from "../engine/fitness";
 import CareerRecord from "./CareerRecord";
 import FanRules from "./FanRules";
 import Room from "./Room";
@@ -47,7 +49,7 @@ export default function Profile(props) {
         <button onClick={close} style={button2("ghost", { width: "100%", marginTop: 12 })}>{sheet === "names" ? "Leave them as they are" : "Close"}</button>
       </Sheet>)}>
       <Scene h={258} top={-62} arena={arenaName(tierFor(rank), "classic", name)} title={name} sub={"World #" + rank} tools={(<span style={{ width: 46 }} />)}>
-        <span style={{ position: "absolute", left: 0, right: 0, bottom: 38, display: "flex", justifyContent: "center" }}><LiveRider palette={isMe ? withKit(PLAYER_PALETTE, p.kit) : paletteFor(p.id, rank)} width={212} flip={!isMe} /></span>
+        <span style={{ position: "absolute", left: 0, right: 0, bottom: 38, display: "flex", justifyContent: "center" }}><LiveRider palette={isMe ? withKit(PLAYER_PALETTE, p.kit) : paletteFor(p.id, rank)} inj={p.inj} width={212} flip={!isMe} /></span>
       </Scene>
 
       <div style={card2({ position: "relative", marginTop: -34, borderRadius: 22, padding: "14px 16px" })}>
@@ -59,6 +61,7 @@ export default function Profile(props) {
           </div>
           {isMe && props.onRename && (<button onClick={function () { setSheet("names"); }} style={button2("ghost", { fontSize: 15, padding: "10px 13px", flexShrink: 0 })}>Rename</button>)}
         </div>
+        {(p.inj || []).map(function (x) { return (<div key={x.id} style={{ display: "flex", alignItems: "center", gap: 9, marginTop: 10, padding: "9px 12px", borderRadius: 12, background: "#fff1f2", fontSize: 14, fontWeight: 800, lineHeight: 1.4, color: C.redInk }}><InjuryMark inj={[x]} size={21} /><span>{INJ_BY_ID[x.id].side === "r" ? rooster : isMe ? "You" : first}: {injuryText(x)}</span></div>); })}
         {!isMe && (<div style={{ marginTop: 10, padding: "10px 13px", borderRadius: "5px 15px 15px 15px", background: "#fdf3d8", fontSize: 14.5, fontWeight: 700, fontStyle: "italic", lineHeight: 1.4 }}>“{quote(p.id, 0)}”</div>)}
       </div>
 

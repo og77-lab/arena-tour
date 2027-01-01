@@ -3,6 +3,7 @@
 
 import { C, card2, title2, cap2 } from "../ui/theme";
 import { FitnessMini } from "./Fitness";
+import InjuryMark from "./InjuryMark";
 
 export default function MatchHeader(props) {
   var rounds = props.rounds || [];
@@ -10,7 +11,7 @@ export default function MatchHeader(props) {
     <div style={card2({ padding: "9px 13px 10px", marginBottom: 6, borderRadius: 16, textAlign: "left" })}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
         <span style={Object.assign(title2(17), { minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" })}>{props.tierName}</span>
-        {props.fit && (<span style={{ fontSize: 13, flexShrink: 0 }}><FitnessMini fit={props.fit} />{props.injured ? " 🩹" : ""}</span>)}
+        {props.fit && (<span style={{ fontSize: 13, flexShrink: 0 }}><FitnessMini fit={props.fit} /><InjuryMark inj={props.inj} size={16} style={{ marginLeft: 6 }} /></span>)}
       </div>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 5 }}>
         <span style={Object.assign(cap2(C.textSoft), { fontSize: 13, whiteSpace: "nowrap" })}>{props.roundLabel} · best of {props.bestOf}</span>

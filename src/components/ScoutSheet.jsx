@@ -2,6 +2,7 @@
 
 import { createPortal } from "react-dom";
 import Icon, { StatIcon } from "./Icons";
+import { HurtName } from "./InjuryMark";
 import { motion } from "framer-motion";
 import { C, FONT, display, label, card, title2 } from "../ui/theme";
 import { Rider } from "./Rider";
@@ -51,7 +52,7 @@ export default function ScoutSheet(props) {
             <Rider palette={sc.palette} width={78} flip={true} />
           </div>
           <div style={{ minWidth: 0, flex: 1 }}>
-            <div style={Object.assign(display(20), { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" })}>{sc.emoji} {sc.name}</div>
+            <div style={Object.assign(display(20), { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" })}><HurtName inj={sc.inj} size={18}>{sc.emoji} {sc.name}</HurtName></div>
             <div style={{ display: "flex", gap: 10, marginTop: 4, flexWrap: "wrap", fontSize: 13, color: C.textSoft, fontWeight: 700 }}>
               <span>World <b style={{ color: C.text }}>#{sc.rank}</b></span>
               <span>Talent <b style={{ color: C.text }}>{sc.talent}</b></span>

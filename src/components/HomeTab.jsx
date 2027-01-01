@@ -5,6 +5,7 @@ import { motion } from "framer-motion";
 import { TOTAL_EVENTS, champTotal, TIERS } from "../models/constants";
 import { C, card2, title2, cap2, button2, money, BODY, HEAD } from "../ui/theme";
 import Icon, { IconTile } from "./Icons";
+import { HurtName } from "./InjuryMark";
 import { doseFor } from "./LaidUp";
 import { LiveRider, ArenaPic } from "./introKit";
 import { Face, PLAYER_PALETTE, paletteFor, withKit } from "./Rider";
@@ -192,7 +193,7 @@ export default function HomeTab(props) {
 
       {props.rival && (<Row onClick={props.onRival} bg="linear-gradient(180deg,#fff 0%,#fff1f2 100%)" chev="#be123c" kicker="Your rival" kickerCol="#be123c"
         lead={(<div style={{ position: "relative", flexShrink: 0 }}><Face palette={paletteFor(props.rival.p.id, props.rival.rank)} size={42} /><span style={{ position: "absolute", right: -6, bottom: -6 }}><Icon name="lances" size={20} /></span></div>)}
-        title={props.rival.p.emoji + " " + props.rival.p.name}
+        title={<HurtName inj={props.rival.p.inj}>{props.rival.p.emoji + " " + props.rival.p.name}</HurtName>}
         sub={(<span>World #{props.rival.rank} · head-to-head <b style={{ color: props.rival.rec && props.rival.rec.w >= props.rival.rec.l ? C.greenInk : C.redInk }}>{props.rival.rec ? props.rival.rec.w + "–" + props.rival.rec.l : "—"}</b></span>)} />)}
     </div>
   );

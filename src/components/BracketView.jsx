@@ -8,6 +8,7 @@ import { sh } from "../models/formulas";
 import { C, BODY, HEAD, card2, title2, cap2 } from "../ui/theme";
 import { Face, PLAYER_PALETTE, paletteFor } from "./Rider";
 import Icon from "./Icons";
+import { HurtName } from "./InjuryMark";
 
 const { useState, useEffect, useRef } = React;
 
@@ -18,7 +19,7 @@ function RiderLine(props) {
   if (!p) return (<div style={{ height: 40, display: "flex", alignItems: "center", padding: "0 12px", fontSize: 14, color: C.textMuted, fontWeight: 700 }}>{props.wait || "Nobody"}</div>);
   var inner = (<>
     <span style={{ opacity: out ? 0.55 : 1, display: "inline-flex" }}><Face palette={p.isP ? PLAYER_PALETTE : paletteFor(p.id, props.rank || 500)} size={28} /></span>
-    <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 15, fontWeight: won || lit ? 900 : 700, color: lit ? C.goldInk : out ? C.textMuted : C.text }}>{p.isP ? props.playerName : sh(p.name)}</span>
+    <span style={{ flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", fontSize: 15, fontWeight: won || lit ? 900 : 700, color: lit ? C.goldInk : out ? C.textMuted : C.text }}><HurtName inj={props.inj} size={18}>{p.isP ? props.playerName : sh(p.name)}</HurtName></span>
     {props.rank ? (<span style={{ fontSize: 12.5, fontWeight: 800, color: C.textMuted }}>#{props.rank}</span>) : null}
     <span style={{ width: 18, display: "inline-flex", color: C.green, fontWeight: 900 }}>{won ? "✓" : ""}</span>
   </>);
@@ -30,6 +31,7 @@ export default function BracketView(props) {
   var ts = props.ts, focus = props.focusId || 1, ranks = props.ranks || {};
   var tier = TIERS[ts.tierIdx] || TIERS[0], names = tier.rounds === 6 ? RN6 : RN5, past = ts.done && ts.round < 0;
   var isF = function (p) { return !!p && (p.isP ? 1 : p.id) === focus; };
+  var hurt = function (p) { return p && props.hurts ? props.hurts(p) : null; }; /* the live draw only: an old one says nothing about today */
   var has = function (m) { return !!m && (isF(m.a) || isF(m.b)); };
   /* the round to open on: the last one the lit rider played in */
   var last = 0; ts.bracket.forEach(function (rd, i) { if ((rd || []).some(has)) last = i; });
@@ -52,9 +54,9 @@ export default function BracketView(props) {
     return (
       <div key={k} ref={me ? mine : null} style={card2({ padding: 0, borderRadius: 14, overflow: "hidden", background: me ? "#fffbeb" : "#fff", boxShadow: me ? "0 0 0 2px " + C.gold + ", 0 6px 18px rgba(245,158,11,0.22)" : "0 1px 2px rgba(63,42,29,0.07), 0 3px 10px rgba(63,42,29,0.07)" })}>
         {live && (<div style={{ padding: "4px 12px", background: C.gold, color: C.ink, fontSize: 12.5, fontWeight: 900 }}>Your next match</div>)}
-        <RiderLine p={m.a} wait={m.wa} won={!!(m.w && m.a && m.w.id === m.a.id)} decided={!!m.w} lit={isF(m.a)} rank={m.a && ranks[m.a.isP ? 1 : m.a.id]} playerName={props.playerName} onPick={props.onPick} />
+        <RiderLine p={m.a} wait={m.wa} won={!!(m.w && m.a && m.w.id === m.a.id)} decided={!!m.w} lit={isF(m.a)} inj={hurt(m.a)} rank={m.a && ranks[m.a.isP ? 1 : m.a.id]} playerName={props.playerName} onPick={props.onPick} />
         <div style={{ height: 1, background: C.line, margin: "0 10px" }} />
-        <RiderLine p={m.b} wait={m.wb} won={!!(m.w && m.b && m.w.id === m.b.id)} decided={!!m.w} lit={isF(m.b)} rank={m.b && ranks[m.b.isP ? 1 : m.b.id]} playerName={props.playerName} onPick={props.onPick} />
+        <RiderLine p={m.b} wait={m.wb} won={!!(m.w && m.b && m.w.id === m.b.id)} decided={!!m.w} lit={isF(m.b)} inj={hurt(m.b)} rank={m.b && ranks[m.b.isP ? 1 : m.b.id]} playerName={props.playerName} onPick={props.onPick} />
       </div>
     );
   }

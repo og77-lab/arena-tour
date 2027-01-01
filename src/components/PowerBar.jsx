@@ -16,6 +16,7 @@ import { crowdEdge } from "../engine/social";
 import { CoachBubble } from "./Coach";
 import FinalOutro from "./FinalOutro";
 import Icon from "./Icons";
+import { HurtName } from "./InjuryMark";
 import { conditionOf, softZone } from "../engine/events"
 import { kitFx } from "../engine/gear"
 import { fatigueFx } from "../engine/fitness";
@@ -59,7 +60,7 @@ function Fighter(props) {
   return (
     <div style={{ flex: 1, minWidth: 0, textAlign: "center" }}>
       <div style={{ fontFamily: HEAD, fontSize: 17, fontWeight: 600, color: C.text, lineHeight: "22px", height: 22, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-        {props.verdict === "won" ? "👑 " : props.verdict === "lost" ? "💫 " : ""}{props.name}
+        <HurtName inj={props.inj} size={16} align="center">{props.verdict === "won" ? "👑 " : props.verdict === "lost" ? "💫 " : ""}{props.name}</HurtName>
       </div>
       <div style={{ display: "flex", justifyContent: "center", gap: 4, marginTop: 6 }}>
         {Array.from({ length: n }).map(function (_, i) {
@@ -575,12 +576,12 @@ export default function PowerBar(props) {
 
         <div style={{ height: INFO_H, boxSizing: "border-box", padding: "17px 14px 0" }}>
           <div style={{ display: "flex", alignItems: "flex-start", gap: 6 }}>
-            <Fighter isYou={true} name={youName} strikes={myH} other={opH} verdict={isDone ? (res.w ? "won" : "lost") : null} />
+            <Fighter isYou={true} name={youName} inj={hurtOf.myInj} strikes={myH} other={opH} verdict={isDone ? (res.w ? "won" : "lost") : null} />
             <div style={{ textAlign: "center", width: 84, flexShrink: 0 }}>
               <div style={{ fontFamily: HEAD, fontSize: 40, fontWeight: 700, lineHeight: "42px", color: INK_GOLD, whiteSpace: "nowrap" }}>{setsWon}<span style={{ color: "#c9b68c", margin: "0 5px", fontSize: 28, verticalAlign: 4 }}>–</span><span style={{ color: "#334155" }}>{setsLost}</span></div>
               <div style={{ fontSize: 14, fontWeight: 800, color: C.textSoft, lineHeight: "18px" }}>sets</div>
             </div>
-            <Fighter isYou={false} name={oppName} strikes={opH} other={myH} verdict={isDone ? (res.w ? "lost" : "won") : null} />
+            <Fighter isYou={false} name={oppName} inj={hurtOf.inj} strikes={opH} other={myH} verdict={isDone ? (res.w ? "lost" : "won") : null} />
           </div>
           <SetRace my={myH} op={opH} target={banner ? banner.target : null} col={banner ? banner.col : null} />
         </div>

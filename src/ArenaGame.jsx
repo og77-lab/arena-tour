@@ -1119,6 +1119,8 @@ export default function Arena(props) {
 
   var pRank = pRankOf(S);
   var ranked = getRanked(S);
+  /* What a rider in the running tournament or Finals is carrying, for the sign beside her name; whoever withdrew hurt shows what stopped her */
+  function hurtIn(p) { if (p.isP) return S.player.inj || null; var w = ((ts && ts.wo) || []).filter(function (x) { return x.id === p.id; })[0]; return w ? addInjury(p.inj, w.inj) : p.inj || null; }
   var seasonDone = S.calIdx >= S.cal.length;
   var curEvent = !seasonDone ? S.cal[S.calIdx] : null;
   var avTiers = availableTiers(S);
@@ -1302,14 +1304,14 @@ export default function Arena(props) {
         {confetti && (<Confetti />)}
         {histLayer()}
         {showHelp && (<HelpScreen S={S} onClose={function(){setHelp(false)}} />)}
-        {showBracket && (<BracketView ts={ts} ranks={rkMap} playerName={S.pName} onClose={function(){setShowBracket(false)}} />)}
+        {showBracket && (<BracketView ts={ts} hurts={hurtIn} ranks={rkMap} playerName={S.pName} onClose={function(){setShowBracket(false)}} />)}
         {showScout && scoutT && pm && ts.alive && (<ScoutSheet scout={scoutT} onClose={function(){setShowScout(false)}} />)}
         <div style={{maxWidth:520,margin:"0 auto",textAlign:"left"}}>
         {inTent && (<TourneyRoom title={ts.eventName || tier.name} round={rNames[ts.round]} bestOf={tier.bo || 3} arena={arena} you={{ name: S.pName, kit: ts.gear || null }} scout={scoutT} cond={ts.cond} coach={tipOn("match")} hurt={hurtNow} walks={ts.walks}
           isFinal={ts.round >= tier.rounds-1} resume={resumeSet(ts.match)} road={road} prizeTitle={ts.round >= tier.rounds-1 ? "Win this and it's yours" : "Win this and you're in the " + rNames[ts.round+1]}
           prize={{ pts: Math.round(tier.pts[ts.round] * (ts.ptsMul || 1)), money: Math.round(((tier.money||[])[ts.round]||0) * (ts.moneyMul || 1)) }} next={nextUp} news={drawNews}
           busy={showBracket || showScout || showHelp} onDraw={function(){ setShowBracket(true); }} onReport={function(){ setShowScout(true); }} onHelp={function(){ setHelp(true); }} onGo={function(){ setRiding(matchKey); }} />)}
-        {pm && ts.alive && opp && !opening && !inTent && (<MatchHeader tierName={ts.eventName || tier.name} fit={fitOf(S.player)} injured={(S.player.inj || []).length > 0} roundLabel={rNames[ts.round]} bestOf={tier.bo || 3} rounds={rNames} roundIdx={ts.round} />)}
+        {pm && ts.alive && opp && !opening && !inTent && (<MatchHeader tierName={ts.eventName || tier.name} fit={fitOf(S.player)} inj={S.player.inj} roundLabel={rNames[ts.round]} bestOf={tier.bo || 3} rounds={rNames} roundIdx={ts.round} />)}
 
         {openingShow}
         {pm && ts.alive && opp && !opening && !inTent && (
@@ -1343,7 +1345,7 @@ export default function Arena(props) {
         {gala && (<SeasonGala S={S} champ={gala.champ} runnerUp={gala.runnerUp} champRank={gala.champRank} awards={gala.awards} you={gala.you} hall={gala.hall} goal={gala.goal} farewell={gala.farewell} retire={gala.retire} pName={S.pName} onDone={finishGala} />)}
         <style dangerouslySetInnerHTML={{__html:CSS}} />
         {showHelp && (<HelpScreen S={S} onClose={function(){setHelp(false)}} />)}
-        {showGroups && (<GroupsSheet fs={fs} ranks={rkF} playerName={S.pName} onClose={function(){ setShowGroups(false); }} />)}
+        {showGroups && (<GroupsSheet fs={fs} hurts={hurtIn} ranks={rkF} playerName={S.pName} onClose={function(){ setShowGroups(false); }} />)}
         {fs.champ && !gala && (<div style={{maxWidth:520,margin:"0 auto"}}><FinalsEnd season={S.sNum} arena={arenaName(6)} fs={fs} you={{ name: S.pName, kit: null }} ranks={rkF} qualified={pQ} onDone={openGala} /></div>)}
         {openingShow}
         {fpm&&fopp&&!fs.champ&&!opening&&(function(){
@@ -1353,12 +1355,12 @@ export default function Arena(props) {
           return (<div style={{maxWidth:520,margin:"0 auto 6px",textAlign:"left"}}>
           {showScout && (<ScoutSheet scout={scoutF} onClose={function(){setShowScout(false)}} />)}
           {tent && (<TourneyRoom title={"Season " + S.sNum + " Finals"} round={stage ? stageName : "Group match " + (wins.length + 1) + " of 3"} bestOf={FINALS_BO} arena={arenaName(6)} you={{ name: S.pName, kit: null }} scout={scoutF} hurt={newHurt(S)} isFinal={stage === 2} resume={resumeSet(fs.match)}
-            group={stage === 0 ? (<GroupTable i={hi} house={fs.houses[hi]} gm={fs.gm} ranks={rkF} playerName={S.pName} />) : (<Knockout fs={fs} ranks={rkF} playerName={S.pName} />)}
+            group={stage === 0 ? (<GroupTable i={hi} house={fs.houses[hi]} gm={fs.gm} ranks={rkF} playerName={S.pName} hurts={hurtIn} />) : (<Knockout fs={fs} ranks={rkF} playerName={S.pName} hurts={hurtIn} />)}
             prizeTitle={["Top of the group goes through","Win this and you're in the World Final","Win this and you're world champion"][stage]} road={["Groups","Semifinal","World Final"].map(function(l, i){ return { label: l, state: i < stage ? "won" : i === stage ? "now" : "" }; })}
             next={stage === 0 ? "Three matches each, and only the winner of every group rides on. Level on wins? Whoever won when they met goes through." : other ? (other.w ? (<span>In the final: <b style={{color:C.text}}>{sh(other.w.name)}</b> (#{rkF[other.w.id]}).</span>) : (<span>In the final: <b style={{color:C.text}}>{sh(other.a.name)}</b> or <b style={{color:C.text}}>{sh(other.b.name)}</b>.</span>)) : null}
             busy={showGroups || showScout || showHelp} onDraw={function(){ setShowGroups(true); }} onReport={function(){ setShowScout(true); }} onHelp={function(){ setHelp(true); }} onGo={function(){ setRiding(fKey); }} />)}
           {!tent && (<>
-          <MatchHeader tierName={"Season " + S.sNum + " Finals"} fit={fitOf(S.player)} injured={(S.player.inj || []).length > 0} roundLabel={stageName} bestOf={FINALS_BO} rounds={["Groups","Semifinal","World Final"]} roundIdx={stage} />
+          <MatchHeader tierName={"Season " + S.sNum + " Finals"} fit={fitOf(S.player)} inj={S.player.inj} roundLabel={stageName} bestOf={FINALS_BO} rounds={["Groups","Semifinal","World Final"]} roundIdx={stage} />
           <PowerBar key={"f-"+fs.phase+"-"+fopp.id} tier={6} crowd={1} road={(fs.log||[]).filter(function(m){ return m.won; }).map(function(m){ return { name: sh(m.opp), round: m.phase === "groups" ? "Groups" : "Semifinal", rank: m.oppRank || null, sc: m.sc || null }; })} scout={scoutF} onDone={onFR} oppSkill={fopp.skill||60} myTalent={handsTalent(S.player.hm) || 50} diff={fs.phase==="final"?5:fs.phase==="semis"?4:3} tr={effTr(S.player)} otr={effTr(fopp)} fit={fitOf(S.player)} oppFit={afterMatches(fitOf(fopp), finalsRidden(fs, fopp.id), FINALS_BO)} playerName={S.pName} playerEmoji="⚔️" oppName={sh(fopp.name)} oppEmoji={fopp.emoji||"👤"} oppId={fopp.id} oppRank={fRank} myRank={pRank} fans={fansOf(S.player)} oppFans={crowdLove(fopp, fRank)} tierColor={fs.phase==="final"?"#b45309":"#8b5cf6"} roundLabel={fs.phase==="final"?"World Final":fs.phase==="semis"?"Semifinal":"Group Stage"}
           h2h={(function(){ var m = (S.player.h2h && S.player.h2h[fopp.id]) || []; return { w: m.filter(function(x){return x.w;}).length, l: m.filter(function(x){return !x.w;}).length, last: m.length ? !!m[m.length-1].w : null }; })()}
           oppCareer={fopp.best || {}} playerCareer={S.player.best || {}}

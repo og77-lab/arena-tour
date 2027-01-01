@@ -94,7 +94,7 @@ export var INJURIES = [
 export var INJ_BY_ID = {}; INJURIES.forEach(function (x) { INJ_BY_ID[x.id] = x; });
 export function sevOf(x) { return (x && x.sev) || 1; }
 /* The grade she rides with: numbed, it's only a knock */
-function rideSev(x) { return x.j ? 1 : sevOf(x); }
+export function rideSev(x) { return x.j ? 1 : sevOf(x); }
 /* The injury that keeps a rider off the lanes, or null */
 export function laidUp(p) { return ((p && p.inj) || []).filter(function (x) { return sevOf(x) === 3 && !x.j; })[0] || null; }
 /* How bad, by how worn that side was: a knock nearly always above 20%, laid up only under 10% */

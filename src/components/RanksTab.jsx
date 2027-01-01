@@ -7,6 +7,7 @@ import { SLAM_CUT } from "../engine/fans";
 import { C, HEAD, card2, title2, button2 } from "../ui/theme";
 import { Face, PLAYER_PALETTE, paletteFor } from "./Rider";
 import Icon from "./Icons";
+import { HurtName } from "./InjuryMark";
 import Segments from "./Segments";
 
 var FINALS_CUT = 16, SOFT = { fontSize: 14, fontWeight: 700, lineHeight: 1.42, color: C.textSoft };
@@ -61,7 +62,7 @@ function Rider(props) {
     <button onClick={props.onOpen} data-me-row={me ? "1" : undefined} style={{ display: "flex", alignItems: "center", gap: 10, width: me ? "calc(100% + 16px)" : "100%", margin: me ? "0 -8px" : 0, padding: me ? "9px 8px" : "9px 0", boxSizing: "border-box", border: "none", borderTop: props.first || me ? "none" : "1px solid " + C.line, borderRadius: me ? 13 : 0, background: me ? C.goldSoft : "none", textAlign: "left", cursor: "pointer", fontFamily: "inherit", color: C.text }}>
       <span style={{ width: r > 999 ? 42 : 34, flexShrink: 0, textAlign: "center", fontFamily: HEAD, fontWeight: 600, fontSize: 16, color: C.textSoft }}>{r < 4 ? (<span style={{ display: "inline-block", width: 32, height: 32, borderRadius: 16, lineHeight: "32px", fontSize: 17, color: C.ink, background: MEDAL[r - 1] }}>{r}</span>) : r}</span>
       <Face palette={me ? PLAYER_PALETTE : paletteFor(p.id, r)} size={42} />
-      <span style={{ flex: 1, minWidth: 0 }}><span style={Object.assign(title2(16.5), { display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", lineHeight: 1.25 })}>{me ? S.pName : sh(p.name)}</span><span style={{ display: "block", marginTop: 1, fontSize: 13.5, fontWeight: 700, lineHeight: 1.35, color: C.textSoft }}>{riv ? (<b style={{ color: C.redInk }}>Your arch-rival</b>) : sub}{h.length ? (<>, <span style={{ whiteSpace: "nowrap" }}>{w * 2 > h.length ? "you lead " + w + "–" + (h.length - w) : w * 2 < h.length ? "she leads " + (h.length - w) + "–" + w : "level at " + w + "–" + w}</span></>) : null}</span></span>
+      <span style={{ flex: 1, minWidth: 0 }}><span style={Object.assign(title2(16.5), { display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", lineHeight: 1.25 })}><HurtName inj={me ? S.player.inj : p.inj} size={18}>{me ? S.pName : sh(p.name)}</HurtName></span><span style={{ display: "block", marginTop: 1, fontSize: 13.5, fontWeight: 700, lineHeight: 1.35, color: C.textSoft }}>{riv ? (<b style={{ color: C.redInk }}>Your arch-rival</b>) : sub}{h.length ? (<>, <span style={{ whiteSpace: "nowrap" }}>{w * 2 > h.length ? "you lead " + w + "–" + (h.length - w) : w * 2 < h.length ? "she leads " + (h.length - w) + "–" + w : "level at " + w + "–" + w}</span></>) : null}</span></span>
       <span style={title2(17)}>{n(p.sp)}</span>
     </button>
   );
