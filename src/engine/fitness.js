@@ -83,7 +83,8 @@ export var WORSE = 0.06, LAID_UP = 2, LAID_UP_LONG = 3;
 /* fx = what a knock does to her bar; a bad one does BAD times as much. numb = something can be taken for it */
 export var BAD = 3;
 export var INJURIES = [
-  { id: "hamstring", side: "g", icon: "🦵", name: "Pulled hamstring", bad: "Torn hamstring", fx: { speed: 0.17 }, len: 2 },
+  /* the knee was a hamstring once: it keeps the id, for the careers already carrying one */
+  { id: "hamstring", side: "g", icon: "🦵", name: "Twisted knee", bad: "Knackered knee", fx: { speed: 0.17 }, len: 2 },
   { id: "elbow", side: "g", icon: "💪", name: "Jouster's elbow", bad: "Locked elbow", fx: { aim: -2.2 }, len: 3, numb: true },
   { id: "back", side: "g", icon: "🪑", name: "Creaky back", bad: "Seized-up back", fx: { aim: -1, miss: -3, zone: -0.5 }, len: 2, numb: true },
   { id: "claw", side: "r", icon: "🐾", name: "Sprained claw", bad: "Broken claw", fx: { zone: -1.9 }, len: 3, numb: true },
@@ -126,7 +127,7 @@ export function treatInjuries(list, g, r) { return (list || []).map(function (x)
 
 /* ── Something for the pain ── soup for her, corn for him: this tournament is ridden with no more than a knock. The tournament
    ridden numb does the damage, so when it's over (whatever happened in it, ridden or not) there's NUMB_RISK she's laid up for the
-   next two. Otherwise the injury simply runs its course. Once per injury, not for muscles (hamstring, wing). */
+   next two. Otherwise the injury simply runs its course. Once per injury, not for a knee or a wing. */
 export var NUMB_RISK = 0.4, NUMB_OUT = 2, NUMB_MUL = 0.25;
 export var NUMB = {
   g: { id: "soup", icon: "🍲", name: "Mavis's special soup", about: "Mostly leek. The rest is a family secret, and so is the licence. You won't feel a thing until it wears off." },

@@ -64,7 +64,7 @@ export default function JoustStage(props) {
   var preKey = [props.youArt, props.foeArt, JSON.stringify(props.youKit || {}), JSON.stringify(props.foeKit || {})].join("|");
   useEffect(function () {
     if (typeof Image === "undefined") return;
-    artFiles(props.youArt, props.youKit).concat(artFiles(props.foeArt, props.foeKit)).forEach(function (src) { var im = new Image(); im.src = src; });
+    artFiles(props.youArt, props.youKit, (props.you || {}).inj).concat(artFiles(props.foeArt, props.foeKit, (props.foe || {}).inj)).forEach(function (src) { var im = new Image(); im.src = src; });
   }, [preKey]);
   var art = !!(props.youArt && props.foeArt);
 

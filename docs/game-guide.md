@@ -339,7 +339,7 @@ A bad one ridden on without the physio (or a contract on that side) has a 6% cha
 
 | Injury | Side | Knock | Bad one | Can be numbed |
 |---|---|---|---|---|
-| 🦵 Hamstring | Granny | Bar 17% faster | 51% | No |
+| 🦵 Knee | Granny | Bar 17% faster | 51% | No |
 | 💪 Elbow | Granny | 2.2 points off every strike | 6.6 | Yes |
 | 🪑 Back | Granny | 1 point off every strike, misses cost 3 more, gold 0.5% narrower | 3, 9, 1.5% | Yes |
 | 🐾 Claw | Rooster | Gold 1.9% narrower | 5.7% | Yes |

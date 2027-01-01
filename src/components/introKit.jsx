@@ -102,7 +102,7 @@ export function fetchArt(arena, tier, palettes, wait, more) {
     "abcdefghijkl".split("").forEach(function (c) { files.push("/art/layers/crowd-" + c + "-cheer.webp"); });
     if (tier >= 3) [1, 2, 3].forEach(function (n) { files.push("/art/layers/crowd-far-" + n + ".webp"); });
   }
-  (palettes || []).forEach(function (p) { if (p && p.art) files = files.concat(artFiles(p.art, p.kit)); });
+  (palettes || []).forEach(function (p) { if (p && p.art) files = files.concat(artFiles(p.art, p.kit, p.inj)); });
   var all = Promise.all(files.map(function (src) {
     return asked[src] || (asked[src] = new Promise(function (ok) { var im = new Image(); im.onload = im.onerror = ok; im.src = src; }));
   }));
