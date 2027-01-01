@@ -22,7 +22,7 @@ function packNpc(n) {
     n.id, n.name, n.emoji || "", Math.round(num(n.skill) * 10), num(n.pot), Math.round(num(n.sp)), Math.round(num(n.ap)),
     trimNulls(TR.map(function (k) { return num(tr[k]); })), trimNulls(bestArr),
     Math.round(num(n.money)), n.fg == null ? null : n.fg, n.fr == null ? null : n.fr,
-    n.inj && n.inj.length ? n.inj.map(function (x) { return [x.id, x.left]; }) : null,
+    n.inj && n.inj.length ? n.inj.map(function (x) { var f = (x.t ? 1 : 0) + (x.j ? 2 : 0) + (x.u ? 4 : 0); return trimNulls([x.id, x.left, x.sev || null, f]); }) : null,
     extra, n.y == null ? null : n.y /* seasons on the tour (engine/aging) */
   ]);
 }
@@ -33,7 +33,7 @@ function unpackNpc(a) {
   n.money = num(a[9]);
   if (a[10] != null) n.fg = a[10];
   if (a[11] != null) n.fr = a[11];
-  if (a[12]) n.inj = a[12].map(function (x) { return { id: x[0], left: x[1] }; });
+  if (a[12]) n.inj = a[12].map(function (x) { var o = { id: x[0], left: x[1] }; if (x[2]) o.sev = x[2]; if (x[3] & 1) o.t = 1; if (x[3] & 2) o.j = 1; if (x[3] & 4) o.u = 1; return o; });
   if (a[14] != null) n.y = a[14];
   if (a[13]) { var ex = a[13]; Object.keys(ex).forEach(function (k) { if (k === "_best") Object.assign(n.best, ex._best); else n[k] = ex[k]; }); }
   return n;

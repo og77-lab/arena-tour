@@ -49,6 +49,12 @@ var QUESTIONS = {
     "Early exit at {tier}. Is it time to retire the rooster?",
     "Spectators say they barely had time to sit down. What happened?"
   ],
+  hurt: [
+    "You left {tier} on a stretcher. How's the patient?",
+    "Nobody beat you at {tier}, and you're still going home. How does that feel?",
+    "Withdrawn hurt in the {round}. Did you push it too far, Granny?",
+    "Your fans are sending grapes. When will we see you back in the lanes?"
+  ],
   rival: [
     "{foe} has your number lately. What's going on between you two?",
     "That's another loss to {foe}. Is this a rivalry now?",
@@ -58,9 +64,14 @@ var QUESTIONS = {
   ]
 };
 
-/* high = you won it or went deep; low = you lost */
+/* high = you won it or went deep; low = you lost; hurt = you withdrew injured */
 var ANSWERS = {
   sass: {
+    hurt: [
+      "Nobody on that tour could stop me. I had to do it myself.",
+      "Tell the others to enjoy it while it lasts. It's two weeks.",
+      "They all look very relieved. Write that down."
+    ],
     high: [
       "{beat} rides like she's parallel parking a shopping trolley. Lovely woman, though.",
       "I'd thank my opponents, but honestly I barely noticed them.",
@@ -87,6 +98,11 @@ var ANSWERS = {
     ]
   },
   excuse: {
+    hurt: [
+      "I sneezed on the back swing. The rest is physics.",
+      "I was fine until I bent down for my biscuit.",
+      "The doctor says rest. The doctor is eleven, by the look of him."
+    ],
     high: [
       "The secret's in the porridge. Three bowls and a splash of rooster tonic.",
       "I wasn't even trying. I thought it was the queue for the post office.",
@@ -114,6 +130,11 @@ var ANSWERS = {
     ]
   },
   sporting: {
+    hurt: [
+      "My next opponent sent me a fruit cake. I've never been so worried.",
+      "The stretcher boys were lovely. I've knitted them both hats.",
+      "These things happen, dear. Mostly to me."
+    ],
     high: [
       "Lovely week. Nobody fell off, and the tea was hot. That's a win in my book.",
       "Biscuits for everyone on the way out — I baked for all of you. Especially the losers.",
@@ -140,6 +161,11 @@ var ANSWERS = {
     ]
   },
   bold: {
+    hurt: [
+      "I'll be back, and I'm bringing a bigger cushion.",
+      "Next time I leave on a stretcher, the trophy's coming with me.",
+      "Doctor says six weeks. I've told him he can have one."
+    ],
     high: [
       "Next week I'm winning again. Somebody warn the trophy.",
       "Tell the golden helmets to keep their seats warm. I'm coming for them.",
@@ -181,7 +207,7 @@ function fresh(pool, v, seen, rnd) {
 export function makeInterview(ctx, vars, rnd, seen) {
   rnd = rnd || Math.random; seen = seen || []; vars = vars || {};
   var outlet = OUTLETS[Math.floor(rnd() * OUTLETS.length)];
-  var group = ctx === "champion" || ctx === "deep" ? "high" : "low";
+  var group = ctx === "champion" || ctx === "deep" ? "high" : ctx === "hurt" ? "hurt" : "low";
   var q = fresh(QUESTIONS[ctx] || QUESTIONS.deep, vars, seen, rnd);
   var tones = shuffle(TONES, rnd).slice(0, 3);
   var lines = tones.map(function (t) { return { tone: t, line: fresh(ANSWERS[t][group], vars, seen, rnd) }; });

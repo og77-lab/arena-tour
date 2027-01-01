@@ -327,19 +327,30 @@ You have **two fitness meters**, 0–100%: 👵 the granny's and 🐓 the rooste
 - **Physio staff** (Train → Help, one booking a week): 👩‍⚕️ Nurse Nellie +25% granny, 🩺 Dr. Featherby the rooster chiropractor +25% rooster, 🛁 a spa weekend at Bingo-on-Sea +14% both — straight away, and it heals injuries on that side a tournament sooner.
 - **Season contract** (Train → Help): hire Nurse Nellie for the granny **or** Dr. Featherby for the rooster until the season ends. Every week, played or rested, that side gets back another 16% of what it's missing, and its injuries heal a tournament sooner. One contract a season; it doesn't use the week's investment. It costs about 1.5 champion's prizes for a full season ($690K at Masters level), less for every week already gone. Rivals can hire too.
 - **Train → Condition** shows both meters, what tiredness is doing to your bar right now, how much comes back next time, how tired you finished your last tournament, your injuries, and a warning under 35%.
-- **Injuries:** ride on under 35% and every match risks one (up to 10% a match at 0). An injury knocks 2–3 levels off one or two stats for 2–3 tournaments:
+- **Injuries:** over 35% nobody gets hurt. Under it every match risks an injury (up to 10% a match at 0), and the lower the meter, the worse it is:
 
-| Injury | Side | Effect | Lasts |
+| Grade | When | What it does | Lasts (this tournament included) |
 |---|---|---|---|
-| 🦵 Pulled hamstring | Granny | Reflexes (slower bar) −3 | 2 tournaments |
-| 💪 Jouster's elbow | Granny | Aim (extra points) −3 | 3 |
-| 🪑 Creaky back | Granny | Stubbornness (softer misses) −3 | 2 |
-| 🐾 Sprained claw | Rooster | Steady Stride (bigger gold) −3 | 3 |
-| 🪽 Pulled wing | Rooster | Stamina (less speed-up) −3 | 2 |
-| 🦴 Bruised wishbone | Rooster | Steady Stride (bigger gold) −2, Stamina (less speed-up) −2 | 2 |
+| **A knock** | Mostly 20–35% | Your bar is a bit worse: about 2 points a strike | 2–3 tournaments |
+| **A bad one** | Mostly under 20% | Like riding exhausted, on top of being tired: about 4–8 points a strike | 3 |
+| **Laid up** | Only under 10%, or a neglected bad one | You withdraw and keep what you'd won; no riding | This one and the next (the next two if neglected) |
 
-A week off counts down an injury too.
-- The Season Finals tire you too, and can injure you.
+A bad one ridden on without the physio (or a contract on that side) has a 6% chance every match of laying you up. In a granny's first season nothing is worse than a bad one.
+
+| Injury | Side | Knock | Bad one | Can be numbed |
+|---|---|---|---|---|
+| 🦵 Hamstring | Granny | Bar 17% faster | 51% | No |
+| 💪 Elbow | Granny | 2.2 points off every strike | 6.6 | Yes |
+| 🪑 Back | Granny | 1 point off every strike, misses cost 3 more, gold 0.5% narrower | 3, 9, 1.5% | Yes |
+| 🐾 Claw | Rooster | Gold 1.9% narrower | 5.7% | Yes |
+| 🪽 Wing | Rooster | Bar 10% faster, speeds up 40% more | 30%, 120% | No |
+| 🦴 Wishbone | Rooster | Gold 1.5% narrower, speeds up 30% more | 4.5%, 90% | Yes |
+
+A week off counts down an injury too. The physio heals a knock or a bad one a tournament sooner; laid up, only time helps.
+
+- **Something for the pain** (Train → Help, or the button on Home when you're laid up): 🍲 Mavis's special soup for the granny, 🌽 pep corn for the rooster. You ride this tournament with only a knock. When it's over there's a **40% chance you're laid up for the next two tournaments**, whatever happened in it and whatever you do after: the riding numb is what does the damage. Otherwise the injury runs its course. Once per injury, and it uses the week's booking.
+- **Walkovers:** rivals get hurt by the same rules. If your next opponent can't go on you're through without riding: you get the points, but the crowd doesn't count it as a win. The final is always ridden.
+- **The Season Finals are a tournament like any other:** they tire you and can injure you, and what's left of an injury afterwards goes with you into the first weeks of the new season. If you're laid up for them, the next in line takes your place.
 - Every rider on tour plays by the same fitness rules.
 
 ![Condition: how tired you both are, and what it costs you](guide-img/train-condition.jpg)
@@ -356,6 +367,7 @@ Prize money buys **one investment per tournament week** (all under **Train → H
 | 📣 Private session | +10 TP at Futures and Challenger level, 15 at the 250s, 27 at the 500s, 52 at the Masters | 20% of a champion's prize at your top open tier — about $900 at Futures, $90K at Masters |
 | 🎟️ Paid entry | The tier above your range, this week only (tournament list) | 35% of that tier's champion's prize — about $5.7K for Challenger |
 | 🩺 Physio | Nurse Nellie, Dr. Featherby or a spa weekend: fitness back now, injuries heal sooner | 12–18% of a champion's prize at your top open tier |
+| 🍲 Something for the pain | Ride on a bad injury this week, and risk being laid up after it. Offered only when you need it | 25% of a champion's prize at your top open tier |
 | 🧬 Pedigree certificate | On sale once the rooster's Stamina (less speed-up) or Steady Stride (bigger gold) starts to age. Each certificate raises the highest level you can train both to by 2 (+2, +4, +6), on top of their age ceilings | $250K, $1M, $3M |
 
 **Two things don't use the weekly investment:**
@@ -441,7 +453,7 @@ Tap your granny on Home for your own. It also shows your accuracy, measured from
 
 When the season is over, the **Grand Gala** plays: the world champion is crowned, the season's awards are handed out one envelope at a time (most titles, biggest climb, most training, your best quote, fan favourite — and the participation ribbon), your season in numbers, the hall of the golden helmets, the grannies who retire this year (*In memoriam, mostly* — with how each one left), anyone entering the **Hall of Fame**, and a goal for next season.
 
-Your training, prize money, lances and saddles, badges, fans, rival and newspaper archive all carry over into the new season (your fitness starts fresh and injuries heal over the break) — and so do last season's points, which you'll defend week by week.
+Your training, prize money, lances and saddles, badges, fans, rival and newspaper archive all carry over into the new season (your fitness starts fresh, but an injury from the end of the season comes with you) — and so do last season's points, which you'll defend week by week.
 
 ## 19. Age, retirement & legends
 

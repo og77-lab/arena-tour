@@ -66,43 +66,108 @@ export function afterMatches(f, n, bo) { var c = matchCost(bo); return { g: clam
 /* Between tournaments: partial recovery, double on a week off */
 /* care = 1 when that side has a season contract */
 export function recoveryOf(bounce, rested, v, care) { return BASE_RECOVERY + ((rested ? REST_SHARE : MISSING_SHARE) + (care ? CARE_SHARE : 0)) * (100 - (v == null ? 100 : v)) + PER_BOUNCE * bounceLv(bounce) * (rested ? 2 : 1); }
-/* A rival this worn out sits the week out to recover (same rule the player can choose) */
-export function resting(p) { var f = fitOf(p); return Math.min(f.g, f.r) < INJURY_LINE; }
+/* A rival this worn out, or laid up, sits the week out to recover (same rule the player can choose) */
+export function resting(p) { var f = fitOf(p); return Math.min(f.g, f.r) < INJURY_LINE || !!laidUp(p); }
 export function recover(f, bounce, rested, care) { care = care || {}; return { g: clamp(f.g + recoveryOf(bounce, rested, f.g, care.g)), r: clamp(f.r + recoveryOf(bounce, rested, f.r, care.r)) }; }
 
-/* ── Injuries ── Under 35% a match can injure you: the lower the meter, the likelier (up to 10% a match at 0).
-   An injury knocks a few levels off one or two stats for a few tournaments. */
+/* ── Injuries ── Above 35% nobody gets hurt. Under it every match risks an injury: the lower the meter, the likelier (up to
+   10% a match at 0) and the worse. Three grades (sev):
+     1 a knock     the bar is a bit worse for a few tournaments
+     2 a bad one   like riding exhausted, on top of being tired; ridden on without treatment, any match can turn it into…
+     3 laid up     out of this tournament and the next one (the next two if a bad one was neglected)
+   In a rider's first season nothing worse than a bad one. The same rules for you and every rival.
+   Kept on the rider as inj: [{ id, left (tournaments, this one included), sev, t: treated, j: numbed for this tournament, u: numbed once already }];
+   saves from before the grades have no sev: a knock. */
 export var INJURY_LINE = 35, INJURY_MAX = 0.1;   /* a match at 0% risks an injury 1 time in 10 */
+export var WORSE = 0.06, LAID_UP = 2, LAID_UP_LONG = 3;
+/* fx = what a knock does to her bar; a bad one does BAD times as much. numb = something can be taken for it */
+export var BAD = 3;
 export var INJURIES = [
-  { id: "hamstring", side: "g", icon: "🦵", name: "Pulled hamstring", mods: { r: -3 }, len: 2 },
-  { id: "elbow", side: "g", icon: "💪", name: "Jouster's elbow", mods: { f: -3 }, len: 3 },
-  { id: "back", side: "g", icon: "🪑", name: "Creaky back", mods: { g: -3 }, len: 2 },
-  { id: "claw", side: "r", icon: "🐾", name: "Sprained claw", mods: { p: -3 }, len: 3 },
-  { id: "wing", side: "r", icon: "🪽", name: "Pulled wing", mods: { s: -3 }, len: 2 },
-  { id: "wishbone", side: "r", icon: "🦴", name: "Bruised wishbone", mods: { p: -2, s: -2 }, len: 2 }
+  { id: "hamstring", side: "g", icon: "🦵", name: "Pulled hamstring", bad: "Torn hamstring", fx: { speed: 0.17 }, len: 2 },
+  { id: "elbow", side: "g", icon: "💪", name: "Jouster's elbow", bad: "Locked elbow", fx: { aim: -2.2 }, len: 3, numb: true },
+  { id: "back", side: "g", icon: "🪑", name: "Creaky back", bad: "Seized-up back", fx: { aim: -1, miss: -3, zone: -0.5 }, len: 2, numb: true },
+  { id: "claw", side: "r", icon: "🐾", name: "Sprained claw", bad: "Broken claw", fx: { zone: -1.9 }, len: 3, numb: true },
+  { id: "wing", side: "r", icon: "🪽", name: "Pulled wing", bad: "Torn wing", fx: { speed: 0.1, accel: 0.4 }, len: 2 },
+  { id: "wishbone", side: "r", icon: "🦴", name: "Bruised wishbone", bad: "Cracked wishbone", fx: { zone: -1.5, accel: 0.3 }, len: 2, numb: true }
 ];
 export var INJ_BY_ID = {}; INJURIES.forEach(function (x) { INJ_BY_ID[x.id] = x; });
-/* After a match: maybe an injury (rand = a 0..1 source, so the quick sim can pass its own) */
-export function rollInjury(f, rand) {
-  var r = rand || Math.random, sides = [];
+export function sevOf(x) { return (x && x.sev) || 1; }
+/* The grade she rides with: numbed, it's only a knock */
+function rideSev(x) { return x.j ? 1 : sevOf(x); }
+/* The injury that keeps a rider off the lanes, or null */
+export function laidUp(p) { return ((p && p.inj) || []).filter(function (x) { return sevOf(x) === 3 && !x.j; })[0] || null; }
+/* How bad, by how worn that side was: a knock nearly always above 20%, laid up only under 10% */
+function gradeOf(v, r, rookie) { var x = r(), g = v >= 20 ? (x < 0.92 ? 1 : 2) : v >= 10 ? (x < 0.6 ? 1 : 2) : x < 0.4 ? 1 : x < 0.78 ? 2 : 3; return rookie ? Math.min(2, g) : g; }
+/* After a match: maybe an injury (rand = a 0..1 source). p = the rider, care = her season contract (careOf) */
+export function rollInjury(f, p, care, rand) {
+  var r = rand || Math.random, sides = [], rookie = !!p && (p.y || 1) <= 1, old = (p && p.inj) || [];
+  /* riding on with a bad one nobody has looked at */
+  for (var k = 0; k < old.length; k++) { var d = INJ_BY_ID[old[k].id]; if (d && !rookie && sevOf(old[k]) === 2 && !old[k].t && !old[k].j && !(care && care[d.side]) && r() < WORSE) return { id: old[k].id, left: LAID_UP_LONG, sev: 3, w: 1 }; }
   if (f.g < INJURY_LINE) sides.push("g"); if (f.r < INJURY_LINE) sides.push("r");
   for (var i = 0; i < sides.length; i++) {
     var v = sides[i] === "g" ? f.g : f.r;
-    if (r() < (INJURY_LINE - v) / INJURY_LINE * INJURY_MAX) { var pool = INJURIES.filter(function (x) { return x.side === sides[i]; }); var pick = pool[Math.floor(r() * pool.length)]; return { id: pick.id, left: pick.len }; }
+    if (r() < (INJURY_LINE - v) / INJURY_LINE * INJURY_MAX) { var pool = INJURIES.filter(function (x) { return x.side === sides[i]; }), pick = pool[Math.floor(r() * pool.length)], sev = gradeOf(v, r, rookie); return { id: pick.id, left: sev === 3 ? LAID_UP : sev === 2 ? 3 : pick.len, sev: sev }; }
   }
   return null;
 }
-export function addInjury(list, inj) { if (!inj) return list || []; var out = (list || []).filter(function (x) { return x.id !== inj.id; }); out.push(inj); return out; }
-/* One tournament (or week off) passes */
-export function tickInjuries(list) { return (list || []).map(function (x) { return { id: x.id, left: x.left - 1 }; }).filter(function (x) { return x.left > 0; }); }
-/* Physio shortens injuries on its side by a tournament */
-export function treatInjuries(list, g, r) { return (list || []).map(function (x) { var d = INJ_BY_ID[x.id]; return (d && ((d.side === "g" && g) || (d.side === "r" && r))) ? { id: x.id, left: x.left - 1 } : x; }).filter(function (x) { return x.left > 0; }); }
-/* Stats as they ride today: training minus injuries (never below 0) */
-export function effTr(p) {
-  var tr = Object.assign({}, (p && p.tr) || {}); ((p && p.inj) || []).forEach(function (x) { var d = INJ_BY_ID[x.id]; if (!d) return; Object.keys(d.mods).forEach(function (k) { tr[k] = Math.max(0, (tr[k] || 0) + d.mods[k]); }); });
-  return tr;
+/* A second injury to the same place keeps the worse of the two */
+export function addInjury(list, inj) {
+  if (!inj) return list || [];
+  var old = (list || []).filter(function (x) { return x.id === inj.id; })[0], out = (list || []).filter(function (x) { return x.id !== inj.id; });
+  if (old && sevOf(old) >= sevOf(inj)) { var keep = Object.assign({}, old, { left: Math.max(old.left, inj.left) }); return out.concat([keep]); }
+  var n = Object.assign({}, inj); if (old && old.j) n.j = 1; if (old && old.u) n.u = 1;
+  if (n.j && sevOf(n) === 3) delete n.j; /* worse than what was numbed: she's down */
+  return out.concat([n]);
 }
-export function injuryText(x) { var d = INJ_BY_ID[x.id]; if (!d) return ""; var names = { r: "Reflexes (slower bar)", f: "Aim (extra points)", g: "Stubbornness (softer misses)", p: "Steady Stride (bigger gold)", s: "Stamina (less speed-up)" }; return d.icon + " " + d.name + ": " + Object.keys(d.mods).map(function (k) { return names[k] + " " + d.mods[k]; }).join(", ") + " · " + x.left + " tournament" + (x.left > 1 ? "s" : "") + " left"; }
+/* One tournament (or week off) passes */
+export function tickInjuries(list) { return (list || []).map(function (x) { return Object.assign({}, x, { left: x.left - 1 }); }).filter(function (x) { return x.left > 0; }); }
+/* Physio heals injuries on its side a tournament sooner and stops a bad one getting worse. Laid up, only time helps */
+export function treatInjuries(list, g, r) { return (list || []).map(function (x) { var d = INJ_BY_ID[x.id]; return d && sevOf(x) < 3 && ((d.side === "g" && g) || (d.side === "r" && r)) ? Object.assign({}, x, { left: x.left - 1, t: 1 }) : x; }).filter(function (x) { return x.left > 0; }); }
+
+/* ── Something for the pain ── soup for her, corn for him: this tournament is ridden with no more than a knock. The tournament
+   ridden numb does the damage, so when it's over (whatever happened in it, ridden or not) there's NUMB_RISK she's laid up for the
+   next two. Otherwise the injury simply runs its course. Once per injury, not for muscles (hamstring, wing). */
+export var NUMB_RISK = 0.4, NUMB_OUT = 2, NUMB_MUL = 0.25;
+export var NUMB = {
+  g: { id: "soup", icon: "🍲", name: "Mavis's special soup", about: "Mostly leek. The rest is a family secret, and so is the licence. You won't feel a thing until it wears off." },
+  r: { id: "corn", icon: "🌽", name: "Pep corn", about: "Corn soaked overnight in the vicar's sherry. He can't feel his feet, and he's stopped asking whose they are." }
+};
+/* The injury something can be taken for right now, or null */
+export function numbable(p) { return ((p && p.inj) || []).filter(function (x) { var d = INJ_BY_ID[x.id]; return d && d.numb && sevOf(x) > 1 && !x.j && !x.u; }).sort(function (a, b) { return sevOf(b) - sevOf(a); })[0] || null; }
+export function numbInjury(list, id) { return (list || []).map(function (x) { return x.id === id ? Object.assign({}, x, { j: 1, u: 1 }) : x; }); }
+/* The tournament is over: time passes, and whatever was numbed is paid for. Returns { inj, numb: "out" | "held" | null, id } */
+export function afterTournament(p, care, rand) {
+  var r = rand || Math.random, list = (p && p.inj) || [], was = list.filter(function (x) { return x.j; })[0], c = care || {}, res = null;
+  var out = treatInjuries(tickInjuries(list), c.g, c.r);
+  if (was) {
+    res = r() < NUMB_RISK ? "out" : "held";
+    out = out.filter(function (x) { return x.id !== was.id; });
+    if (res === "out") out.push({ id: was.id, left: NUMB_OUT, sev: 3, u: 1 });
+    else if (was.left > 1) out.push({ id: was.id, left: was.left - 1, sev: 2, u: 1 });
+  }
+  return { inj: out, numb: res, id: was ? was.id : null };
+}
+
+/* What her injuries do to her bar today, added up */
+export function hurtFx(p) {
+  var o = null;
+  ((p && p.inj) || []).forEach(function (x) { var d = INJ_BY_ID[x.id]; if (!d) return; var m = rideSev(x) >= 2 ? BAD : 1; o = o || { zone: 0, miss: 0, aim: 0, speed: 1, accel: 1 };
+    o.zone += (d.fx.zone || 0) * m; o.miss += (d.fx.miss || 0) * m; o.aim += (d.fx.aim || 0) * m; o.speed += (d.fx.speed || 0) * m; o.accel += (d.fx.accel || 0) * m; });
+  return o;
+}
+/* Stats as they ride today: her training, and what her injuries do to the bar on top (read by engine/joust riderBar) */
+export function effTr(p) { var tr = Object.assign({}, (p && p.tr) || {}), h = hurtFx(p); if (h) tr.hurt = h; return tr; }
+
+export function injuryName(x) { var d = INJ_BY_ID[x.id]; return d ? (sevOf(x) > 1 ? d.bad : d.name) : ""; }
+function weeks(n) { return n + " tournament" + (n > 1 ? "s" : ""); }
+/* What it does, in the match's own words */
+export function injuryEffect(x) {
+  var d = INJ_BY_ID[x.id]; if (!d) return ""; var m = rideSev(x) >= 2 ? BAD : 1, f = d.fx, o = [];
+  if (f.speed) o.push("bar " + Math.round(f.speed * m * 100) + "% faster"); if (f.accel) o.push("speeds up " + Math.round(f.accel * m * 100) + "% more");
+  if (f.zone) o.push("gold zone " + (Math.round(-f.zone * m * 10) / 10) + "% narrower"); if (f.aim) o.push((Math.round(-f.aim * m * 10) / 10) + (-f.aim * m === 1 ? " point" : " points") + " off every strike"); if (f.miss) o.push("misses cost " + Math.round(-f.miss * m) + " more");
+  return o.join(", ");
+}
+export function injuryText(x) { return INJ_BY_ID[x.id] ? INJ_BY_ID[x.id].icon + " " + injuryName(x) + ": " + (sevOf(x) === 3 && !x.j ? "laid up" : injuryEffect(x)) + " · " + weeks(x.left) + " left" + (x.j ? " (numbed)" : "") : ""; }
 
 /* How tired riders play. Fresh = no effect; at 0 fitness: zone −4%, misses −10, bar starts 18% faster, speeds up 60% more.
    Felt mostly late in a tournament (a final is ridden at ~60%); best-of-5 weeks carry some tiredness into the next */

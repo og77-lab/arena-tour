@@ -8,8 +8,8 @@ import Icon, { IconTile } from "./Icons";
 import { LiveRider, ArenaPic } from "./introKit";
 import { Face, PLAYER_PALETTE, paletteFor, withKit } from "./Rider";
 import { arenaName } from "./artSprites";
-import { fitOf, fitColor, fitWord } from "../engine/fitness";
-import { weekEvents } from "../engine/events";
+import { fitOf, fitColor, fitWord, laidUp, numbable, injuryName, injuryEffect, INJ_BY_ID } from "../engine/fitness";
+import { weekEvents, inFinals } from "../engine/events";
 import { sponsorTP, fansOf } from "../engine/fans";
 import { frontHeadline } from "./DailyCluck";
 import { offSeasonNews } from "./TourTab";
@@ -98,10 +98,15 @@ export default function HomeTab(props) {
   var week = seasonDone ? [] : weekEvents(S), top = seasonDone ? 6 : isGS ? 5 : props.topTier;
   var here = week.filter(function (e) { return e.tier === top; })[0], arena = arenaName(top, here ? here.cond : "classic", here ? here.name : "");
 
+  var sick = laidUp(P), mates = P.roosterName || "Your rooster", inF = seasonDone && inFinals(S), numb = (P.inj || []).filter(function (x) { return x.j; })[0];
+
   var hero;
-  if (seasonDone) {
-    hero = pRank <= 16
-      ? { kicker: "Season " + S.sNum + " complete", title: "Season Finals", sub: "You made the top 16. Four houses, one crown.", cta: "Enter the Finals", act: props.onFinals }
+  if (sick && (!seasonDone || pRank <= 16)) {
+    hero = { kicker: seasonDone ? "Season " + S.sNum + " Finals" : isGS ? "Grand Slam " + ev.gsNum : "Week " + ev.block + "." + ev.week, title: INJ_BY_ID[sick.id].side === "g" ? "You're laid up" : mates + " is laid up",
+      sub: injuryName(sick) + ". " + (seasonDone ? "No riding in the Finals" : sick.left === 1 ? "No riding this week" : "No riding for " + sick.left + " tournaments") + (numbable(P) ? ", unless you take something for it." : "."), cta: "What can I do? →", act: props.onSick || props.onPlay };
+  } else if (seasonDone) {
+    hero = inF
+      ? { kicker: "Season " + S.sNum + " complete", title: "Season Finals", sub: pRank <= 16 ? "You made the top 16. Four houses, one crown." : "Someone above you is laid up, so you're in as the next in line.", cta: "Enter the Finals", act: props.onFinals }
       : { kicker: "Season " + S.sNum + " complete", title: "Finished #" + pRank, sub: "Top 16 qualify for the Finals. Train up and go again.", cta: "To the Season Gala →", act: props.onNextSeason };
   } else if (isGS) {
     hero = gsOk
@@ -122,13 +127,13 @@ export default function HomeTab(props) {
         <span style={Object.assign(cap2(C.goldInk), { fontSize: 13 })}>{hero.kicker}</span>
         <div style={Object.assign(title2(27), { fontWeight: 700, marginTop: 2 })}>{hero.title}</div>
         <div style={{ fontSize: 13, color: C.textSoft, marginTop: 4, lineHeight: 1.35, fontWeight: 700 }}>{hero.sub}</div>
-        {def > 0 && (<div style={{ fontSize: 13, color: C.redInk, marginTop: 5, fontWeight: 800 }}>🛡️ Win more than {def.toLocaleString()} pts here to climb: that's what you're defending.</div>)}
+        {def > 0 && !(sick && !seasonDone) && (<div style={{ fontSize: 13, color: C.redInk, marginTop: 5, fontWeight: 800 }}>🛡️ Win more than {def.toLocaleString()} pts here to climb: that's what you're defending.</div>)}
         <button onClick={hero.act} style={button2(hero.ghost ? "ghost" : "gold", { width: "100%", marginTop: 12, fontSize: 18, padding: "14px 18px" })}>{hero.cta}</button>
         <SeasonStrip S={S} onClick={function () { go("season", "calendar"); }} />
       </motion.div>
 
       {/* what's going on right now, one line at most: an injury first, then the off-season's news */}
-      {inj > 0 ? (<Row onClick={function () { go("train", "condition"); }} icon="cross" tint="#fee2e2" bg="#fff1f2" chev={C.redInk} title={inj === 1 ? "You're carrying an injury" : "You're carrying " + inj + " injuries"} sub="See what it costs you, and who can fix it" />)
+      {P.numbed ? (<Row onClick={function () { go("train", "condition"); }} icon={INJ_BY_ID[P.numbed.id].side === "g" ? "soup" : "corn"} tint={P.numbed.r === "out" ? "#fee2e2" : "#dcfce7"} bg={P.numbed.r === "out" ? "#fff1f2" : "#f0fdf4"} chev={P.numbed.r === "out" ? C.redInk : C.greenInk} title={(INJ_BY_ID[P.numbed.id].side === "g" ? "The soup wore off" : "The corn wore off") + (P.numbed.r === "out" ? ", and how" : "")} sub={P.numbed.r === "out" ? "Riding numb has made it worse. You're laid up." : "You got away with it. No extra damage done."} />) : inj > 0 ? (<Row onClick={function () { go("train", "condition"); }} icon="cross" tint="#fee2e2" bg="#fff1f2" chev={C.redInk} title={numb ? "Numbed for this tournament" : inj === 1 ? injuryName(P.inj[0]) : "You're carrying " + inj + " injuries"} sub={numb ? "You'll hardly feel it. The bill comes when it's over" : inj === 1 && !sick ? "In a match: " + injuryEffect(P.inj[0]) : "See what it costs you, and who can fix it"} />)
         : offSeasonNews(S) ? (<Row onClick={function () { go("season", "tour"); }} icon="granny" tint="#dcfce7" bg="#f0fdf4" chev={C.greenInk} title="The off-season's news" sub={S.farewell.n + " retired, and " + S.farewell.n + " newcomers took their places"} />) : null}
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>

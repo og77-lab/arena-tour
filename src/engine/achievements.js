@@ -95,7 +95,7 @@ export function tallyTournament(stats, log, opts) {
   (log || []).forEach(function (m) {
     s.gold = (s.gold || 0) + (m.gold || 0);
     s.flawless = (s.flawless || 0) + (m.flawless || 0);
-    if (!m.won) return;
+    if (!m.won || m.walk) return; /* a walkover is no win */
     s.wins = (s.wins || 0) + 1;
     var seq = m.seq || "";
     if (seq.charAt(0) === "L") s.comebacks = (s.comebacks || 0) + 1;

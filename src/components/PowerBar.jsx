@@ -134,6 +134,7 @@ function StrikeReveal(props) {
             </span>
             {r.why.aim !== 0 && (<span style={{ color: r.why.aim > 0 ? "#4ade80" : "#f87171" }}> {r.why.aim > 0 ? "+" : "−"} {Math.abs(r.why.aim)} Extra</span>)}
             {r.why.tired ? (<span style={{ color: "#f87171" }}> − {Math.abs(r.why.tired)} Tired</span>) : null}
+            {r.why.hurt ? (<span style={{ color: "#f87171" }}> − {Math.abs(r.why.hurt)} Injury</span>) : null}
             {r.why.gear ? (<span style={{ color: r.why.gear > 0 ? "#4ade80" : "#f87171" }}> {r.why.gear > 0 ? "+" : "−"} {Math.abs(r.why.gear)} Gear</span>) : null}
             <span style={{ color: "#94a3b8" }}> = {r.you}</span>
           </span>
@@ -287,12 +288,12 @@ export default function PowerBar(props) {
     var pos = posRef.current;
     var d = Math.abs(pos - ctr), inZ = d <= sw / 2;
     var base = strikeScore(d, sw / 2, minSc);
-    var gearPts = KIT.aim + (inZ ? KIT.gold : KIT.miss), tiredPts = inZ ? 0 : FT.miss;
+    var gearPts = KIT.aim + (inZ ? KIT.gold : KIT.miss), tiredPts = inZ ? 0 : FT.miss, hurtPts = MYBAR.hurtAim + (inZ ? 0 : MYBAR.hurtMiss);
     base = Math.max(0, Math.min(100, base));                 /* the landing is 0–100; the bonuses go on top, no ceiling */
-    var sc = Math.round(Math.max(0, base + fb + gearPts + tiredPts));
+    var sc = Math.round(Math.max(0, base + fb + gearPts + tiredPts + hurtPts));
     /* How the score was built, shown under it: where it landed + Aim (extra points) + gear − tiredness */
-    var aimShown = Math.round(fb), gearShown = Math.round(gearPts), tiredShown = Math.round(tiredPts), capped = false;
-    var why = { kind: inZ ? "Gold" : base <= minSc + 1.01 ? "Floor" : "Outside", aim: aimShown, gear: gearShown, tired: tiredShown, capped: capped, base: false ? Math.round(base) : Math.round(sc) - aimShown - gearShown - tiredShown };
+    var aimShown = Math.round(fb), gearShown = Math.round(gearPts), tiredShown = Math.round(tiredPts), hurtShown = Math.round(hurtPts), capped = false;
+    var why = { kind: inZ ? "Gold" : base <= minSc + 1.01 ? "Floor" : "Outside", aim: aimShown, gear: gearShown, tired: tiredShown, hurt: hurtShown, capped: capped, base: false ? Math.round(base) : Math.round(sc) - aimShown - gearShown - tiredShown - hurtShown };
     /* Her strike: her own bar (her levels, kit, tiredness, nerves), the stands, and her hands — her talent's wobble
        at her bar's speed, with her form for the day. Same rules as yours, from her own abilities (engine/joust). */
     var oSw = OBAR.zone + CROWD.her * (onTheLine ? 2 : 1);

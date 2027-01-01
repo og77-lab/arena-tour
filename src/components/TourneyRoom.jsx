@@ -138,6 +138,7 @@ export default function TourneyRoom(props) {
       </div>
 
       {props.coach && (<div style={card2({ display: "flex", alignItems: "center", gap: 10, background: "#eff6ff", fontSize: 14, fontWeight: 800, lineHeight: 1.4 })}><span aria-hidden style={{ fontSize: 24 }}>📣</span><span>Coach Hettie: green is where you're stronger, red is where she is. Then off you go!</span></div>)}
+      {(props.walks || []).map(function (w) { return (<div key={w.name} style={card2({ background: "#f0fdf4", color: C.greenInk, fontSize: 14, fontWeight: 800, lineHeight: 1.4 })}>Walkover! {sh(w.name)} withdrew hurt ({w.why.toLowerCase()}), so you're in the {w.to} without a strike.</div>); })}
       {props.hurt && (<div style={card2({ background: "#fef2f2", color: C.redInk, fontSize: 14, fontWeight: 800, lineHeight: 1.4 })}>🩹 Ouch! {props.hurt}</div>)}
       {!props.hurt && fy < 45 && (<div style={card2({ background: "#fff7ed", color: fitColor(fy), fontSize: 14, fontWeight: 800, lineHeight: 1.4 })}>You're {fitWord(fy).toLowerCase()}. Fitness only comes back after the tournament.</div>)}
 
@@ -177,7 +178,7 @@ function Results(props) {
           <div key={i} style={{ display: "flex", alignItems: "center", gap: 11, padding: "9px 0", borderTop: i ? "1px solid " + C.line : "none" }}>
             {m.oppId ? (<Face palette={paletteFor(m.oppId, m.oppRank || 500)} size={38} />) : null}
             <span style={{ flex: 1, minWidth: 0 }}><span style={Object.assign({ display: "block", fontSize: 15.5, fontWeight: 900, color: C.text }, oneLine)}>{sh(m.opp)}{m.oppRank ? (<span style={{ color: C.textMuted, fontWeight: 700, fontSize: 13.5 }}> #{m.oppRank}</span>) : null}</span><span style={{ fontSize: 13, fontWeight: 700, color: C.textSoft }}>{m.round}</span></span>
-            <span style={{ textAlign: "right" }}><span style={{ display: "block", fontFamily: HEAD, fontWeight: 600, fontSize: 17, color: m.won ? C.greenInk : C.redInk }}>{m.won ? "Won" : "Lost"} {m.sc || ""}</span>{m.pts > 0 && (<span style={{ fontSize: 13, fontWeight: 800, color: C.goldInk }}>+{pts(m.pts)} pts</span>)}</span>
+            <span style={{ textAlign: "right" }}><span style={{ display: "block", fontFamily: HEAD, fontWeight: 600, fontSize: 17, color: m.won ? C.greenInk : C.redInk }}>{m.walk ? "Walkover" : (m.won ? "Won " : "Lost ") + (m.sc || "")}</span>{m.pts > 0 && (<span style={{ fontSize: 13, fontWeight: 800, color: C.goldInk }}>+{pts(m.pts)} pts</span>)}</span>
           </div>
         );
       })}
@@ -197,9 +198,9 @@ export function TourneyEnd(props) {
         {props.won && (<span style={{ position: "absolute", right: "9%", bottom: 40 }}><Icon name="trophy" size={64} style={{ filter: "drop-shadow(0 4px 8px rgba(28,18,8,0.5))" }} /></span>)}
       </Scene>
       <div style={card2({ position: "relative", marginTop: -34, borderRadius: 22, padding: "15px 16px", textAlign: "center" })}>
-        <div style={Object.assign(title2(27, props.won ? C.goldInk : C.text), { fontWeight: 700 })}>{props.won ? "You won it!" : "Out in the " + props.outIn}</div>
+        <div style={Object.assign(title2(27, props.won ? C.goldInk : C.text), { fontWeight: 700 })}>{props.won ? "You won it!" : props.withdrew ? "Out injured" : "Out in the " + props.outIn}</div>
         <div style={{ fontSize: 14.5, fontWeight: 700, color: C.textSoft, margin: "5px 0 13px", lineHeight: 1.4 }}>
-          {props.won ? wins + " matches, " + wins + " grannies in the hay." : (beat ? sh(beat.opp) + " beat you" + (beat.sc ? " " + beat.sc.split("-").reverse().join("–") : "") + (wins ? ", after " + wins + (wins === 1 ? " win." : " wins.") : ".") : "")}
+          {props.withdrew ? props.withdrew + ". Nobody beat you: you had to withdraw after " + wins + (wins === 1 ? " win" : " wins") + ", and you keep everything you'd won." : props.won ? wins + " matches, " + wins + " grannies in the hay." : (beat ? sh(beat.opp) + " beat you" + (beat.sc ? " " + beat.sc.split("-").reverse().join("–") : "") + (wins ? ", after " + wins + (wins === 1 ? " win." : " wins.") : ".") : "")}
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <Stat v={pts(props.pts)} label="points" col={C.goldInk} bg="#fffbeb" />
@@ -292,7 +293,7 @@ export function FinalsEnd(props) {
   var f = props.fs, ch = f.champ, won = ch.isP, runner = f.final && f.final.w ? (f.final.w.id === f.final.a.id ? f.final.b : f.final.a) : null, lost = f.log.filter(function (m) { return !m.won; }), end = lost[lost.length - 1];
   useGo(props.onDone, props.busy);
   useEffect(function () { window.scrollTo(0, 0); }, []);
-  var tell = won ? "Four houses, one crown, and it's on your head." : !props.qualified ? "You didn't make the top 16 this time." : end && end.phase === "final" ? "You came second. In the whole world." : end && end.phase === "semis" ? "You reached the last four." : "You went out in the groups.";
+  var tell = won ? "Four houses, one crown, and it's on your head." : f.out ? f.out + ". You were carried out of it." : !props.qualified ? "You didn't make the top 16 this time." : end && end.phase === "final" ? "You came second. In the whole world." : end && end.phase === "semis" ? "You reached the last four." : "You went out in the groups.";
   return (
     <div style={{ fontFamily: BODY, display: "flex", flexDirection: "column", gap: 12, textAlign: "left" }}>
       <Scene h={270} top={-66} arena={props.arena} title={"Season " + props.season + " Finals"} sub="It's decided">

@@ -20,14 +20,14 @@ export var STRIKES = 3;
 
 /* ── One rider's bar ── o: { tr, diff, cond, kit, fit, crowd (+zone from the stands), nerves (−zone) } */
 export function riderBar(o) {
-  var C = conditionOf(o.cond), W = C.w || {}, t = o.tr || {}, K = kitFx(o.kit, o.cond), F = fatigueFx(o.fit || { g: 100, r: 100 });
+  var C = conditionOf(o.cond), W = C.w || {}, t = o.tr || {}, K = kitFx(o.kit, o.cond), F = fatigueFx(o.fit || { g: 100, r: 100 }), H = t.hurt || { zone: 0, miss: 0, aim: 0, speed: 1, accel: 1 }; /* H = injuries (engine/fitness hurtFx) */
   function L(k) { return effLevel(t[k] || 0) * (W[k] != null ? W[k] : 1); }
-  var zone = softZone(BASE.zone - o.diff * BASE.zonePerDiff + L("p") * LV.p + C.zone + K.zone + F.zone) + (o.crowd || 0) - (o.nerves || 0);
+  var zone = softZone(BASE.zone - o.diff * BASE.zonePerDiff + L("p") * LV.p + C.zone + K.zone + F.zone + H.zone) + (o.crowd || 0) - (o.nerves || 0);
   return {
     zone: Math.max(2, zone),
-    speed: (BASE.speed + o.diff * BASE.speedPerDiff) * Math.max(0.35, 1 - L("r") * LV.r) * C.speed * K.speed * F.speed,
-    accel: BASE.accel * Math.max(0.2, 1 - L("s") * LV.s) * C.accel * K.accel * F.accel,
-    aim: L("f") * LV.f + K.aim, lvAim: L("f") * LV.f, kitAim: K.aim, gold: K.gold, miss: K.miss + F.miss, tiredMiss: F.miss,
+    speed: (BASE.speed + o.diff * BASE.speedPerDiff) * Math.max(0.35, 1 - L("r") * LV.r) * C.speed * K.speed * F.speed * H.speed,
+    accel: BASE.accel * Math.max(0.2, 1 - L("s") * LV.s) * C.accel * K.accel * F.accel * H.accel,
+    aim: L("f") * LV.f + K.aim + H.aim, lvAim: L("f") * LV.f, kitAim: K.aim, gold: K.gold, miss: K.miss + F.miss + H.miss, hurtAim: H.aim, hurtMiss: H.miss, /* an injury's share of the points */ tiredMiss: F.miss,
     floor: Math.max(0, 15 + L("g") * LV.g + K.floor),
     slope: 1.6 * Math.max(0.3, 1 - L("g") * LV.gs)   /* how fast a miss loses points: Stubbornness softens it */
   };
@@ -76,13 +76,13 @@ export function addHands(hm, sample) {
 export function handsTalent(hm) { return hm && hm.n >= 30 ? Math.round(talentOfHands(hm.m / 0.73)) : null; }
 
 /* ── Ability and the gap between two riders ── a rider's ability is her typical strike from her talent and her training
-   alone (no kit, no tiredness, no lanes: those come and go): her hands' usual miss on a reference bar. When two meet,
+   alone (no kit, no tiredness, no injuries, no lanes: those come and go): her hands' usual miss on a reference bar. When two meet,
    the stronger one's gold grows and the weaker one's shrinks, by GAP.c % of the bar per point of difference, at most
    GAP.cap % in all (split between them). Two riders of a level feel nothing; a qualifier facing a top-3 legend feels it.
    The weaker rider's part fades with every set she wins. Same rule for you (your measured hands) and every rival. */
 export var GAP = { c: 0.3, cap: 7 };
 export function abilityRating(tr, talent) {
-  var bar = riderBar({ tr: tr, diff: 3, cond: "classic", kit: null, fit: { g: 100, r: 100 } });
+  var bar = riderBar({ tr: Object.assign({}, tr, { hurt: null }), diff: 3, cond: "classic", kit: null, fit: { g: 100, r: 100 } });
   return landScore(0.73 * handsOf(talent) * bar.speed / BASE.speed, bar).total;
 }
 /* + = her gold grows (she's the stronger), − = it shrinks */

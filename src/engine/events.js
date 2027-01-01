@@ -5,7 +5,7 @@
 
 import { TIERS } from "../models/constants";
 import { getRanked } from "../models/formulas";
-import { resting, fitOf } from "./fitness";
+import { resting, fitOf, laidUp } from "./fitness";
 import { PLACES, SUFFIX } from "../models/eventNames";
 
 /* Lane conditions: what they do to the match (for both riders), what they pay, and how the arena looks */
@@ -45,6 +45,10 @@ export function lowestTierFor(rank) {
 export function stepDownTier(rank) { return lowestTierFor(rank) - 1; }
 export function dropsLeft(p) { return Math.max(0, DROP_LIMIT - ((p && p.dr) || 0)); }
 function wantsEasier(p) { var f = fitOf(p); return Math.min(f.g, f.r) < STEP_TIRED || !!(p.inj && p.inj.length); }
+
+/* The sixteen of the season Finals: the best ranked who can ride. A rider laid up leaves her place to the next in line */
+export function finalField(S) { return getRanked(S).filter(function (p) { return !laidUp(p); }).slice(0, 16); }
+export function inFinals(S) { return finalField(S).some(function (p) { return p.isP; }); }
 
 /* The week's events, by tier. Grand Slam weeks have a single named Slam. */
 export function weekEvents(S) {

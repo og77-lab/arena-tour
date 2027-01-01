@@ -19,6 +19,7 @@ export function weeklyDrift(f, rank, lift) { return f + Math.round((playerBaseli
 export function performanceDelta(log, title, isGS, fans) {
   var d = 0, notes = [], upsets = 0, comeback = false;
   (log || []).forEach(function (m) {
+    if (m.walk) return; /* a walkover thrills nobody */
     if (m.won) {
       d += 1;
       if (m.seq && m.seq.charAt(0) === "L" && !comeback) { comeback = true; d += 2; notes.push("comeback"); }

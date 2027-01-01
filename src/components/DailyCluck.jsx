@@ -89,6 +89,14 @@ function pk(pool, v, off) { var n = pool.length; return pool[(((v + (off || 0)) 
 function leadStory(y, v) {
   var T = up(y.tierName), N = up(y.name), t = y.tierName, n = y.name, R = up(y.reached), W = y.wins;
   var wins = W + (W === 1 ? " win" : " wins");
+  if (y.away === "hurt") return { pose: "idle",
+    h: pk([N + " CONFINED TO THE SOFA", "DOCTOR'S ORDERS: NO LANES FOR " + N, "GRAPES, PLEASE: " + N + " LAID UP", N + " OUT INJURED, KNITTING FURIOUSLY"], v, 0),
+    deck: n + " is laid up and missed " + t + ". Visitors are asked to bring cake.",
+    say: pk(["I've ridden with worse. They won't let me prove it.", "The rooster brought me a worm. It's the thought that counts.", "Nobody tell the vicar where his sherry went.", "Back soon. Put the kettle on."], v, 1) };
+  if (y.hurt) return { pose: "idle",
+    h: pk(["AGONY! " + N + " CARRIED OUT OF " + T, N + " WITHDRAWS HURT FROM " + T, "STRETCHER FOR " + N + " AT " + T], v, 0),
+    deck: y.hurt + ". She'd won " + W + (W === 1 ? " match" : " matches") + " and never lost one.",
+    say: pk(["Nobody beat me. Write that down.", "I heard a snap. I hoped it was the lance.", "I'll be back. Slowly, and with a cushion."], v, 1) };
   if (y.away) return { pose: "idle",
     h: pk([N + " PUTS HER FEET UP", "A WEEK OFF FOR " + N, N + " WATCHES FROM THE STANDS", "DECKCHAIR DUTY FOR " + N, "KETTLE ON, LANCE DOWN: " + N + " RESTS"], v, 0),
     deck: y.away === "slam" ? "Not in the top 64, so " + n + " watched " + t + " from the stands with a flask of tea." : n + " gave her knees and her rooster a week off.",
@@ -350,7 +358,7 @@ export function CluckPaper(props) {
               <div style={{ marginBottom: -4 }}><Rider palette={PLAYER_PALETTE} width={100} pose={lead.pose === "fallen" ? "knocked" : lead.pose} crown={y.champion} hatOff={lead.pose === "fallen"} /></div>
             </Photo>)}
             <div style={{ minWidth: 0 }}>
-              <Body drop={youLead}>{y.away === "slam" ? y.name + " wasn't in the top 64, so she sat out " + y.tierName + " and rested." : y.away ? y.name + " rested this week: no points, double the recovery." : (<span>{y.name} collected <b>{y.pts} points</b>{y.money ? " and " + money(y.money) + " in prize money" : ""} at {y.tierName}.</span>)} {rankLine}</Body>
+              <Body drop={youLead}>{y.away === "hurt" ? y.name + " was laid up, so no points this week." : y.away === "slam" ? y.name + " wasn't in the top 64, so she sat out " + y.tierName + " and rested." : y.away ? y.name + " rested this week: no points, double the recovery." : (<span>{y.name} collected <b>{y.pts} points</b>{y.money ? " and " + money(y.money) + " in prize money" : ""} at {y.tierName}.</span>)} {rankLine}</Body>
               {y.bestWin && (<Body>Highlight of the week: victory over {y.bestWin.foe.emoji} {sh(y.bestWin.foe.name)}{y.bestWin.foeRank ? " (world #" + y.bestWin.foeRank + ")" : ""} in the {y.bestWin.round}.</Body>)}
               {y.lostTo && (<Body>{y.lostTo.foe.emoji} {sh(y.lostTo.foe.name)} ended the run in the {y.lostTo.round}{y.rivalry ? " — the head-to-head now reads " + y.rivalry.w + "–" + y.rivalry.l + (y.rivalry.l > y.rivalry.w ? ". A rivalry is brewing." : ".") : "."}</Body>)}
             </div>

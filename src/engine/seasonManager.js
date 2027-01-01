@@ -1,5 +1,6 @@
 /* ═══ Engine / Season Manager ═══ Calendar + season creation + cross-season carryover */
 
+import { afterTournament, careOf } from "./fitness";
 import { careerNumbers, metOf, levelsOf } from "./family";
 import { TOTAL_EVENTS } from "../models/constants";
 import { mkNPCs } from "./npcGenerator";
@@ -27,7 +28,9 @@ export function mkSeason(name, num, prev) {
   if (prev) {
     /* The off-season: some rivals retire, newcomers take their places, everyone is a season older (engine/aging) */
     turn = turnOver(prev.npcs[0] && prev.npcs[0].y == null ? toAge(prev) : prev);
-    npcs = turn.npcs.map(function (n) { var c = Object.assign({}, n); delete c.dr; delete c.staff; return c; }); /* step-downs (engine/events) start again each season */ /* last season's weeks become the ones to defend */
+    npcs = turn.npcs.map(function (n) { var c = Object.assign({}, n); delete c.dr; delete c.staff;
+      var left = afterTournament(n, careOf(n, prev.sNum)).inj; if (left.length) c.inj = left; else delete c.inj; /* the Finals count as a tournament: what's left of an injury after them is carried into the new season */
+      return c; }); /* step-downs (engine/events) start again each season */ /* last season's weeks become the ones to defend */
     def = prev.player.res || def;
   } else {
     npcs = mkNPCs();
@@ -66,6 +69,8 @@ export function mkSeason(name, num, prev) {
   /* The crowd, the press, the paper, your badges, career counters and grudges all carry over between seasons (no undefined fields: the cloud save rejects them) */
   if (prev) {
     ["fans", "ivSeen", "lastTones", "goal", "ach", "stats", "rival", "settledRivals", "tips", "tutorial", "earned", "pedigree", "locker", "kit", "gearSpent", "followers", "hm", "startPts", "look"].forEach(function (k) { if (prev.player[k] != null) S.player[k] = prev.player[k]; });
+    var hurt = afterTournament(prev.player, careOf(prev.player, prev.sNum));
+    if (hurt.inj.length) S.player.inj = hurt.inj; if (hurt.numb) S.player.numbed = { id: hurt.id, r: hurt.numb };
     if (prev.news) S.news = prev.news;
     /* Who left the tour (kept two seasons, so past draws still show their names), and the off-season's news */
     S.gone = (prev.gone || []).filter(function (g) { return g.s >= (num || 1) - 2; }).concat(turn.gone);

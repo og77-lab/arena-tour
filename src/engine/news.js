@@ -69,7 +69,7 @@ export function buildIssue(o) {
       if (m.a.isP || m.b.isP) { var foe = m.a.isP ? m.b : m.a; matches.push({ round: o.roundNames[ri], won: m.w.isP || m.w.id === 1, foe: who(foe), foeRank: before[foe.id] }); }
     });
   });
-  var lostTo = matches.filter(function (m) { return !m.won; })[0] || null;
+  var lostTo = o.hurt ? null : matches.filter(function (m) { return !m.won; })[0] || null; /* carried off isn't beaten */
   var bestWin = matches.filter(function (m) { return m.won; }).sort(function (a, b) { return (a.foeRank || 9999) - (b.foeRank || 9999); })[0] || null;
   var h2h = lostTo && o.after.player.h2h && o.after.player.h2h[lostTo.foe.id] ? o.after.player.h2h[lostTo.foe.id] : [];
 
@@ -107,7 +107,8 @@ export function buildIssue(o) {
       wins: matches.filter(function (m) { return m.won; }).length, losses: matches.filter(function (m) { return !m.won; }).length,
       pts: o.pts, net: o.net, money: o.money, rankBefore: before[1], rankAfter: myAfter,
       bestWin: bestWin, lostTo: lostTo, rivalry: lostTo ? { w: h2h.filter(function (e) { return e.w; }).length, l: h2h.filter(function (e) { return !e.w; }).length } : null,
-      away: o.away || null /* "rest" (a week off) or "slam" (not in the Slam): you didn't ride */
+      hurt: o.hurt || null, /* withdrew injured, in words */
+      away: o.away || null /* "rest" (a week off), "slam" (not in the Slam) or "hurt" (laid up): you didn't ride */
     },
     myEvent: { tierIdx: o.tierIdx, tierName: o.tierName, champ: o.champ ? (o.champ.isP || o.champ.id === 1 ? { id: 1, name: o.after.pName, isP: true } : who(o.champ)) : null },
     peers: { climber: climber && climber.d > 0 ? climber : null, faller: faller && faller.d < 0 ? faller : null, gym: gym ? { p: who(npcById[gym.id]), lv: gym.lv, rank: after[gym.id] } : null },

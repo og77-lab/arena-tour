@@ -1,6 +1,8 @@
 /* ═══ SeasonTab ═══ The season at a glance: what's next, what you're chasing (Slam entry, the Finals), and a
    week-by-week timeline of the whole season — results behind you, points you're defending ahead. */
 
+import { laidUp } from "../engine/fitness";
+import { inFinals } from "../engine/events";
 import { motion } from "framer-motion";
 import { TIERS, RN5, RN6, TOTAL_EVENTS, champTotal } from "../models/constants";
 import { getRanked, sh } from "../models/formulas";
@@ -54,6 +56,7 @@ export default function SeasonTab(props) {
   var S = props.S, pRank = props.pRank, ev = props.curEvent, done = props.seasonDone;
   var ranked = getRanked(S), myPts = S.player.sp || 0;
   var at = function (n) { var p = ranked[n - 1]; return p ? { pts: p.sp || 0, name: p.isP ? null : p.name } : { pts: 0, name: null }; };
+  var sick = laidUp(S.player), inF = inFinals(S);
   var gsCut = at(GS_CUT), fCut = at(FINALS_CUT);
   var isGS = ev && ev.type === "gs";
   var nextGS = done ? -1 : S.cal.findIndex(function (e, i) { return i >= S.calIdx && e.type === "gs"; });
@@ -87,7 +90,7 @@ export default function SeasonTab(props) {
               </div>
             );
           })}
-          <div aria-label="Season Finals" style={{ fontSize: 18, lineHeight: 1, paddingBottom: 1, filter: done && pRank <= FINALS_CUT ? "none" : "grayscale(0.7)", opacity: done && pRank <= FINALS_CUT ? 1 : 0.6 }}>🏆</div>
+          <div aria-label="Season Finals" style={{ fontSize: 18, lineHeight: 1, paddingBottom: 1, filter: done && inF ? "none" : "grayscale(0.7)", opacity: done && inF ? 1 : 0.6 }}>🏆</div>
         </div>
         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, color: C.textSoft, marginTop: 8, fontWeight: 700 }}>
           <span>{seasonPts.toLocaleString()} pts earned this season</span>
@@ -124,17 +127,17 @@ export default function SeasonTab(props) {
               })}
             </div>
           )}
-          <button onClick={props.onPlay} style={button(isGS && !props.gsOk ? "ghost" : "gold", { width: "100%", marginTop: 12 })}>
-            {isGS ? (props.gsOk ? "Enter the Grand Slam" : "Skip this week →") : "Choose tournament →"}
+          <button onClick={props.onPlay} style={button(!sick && isGS && !props.gsOk ? "ghost" : "gold", { width: "100%", marginTop: 12 })}>
+            {sick ? "You're laid up: what can I do? →" : isGS ? (props.gsOk ? "Enter the Grand Slam" : "Skip this week →") : "Choose tournament →"}
           </button>
         </motion.div>
       )}
       {done && (
         <div style={card({ padding: 12, background: "linear-gradient(180deg,#ffffff,#f5f3ff)" })}>
-          <div style={display(22)}>{pRank <= FINALS_CUT ? (<span><Icon name="crown" size={22} style={{ verticalAlign: "-3px", marginRight: 4 }} />You're in the Finals!</span>) : "Season over · #" + pRank}</div>
-          <div style={{ fontSize: 13, color: C.textSoft, marginTop: 4 }}>{pRank <= FINALS_CUT ? "Sixteen riders, four houses, one crown." : "Only the top 16 ride in the Finals. Train up and go again."}</div>
-          <button onClick={pRank <= FINALS_CUT ? props.onFinals : props.onNextSeason} style={button("gold", { width: "100%", marginTop: 10 })}>
-            {pRank <= FINALS_CUT ? "Enter the Finals" : "To the Season Gala →"}
+          <div style={display(22)}>{inF ? (<span><Icon name="crown" size={22} style={{ verticalAlign: "-3px", marginRight: 4 }} />You're in the Finals!</span>) : "Season over · #" + pRank}</div>
+          <div style={{ fontSize: 13, color: C.textSoft, marginTop: 4 }}>{sick && pRank <= FINALS_CUT ? "You made the top 16, but you're laid up." : inF ? "Sixteen riders, four houses, one crown." : "Only the top 16 ride in the Finals. Train up and go again."}</div>
+          <button onClick={sick && pRank <= FINALS_CUT ? props.onSick : inF ? props.onFinals : props.onNextSeason} style={button("gold", { width: "100%", marginTop: 10 })}>
+            {sick && pRank <= FINALS_CUT ? "What can I do? →" : inF ? "Enter the Finals" : "To the Season Gala →"}
           </button>
         </div>
       )}

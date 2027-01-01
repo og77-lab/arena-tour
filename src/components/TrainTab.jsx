@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { STATS } from "../models/constants";
-import { careOf, fitOf, fatigueFx, fitColor, fitWord, recoveryOf, injuryText, INJURY_LINE, CARE_SHARE, STAFF, CONTRACTS } from "../engine/fitness";
+import { careOf, fitOf, fatigueFx, fitColor, fitWord, recoveryOf, injuryName, injuryEffect, sevOf, laidUp, numbable, INJ_BY_ID, INJURY_LINE, CARE_SHARE, STAFF, CONTRACTS } from "../engine/fitness";
 import { riderCap } from "../engine/aging";
 import { statCap, nextPedigree, pedigreeStats, weekInvestment } from "../engine/investments";
 import { trainCost } from "../models/formulas";
@@ -17,6 +17,7 @@ import { GLASS } from "./TourneyRoom";
 import Icon, { IconTile, StatIcon } from "./Icons";
 import Segments from "./Segments";
 import Sheet from "./Sheet";
+import { Dose, doseFor } from "./LaidUp";
 import TrainStage from "./TrainingAnim";
 import { REDUCED_MOTION } from "./fx";
 
@@ -59,7 +60,7 @@ export default function TrainTab(props) {
       {part === "help" && (<Help {...props} open={function (x) { setSheet({ buy: x }); }} />)}
 
       {sheet && (<Sheet label={cur ? cur.st.label : sheet.how ? "How training works" : sheet.buy.name} onClose={close}>
-        {cur ? (<SkillSheet x={cur} tp={tp} onTrain={function () { props.onTrain(cur.st.k); close(); }} />) : sheet.how ? (<How S={S} list={list} />) : (<BuySheet x={sheet.buy} cash={P.money || 0} onBuy={function () { sheet.buy.buy(); close(); }} />)}
+        {cur ? (<SkillSheet x={cur} tp={tp} onTrain={function () { props.onTrain(cur.st.k); close(); }} />) : sheet.how ? (<How S={S} list={list} />) : sheet.buy.dose ? (<Dose x={sheet.buy.dose} price={sheet.buy.price} cash={P.money || 0} used={!!weekInvestment(S)} finals={S.calIdx >= S.cal.length} onTake={function () { sheet.buy.buy(); close(); }} />) : (<BuySheet x={sheet.buy} cash={P.money || 0} onBuy={function () { sheet.buy.buy(); close(); }} />)}
         <button onClick={close} style={button2("ghost", { width: "100%", marginTop: 10 })}>{sheet.buy ? "Not now" : "Close"}</button>
       </Sheet>)}
     </div>
@@ -116,7 +117,8 @@ function Condition(props) {
   var S = props.S, p = S.player, f = fitOf(p), b = (p.tr && p.tr.b) || 0, care = careOf(p, S.sNum), x = fatigueFx(f), worst = Math.min(f.g, f.r), used = weekInvestment(S);
   var side = [{ k: "g", icon: "granny", name: "You", fx: effectsOf({ zone: Math.round(x.zone * 10) / 10, miss: Math.round(x.miss) }) }, { k: "r", icon: "rooster", name: p.roosterName || "Rooster", fx: effectsOf({ speed: Math.round(x.speed * 100) / 100, accel: Math.round(x.accel * 100) / 100 }) }];
   return (<div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-    {(p.inj || []).map(function (i) { return (<div key={i.id} style={card2({ display: "flex", alignItems: "center", gap: 11, background: "#fff1f2" })}><Icon name="cross" size={28} /><span style={{ flex: 1, fontSize: 15, fontWeight: 800, lineHeight: 1.4, color: C.redInk }}>{injuryText(i)}</span></div>); })}
+    {(p.inj || []).map(function (i) { return (<div key={i.id} style={card2({ display: "flex", alignItems: "center", gap: 11, background: "#fff1f2" })}><Icon name="cross" size={28} /><span style={{ flex: 1, fontSize: 15, fontWeight: 800, lineHeight: 1.4, color: C.redInk }}>{injuryName(i)}<span style={{ display: "block", fontSize: 14, fontWeight: 700, color: C.textSoft }}>{i.j ? "Numbed for this tournament: " + injuryEffect(i) + ". The bill comes when it's over." : (sevOf(i) === 3 ? "Laid up, no riding" : "In a match: " + injuryEffect(i)) + ". " + (i.left === 1 ? "This tournament only." : i.left + " tournaments left.") + (sevOf(i) === 2 && !i.t && !(care[INJ_BY_ID[i.id].side]) ? " Ride on it without the physio and any match could make it worse." : "")}</span></span></div>); })}
+    {numbable(p) && !used && (<button onClick={props.onHelp} style={button2("gold", { width: "100%" })}>Something for the pain?</button>)}
     {side.map(function (s) { var v = f[s.k], back = Math.min(100, Math.round(v + recoveryOf(b, false, v, care[s.k]))); return (
       <div key={s.k} style={card2({ padding: "14px 15px" })}>
         <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
@@ -143,6 +145,8 @@ function Help(props) {
   var next = Object.assign({}, p, { pedigree: (p.pedigree || 0) + 1 }), lifts = ages.map(function (k) { return statOf(k).label + " " + statCap(p, k) + " → " + statCap(next, k); });
   var week = [{ id: "coach", icon: "whistle", tint: "#fef3c7", name: "Coach Hettie", gain: "+" + props.coach.tp + " training points", price: props.coach.price, buy: props.onCoach, cta: "Book the session", about: "A private session. The lesson and the price both grow with your level." }]
     .concat(STAFF.map(function (st) { return { id: st.id, icon: st.id === "nurse" ? "cross" : st.id === "doctor" ? "bone" : "tub", tint: "#e0f2fe", name: st.id === "doctor" ? "Dr. Featherby" : st.id === "spa" ? "Spa weekend" : st.name, gain: to(st), price: props.staffPrice(st), buy: function () { props.onStaff(st.id); }, cta: st.id === "spa" ? "Book the weekend" : "Book the visit", about: (st.id === "doctor" ? "The rooster chiropractor. " : st.id === "spa" ? "At Bingo-on-Sea. " : "") + st.sub, more: "It works straight away, and an injury on that side heals a tournament sooner." }; }));
+  var hurt = numbable(p), dose = doseFor(hurt); /* soup for her, corn for him: only when there's something to take it for */
+  if (hurt) week.unshift({ id: dose.id, dose: hurt, icon: dose.id, tint: "#fef3c7", name: dose.name, gain: "Ride on the " + injuryName(hurt).toLowerCase() + ", and pay for it later", price: props.numbPrice, buy: props.onNumb });
   if (ped) week.push({ id: "ped", icon: "scroll", tint: "#fef3c7", name: "Pedigree certificate", gain: ages.length ? lifts : "Once your rooster starts to age", price: ped.price, buy: props.onPedigree, cta: "Buy the certificate", locked: !ages.length, about: "Papers that prove your rooster comes from very good stock.", more: ages.length ? "Raises the highest level you can train to. The levels themselves still cost training points." : "On sale once Stamina or Steady Stride starts to age. Until then it would change nothing." });
   var season = left < 1 ? [] : CONTRACTS.map(function (c) { var her = c.side === "g"; return { id: c.id + "S", icon: her ? "cross" : "bone", tint: "#dcfce7", name: her ? "Nurse Nellie" : "Dr. Featherby", gain: her ? "Looks after you" : "Looks after your rooster", price: props.contract, buy: function () { props.onHire(c); }, cta: "Hire for the season", done: care[c.side], locked: hired, about: "Every week until the season ends, " + (her ? "you get back" : "your rooster gets back") + " another " + Math.round(CARE_SHARE * 100) + "% of the fitness " + (her ? "you're" : "he's") + " missing, and " + (her ? "your" : "his") + " injuries heal a tournament sooner.", more: "One contract a season, so choose between the two. The price drops week by week." }; });
   function rows(items, off) { return items.map(function (x) { var no = off || x.locked; return (
@@ -156,7 +160,7 @@ function Help(props) {
     <div style={card2({ display: "flex", alignItems: "center", gap: 11, padding: "12px 15px" })}><Icon name="coin" size={30} /><span style={Object.assign({}, SOFT, { flex: 1 })}>Your prize money</span><span style={title2(22, C.greenInk)}>{money(cash)}</span></div>
     <div style={card2({ padding: "15px 15px 3px" })}>
       <div style={title2(19)}>{used ? "This week is booked" : "One of these a week"}</div>
-      <div style={Object.assign({}, SOFT, { margin: "5px 0 11px" })}>{used ? "You've chosen " + ({ coach: "Coach Hettie", entry: "a paid entry", staff: "the physio" }[used.kind] || "the pedigree certificate") + ". Play this week's tournament and you can choose again." : "Buying your way into a bigger tournament counts as the week's choice too."}</div>
+      <div style={Object.assign({}, SOFT, { margin: "5px 0 11px" })}>{used ? "You've chosen " + ({ coach: "Coach Hettie", entry: "a paid entry", staff: "the physio", numb: "something for the pain" }[used.kind] || "the pedigree certificate") + ". Play this week's tournament and you can choose again." : "Buying your way into a bigger tournament counts as the week's choice too."}</div>
       {rows(week, !!used)}
     </div>
     {season.length > 0 && (<div style={card2({ padding: "15px 15px 3px" })}>

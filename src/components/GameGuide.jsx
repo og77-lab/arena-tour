@@ -12,7 +12,7 @@ import Icon, { IconTile } from "./Icons";
 import FanRules from "./FanRules";
 import { CONDITIONS, FIELDS, DROP_LIMIT, STEP_TIRED } from "../engine/events";
 import { GEAR } from "../engine/gear";
-import { fatigueFx } from "../engine/fitness";
+import { fatigueFx, WORSE, NUMB_RISK, NUMB_OUT } from "../engine/fitness";
 import { RETIRE_FROM, HOF_RULE } from "../engine/aging";
 import { TIERS, ptsLadder, champTotal } from "../models/constants";
 import { weeklyTP, trainPts } from "../models/formulas";
@@ -292,8 +292,11 @@ function body(id) {
         <span key="e"><B>🔋 Bounce-back</B> is the sixth stat (0–20). Unlike the others it counts on its own, not against your opponent.</span>,
         <span key="f"><B>Physio staff</B> (Train → Help, one booking a week): 👩‍⚕️ Nurse Nellie +25% granny, 🩺 Dr. Featherby the rooster chiropractor +25% rooster, 🛁 a spa weekend at Bingo-on-Sea +14% both — straight away.</span>,
         <span key="h"><B>Season contract</B> (Train → Help): hire Nurse Nellie for the granny <B>or</B> Dr. Featherby for the rooster until the season ends. Every week, played or rested, that side gets back another 16% of what it's missing, and its injuries heal a tournament sooner. One contract a season; it doesn't use the week's investment. It costs about 1.5 champion's prizes for a full season ($690K at Masters level), less for every week already gone. Rivals can hire too.</span>,
-        <span key="i"><B>Injuries:</B> ride on under 35% and every match risks one (up to 10% a match at 0). An injury knocks 2–3 levels off one or two stats for 2–3 tournaments: 🦵 pulled hamstring (Reflexes), 💪 jouster's elbow (Aim), 🪑 creaky back (Stubbornness), 🐾 sprained claw (Steady Stride), 🪽 pulled wing (Stamina), 🦴 bruised wishbone (both rooster stats). Physio on that side shortens it by a tournament.</span>,
-        <span key="sf">The Season Finals tire you too.</span>,
+        <span key="i"><B>Injuries:</B> over 35% nobody gets hurt. Under it every match risks one (up to 10% a match at 0), and the lower the meter, the worse. <B>A knock</B> makes your bar a bit worse for 2–3 tournaments. <B>A bad one</B> (mostly under 20%) is like riding exhausted, on top of being tired, for 3. Ride on with it untreated and every match has a {Math.round(WORSE * 100)}% chance of making it worse still. <B>Laid up</B> (only under 10%, or a neglected bad one) means you withdraw, keep what you'd won, and miss the next tournament, or the next two if you neglected it. In a granny's first season nothing is worse than a bad one.</span>,
+        <span key="i2"><B>Where it hurts:</B> 🦵 hamstring (faster bar), 💪 elbow (points off every strike), 🪑 back (a bit of everything), 🐾 claw (smaller gold), 🪽 wing (faster bar and more speed-up), 🦴 wishbone (smaller gold and more speed-up). Physio on that side shortens it by a tournament and stops it getting worse. When you're laid up, only time helps.</span>,
+        <span key="i3"><B>Something for the pain:</B> 🍲 Mavis's special soup for the granny, 🌽 pep corn for the rooster. With a bad injury, or laid up, you ride this tournament with only a knock. When it's over there's a {Math.round(NUMB_RISK * 100)}% chance you're laid up for the next {NUMB_OUT} tournaments, whatever you did in it or do after it. Once per injury, and not for a hamstring or a wing. Rivals take it too, usually before a Slam.</span>,
+        <span key="i4"><B>Walkovers:</B> rivals get hurt by the same rules. If your next opponent can't go on, you're through without riding (points yes, crowd no). The final is always ridden.</span>,
+        <span key="sf">The Season Finals count as a tournament like any other: they tire you, they can injure you, and what's left of an injury after them goes with you into the first weeks of the new season.</span>,
         <span key="g">Every rider on tour plays by the same fitness rules.</span>
       ]} />
       <ChipRows rows={[80, 60, 40].map(function (v) { var x = fatigueFx({ g: v, r: v }); return { k: v, name: "At " + v + "% fitness", sub: v === 60 ? "≈ a final" : null, list: effectsOf({ zone: Math.round(x.zone * 10) / 10, miss: Math.round(x.miss), speed: Math.round(x.speed * 100) / 100, accel: Math.round(x.accel * 100) / 100 }) }; })} />
@@ -305,6 +308,7 @@ function body(id) {
         ["📣 Private session", "+10 TP at Futures and Challenger level, 15 at the 250s, 27 at the 500s, 52 at the Masters", "20% of a champion's prize at your top open tier — about $900 at Futures, $90K at Masters"],
         ["🎟️ Paid entry", "The tier above your range, this week only (tournament list)", "35% of that tier's champion's prize — about $5.7K for Challenger"],
         ["🩺 Physio", "Fitness back now, injuries heal a tournament sooner", "12–18% of a champion's prize"],
+        ["🍲 Something for the pain", "Ride on a bad injury this week, and risk being laid up after it (Train → Help, only when you need it)", "25% of a champion's prize"],
         ["🧬 Pedigree certificate", "On sale once the rooster's Stamina (less speed-up) or Steady Stride (bigger gold) starts to age. Each certificate raises the highest level you can train both to by 2 (+2, +4, +6), on top of their age ceilings", "$250K, $1M, $3M"]
       ]} />
       <P>Two things don't use the weekly investment: lances and saddles (Get ready screen), and the season contract with the nurse or the chiropractor (Train → Help, about 1.5 champion's prizes for a full season).</P>
