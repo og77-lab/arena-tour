@@ -227,7 +227,7 @@ export default function JoustStage(props) {
           return (<div key={"s" + i} aria-hidden style={{ position: "absolute", top: rh * (0.25 + i * 0.18), [isYou ? "left" : "right"]: -rw * 0.28, width: rw * (0.3 - i * 0.05), height: 2.5, borderRadius: 2, background: "rgba(255,255,255,0.85)", boxShadow: "0 0 0 1px rgba(63,42,29,0.25)" }} />);
         })}
         <div style={{ animation: dz ? "dizzyWobble 0.6s ease-in-out infinite" : "none", transformOrigin: isYou ? "40% 100%" : "60% 100%" }}>
-          {art ? (<ArtRider fall={st.fall} move={REDUCED_MOTION || (!a && v) ? null : rideMotion(phase, { isYou: isYou, lost: !!(a && (isYou ? !a.youWon : a.youWon)), power: power })} art={isYou ? props.youArt : props.foeArt} tint={pal && pal.tint} inj={pal && pal.inj} pose={st.pose} width={rw} flip={!isYou} lance={((isYou ? props.youKit : props.foeKit) || {}).lance} saddle={((isYou ? props.youKit : props.foeKit) || {}).saddle} hat={rankHat(pal)} />) :
+          {art ? (<ArtRider fall={st.fall} move={REDUCED_MOTION || (!a && v) ? null : rideMotion(phase, { windup: true, isYou: isYou, lost: !!(a && (isYou ? !a.youWon : a.youWon)), power: power })} art={isYou ? props.youArt : props.foeArt} tint={pal && pal.tint} inj={pal && pal.inj} pose={st.pose} width={rw} flip={!isYou} lance={((isYou ? props.youKit : props.foeKit) || {}).lance} saddle={((isYou ? props.youKit : props.foeKit) || {}).saddle} hat={rankHat(pal)} />) :
           <Rider palette={pal} width={rw} flip={!isYou} pose={st.pose} aim={st.aim} running={st.running} hatOff={st.hatOff} lance={((isYou ? props.youKit : props.foeKit) || {}).lance || "broom"} saddle={((isYou ? props.youKit : props.foeKit) || {}).saddle || "teacosy"} />}
         </div>
         {dz && (
@@ -291,7 +291,7 @@ export default function JoustStage(props) {
       {!REDUCED_MOTION && cond === "heat" && (<div aria-hidden style={{ position: "absolute", left: 0, right: 0, top: laneTop - 14, height: 18, zIndex: 6, pointerEvents: "none", background: "linear-gradient(180deg,transparent,rgba(255,237,213,0.35),transparent)", animation: "heatShimmer 1.4s ease-in-out infinite" }} />)}
 
       {impact && (
-        <div key={"flash-" + a.id} aria-hidden style={{ position: "absolute", left: clashX, top: clashY, width: 90 * k, height: 90 * k, marginLeft: -45 * k, marginTop: -45 * k, borderRadius: "50%", background: "radial-gradient(circle,#fff 0%,rgba(255,255,255,0.7) 30%,transparent 70%)", animation: "flashBoom 0.4s ease-out forwards", pointerEvents: "none", zIndex: 5 }} />
+        <div key={"flash-" + a.id} aria-hidden style={{ position: "absolute", left: clashX, top: clashY, width: 44 * k, height: 44 * k, marginLeft: -22 * k, marginTop: -22 * k, borderRadius: "50%", background: "radial-gradient(circle,rgba(255,255,255,0.9) 0%,rgba(255,255,255,0.45) 35%,transparent 70%)", animation: "flashBoom 0.4s ease-out forwards", pointerEvents: "none", zIndex: 5 }} />
       )}
       {burst && (function () {
         var x = burst.foe ? W - IDLE_X - travel - rw * 0.45 : IDLE_X + travel + rw * 0.45;
@@ -317,21 +317,22 @@ export default function JoustStage(props) {
      </div>
 
       {/* the comic beat of the hit, outside the camera, on the point where the glove lands (the camera zooms about that
-          very point, so it stays put): speed lines bursting out, a white flash on a big one, a jagged POW star just above it, so the glove
-          stays in view, the word */}
+          very point, so it stays put): speed lines bursting out from around the riders, a blink of light on a big one, and the word on a jagged
+          star. The star hangs over the gap between the two heads, clear of the face that takes the blow */}
       {impact && (function () {
-        var r1 = (32 + 16 * power) * Math.max(1, k * 0.9), r2 = r1 * 0.58, n = 13, star = [], lines = [], R = Math.max(W, H);
-        var cx = Math.max(r1, Math.min(W - r1, clashX)), cy = Math.max(r1 * 0.9, 116, Math.min(H - r1, clashY - r1 * 0.95)) /* clear of the score panel on a short stage */;
+        var fit = Math.min(1, H / 310), r1 = (32 + 16 * power) * Math.max(1, k * 0.9) * fit, r2 = r1 * 0.58, n = 13, star = [], lines = [], R = Math.max(W, H);
+        var heads = clashY - (clashY - (youFeet - rh * 0.95)) * cam.z, lean = a.youWon ? -1 : 1;
+        var cx = Math.max(r1 * 1.3, Math.min(W - r1 * 1.3, clashX + lean * rw * 0.3 * cam.z)), cy = Math.max(78 + r1 * 0.72, heads - r1 * 0.55) /* clear of the score panel on a short stage */;
         for (var i = 0; i < n * 2; i++) { var ang = i / (n * 2) * Math.PI * 2 + (a.id % 7) * 0.2, rr = i % 2 ? r2 : r1 * (0.85 + ((i * 37) % 10) / 40); star.push((Math.cos(ang) * rr).toFixed(1) + "," + (Math.sin(ang) * rr).toFixed(1)); }
-        for (var j = 0; j < 20; j++) { var an = j / 20 * Math.PI * 2 + 0.13; lines.push(<line key={j} x1={cx + Math.cos(an) * R * 0.16} y1={cy + Math.sin(an) * R * 0.16} x2={cx + Math.cos(an) * R} y2={cy + Math.sin(an) * R} stroke={j % 2 ? "#3f2a1d" : "#fff"} strokeWidth={j % 3 ? 2 : 3.5} strokeLinecap="round" />); }
+        for (var j = 0; j < 20; j++) { var an = j / 20 * Math.PI * 2 + 0.13; lines.push(<line key={j} x1={clashX + Math.cos(an) * R * 0.36} y1={clashY + Math.sin(an) * R * 0.36} x2={clashX + Math.cos(an) * R} y2={clashY + Math.sin(an) * R} stroke={j % 2 ? "#3f2a1d" : "#fff"} strokeWidth={j % 3 ? 2 : 3.5} strokeLinecap="round" />); }
         return (<div key={"pow-" + a.id} aria-hidden style={{ position: "absolute", inset: 0, zIndex: 9, pointerEvents: "none" }}>
-          <svg width={W} height={H} style={{ position: "absolute", inset: 0, transformOrigin: cx + "px " + cy + "px", animation: "actionLines 0.45s ease-out forwards" }}>{lines}</svg>
-          {(a.big || a.perfect || phase === "finale") && (<div style={{ position: "absolute", inset: 0, background: "rgba(255,255,255,0.65)", animation: "hitFlash 0.18s ease-out forwards" }} />)}
+          <svg width={W} height={H} style={{ position: "absolute", inset: 0, transformOrigin: clashX + "px " + clashY + "px", animation: "actionLines 0.45s ease-out forwards" }}>{lines}</svg>
+          {(a.big || a.perfect || phase === "finale") && (<div style={{ position: "absolute", inset: 0, background: "rgba(255,255,255,0.3)", animation: "hitFlash 0.12s ease-out forwards" }} />)}
           <svg width={r1 * 2.4} height={r1 * 2.4} viewBox={(-r1 * 1.2) + " " + (-r1 * 1.2) + " " + (r1 * 2.4) + " " + (r1 * 2.4)} style={{ position: "absolute", left: cx - r1 * 1.2, top: cy - r1 * 1.2, overflow: "visible", animation: "powPop 0.75s ease-out forwards" }}>
             <polygon points={star.join(" ")} fill={a.perfect ? "#fde047" : a.youWon ? "#facc15" : "#fb7185"} stroke="#3f2a1d" strokeWidth={3.5} strokeLinejoin="round" />
             <polygon points={star.join(" ")} fill="none" stroke="#fff" strokeWidth={1.5} strokeLinejoin="round" transform="scale(0.8)" opacity="0.7" />
           </svg>
-          {a.word && (<div style={{ position: "absolute", left: cx, top: cy, fontFamily: "'Fredoka', 'Nunito', sans-serif", fontSize: (a.perfect ? 30 : a.big ? 27 : 22) * Math.max(1, k * 0.9), fontWeight: 700, letterSpacing: 1, whiteSpace: "nowrap", color: "#fff", textShadow: "-2px -2px 0 #3f2a1d, 2px -2px 0 #3f2a1d, -2px 2px 0 #3f2a1d, 2px 2px 0 #3f2a1d, 0 4px 0 #3f2a1d", animation: "comicPop 0.75s ease-out forwards" }}>{a.word}</div>)}
+          {a.word && (<div style={{ position: "absolute", left: cx, top: cy, fontFamily: "'Fredoka', 'Nunito', sans-serif", fontSize: (a.perfect ? 30 : a.big ? 27 : 22) * Math.max(1, k * 0.9) * fit, fontWeight: 700, letterSpacing: 1, whiteSpace: "nowrap", color: "#fff", textShadow: "-2px -2px 0 #3f2a1d, 2px -2px 0 #3f2a1d, -2px 2px 0 #3f2a1d, 2px 2px 0 #3f2a1d, 0 4px 0 #3f2a1d", animation: "comicPop 0.75s ease-out forwards" }}>{a.word}</div>)}
         </div>);
       })()}
       {/* slow motion: the edges of the frame darken until she lands */}

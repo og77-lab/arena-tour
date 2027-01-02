@@ -16,12 +16,12 @@ export function roosterFiles(name, file, inj) {
   return his.map(function (x) { return x.id; }).concat(out ? ["head"] : []).map(function (k) { return "/art/layers/hurt-" + k + "-" + name + "-" + file + ".webp"; });
 }
 
-/* props: name and file (the picture's own names), side ("g" | "r"), under (his: what goes below the saddle), inj (the injuries) */
+/* props: name and file (the picture's own names), side ("g" | "r"), under (his: what goes below the saddle), foot (his: "only" the foot, for legs that run; "skip" it), inj (the injuries) */
 export default function Hurts(props) {
   var list = (props.inj || []).filter(function (x) { return INJ_BY_ID[x.id] && INJ_BY_ID[x.id].side === props.side; });
   if (!list.length) return null;
   var box = { position: "absolute", left: 0, top: 0, width: "100%", height: "100%", maxWidth: "none", display: "block", overflow: "visible", pointerEvents: "none", userSelect: "none" };
   if (props.side === "g") return (<React.Fragment>{list.map(function (x) { return (<img key={x.id} data-hurts="g" src={wornFile(props.name, props.file, x.id)} alt="" draggable={false} style={box} />); })}</React.Fragment>);
   /* the strapping round his body goes under the saddle, the rest over everything */
-  return (<React.Fragment>{roosterFiles(props.name, props.file, props.inj).filter(function (f) { return (f.indexOf("hurt-wing-") > 0) === !!props.under; }).map(function (f) { return (<img key={f} data-hurts="r" src={f} alt="" draggable={false} style={box} />); })}</React.Fragment>);
+  return (<React.Fragment>{roosterFiles(props.name, props.file, props.inj).filter(function (f) { var foot = f.indexOf("hurt-claw-") > 0; return props.foot === "only" ? foot : !(props.foot === "skip" && foot); }).filter(function (f) { return (f.indexOf("hurt-wing-") > 0) === !!props.under; }).map(function (f) { return (<img key={f} data-hurts="r" src={f} alt="" draggable={false} style={box} />); })}</React.Fragment>);
 }

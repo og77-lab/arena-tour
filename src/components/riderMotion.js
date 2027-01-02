@@ -42,6 +42,8 @@ export var KEYFRAMES =
   "@keyframes gallopStretch{0%,100%{transform:scale(1.03,0.96)}45%{transform:scale(0.99,1.03)}}" +
   "@keyframes jostle{0%,100%{transform:translateY(1.5%) rotate(1.5deg)}50%{transform:translateY(-3%) rotate(-2deg)}}" +
   "@keyframes lanceJog{0%,100%{transform:rotate(1.5deg)}50%{transform:rotate(-2deg)}}" +
+  /* the run itself, for a rooster with pictures of it: feet down as he lands, gathered under him as he rises, stretched out */
+  "@keyframes legsDown{0%{opacity:1}20%{opacity:0}80%,100%{opacity:1}}@keyframes legsIn{0%{opacity:0}20%{opacity:1}50%,100%{opacity:0}}@keyframes legsOut{0%{opacity:0}50%{opacity:1}80%,100%{opacity:0}}" +
   "@keyframes trot{0%,100%{transform:translateY(0) rotate(1deg)}50%{transform:translateY(-3.5%) rotate(-1deg)}}" +
   /* the hit */
   "@keyframes lunge{0%{transform:rotate(0)}25%{transform:rotate(3.5deg)}100%{transform:rotate(1deg)}}" +
@@ -65,10 +67,10 @@ export function rideMotion(phase, o) {
   var c = o.isYou ? 1 : 1.13, off = o.isYou ? 0 : -0.9;
   function loop(name, secs, lag) { return name + " " + (secs * c).toFixed(2) + "s ease-in-out " + (off - (lag || 0)).toFixed(2) + "s infinite"; }
   var J = joltTime(o.power || 0), j = " " + J.time + "s ease-out " + J.wait + "s both";
-  if (phase === "charge") return { mount: loop("gallop", 0.24), rooster: loop("gallopStretch", 0.24), rider: loop("jostle", 0.24, 0.17), lance: loop("lanceJog", 0.24, 0.1) };
+  if (phase === "charge") return { windup: o.windup, run: ["legsDown", "legsIn", "legsOut"].map(function (n) { return loop(n, 0.24).replace("ease-in-out", "step-end"); }), mount: loop("gallop", 0.24), rooster: loop("gallopStretch", 0.24), rider: loop("jostle", 0.24, 0.17), lance: loop("lanceJog", 0.24, 0.1) };
   if (phase === "return") return { mount: loop("trot", 0.3), rider: loop("jostle", 0.3, 0.2) };
   if (phase === "impact") return o.lost
-    ? { power: o.power, rooster: "roosterSquash" + j, rider: "grannyJolt" + j, lance: "lanceFlail" + j }
+    ? { struck: true, power: o.power, rooster: "roosterSquash" + j, rider: "grannyJolt" + j, lance: "lanceFlail" + j }
     : { mount: "lunge 0.4s ease-out both", lance: "lanceKick 0.4s ease-out both" };
   var still = { mount: loop("rideShift", 3.4), rooster: loop("rideBreathe", 1.9), rider: loop("rideSit", 1.9, -0.25), lance: loop("lanceSway", 2.7) };
   if (phase === "finale") still.mount = "cheerHop 0.42s ease-in-out " + (FALL.land - 0.4).toFixed(2) + "s 4, " + loop("rideShift", 3.4);
