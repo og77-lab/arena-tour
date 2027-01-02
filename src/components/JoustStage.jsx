@@ -7,7 +7,7 @@
 
 import * as React from "react";
 import { Rider } from "./Rider";
-import JoustBurst, { BURST_KEYS, BURST_MS, PLUMAGE } from "./JoustBurst";
+import JoustBurst, { BURST_KEYS, BURST_MS } from "./JoustBurst";
 import { REDUCED_MOTION } from "./fx";
 import ArenaBackdrop from "./ArenaBackdrop";
 import { ARENA_GROUND } from "./artSprites";
@@ -155,7 +155,7 @@ export default function JoustStage(props) {
   }, [setLoss, dzId]);
   useEffect(function () { return function () { if (dzTimer.current) clearTimeout(dzTimer.current); }; }, []);
 
-  /* the feathers and the dust outlive the clash: they stay up until they've settled, whatever the riders do next */
+  /* the dust outlives the clash: it stays up until it has settled, whatever the riders do next */
   var _bu = useState(null), burst = _bu[0], setBurst = _bu[1], buTimer = useRef(null);
   var hitId = a && phase === "impact" ? a.id : null;
   useEffect(function () {
@@ -183,7 +183,7 @@ export default function JoustStage(props) {
   }
   var loserIsFoe = a && a.youWon;
   /* the clash point (between the two lances) and where the loser ends up */
-  /* the flash and the feathers burst where the glove lands (the loser's chest); between the riders otherwise */
+  /* the flash bursts where the glove lands (the loser's chest); between the riders otherwise */
   var clashX = hit ? hit.at.x : W / 2, clashY = hit ? hit.at.y : ((youFeet - rh * 0.58) + (foeFeet - rh * FOE_SCALE * 0.58)) / 2;
 
   /* ── The camera ── in on the charge, a punch on the clash, then back out (fully, for the match's last fall) */
@@ -294,13 +294,13 @@ export default function JoustStage(props) {
         <div key={"flash-" + a.id} aria-hidden style={{ position: "absolute", left: clashX, top: clashY, width: 90 * k, height: 90 * k, marginLeft: -45 * k, marginTop: -45 * k, borderRadius: "50%", background: "radial-gradient(circle,#fff 0%,rgba(255,255,255,0.7) 30%,transparent 70%)", animation: "flashBoom 0.4s ease-out forwards", pointerEvents: "none", zIndex: 5 }} />
       )}
       {burst && (function () {
-        var pal = burst.foe ? props.foe : props.you, rg = RIGS[burst.foe ? props.foeArt : props.youArt], own = art && rg && PLUMAGE[rg.name], x = burst.foe ? W - IDLE_X - travel - rw * 0.45 : IDLE_X + travel + rw * 0.45;
-        return (<JoustBurst key={"b-" + burst.id} x={x} y={youFeet - rh * 0.5} feet={youFeet - 2} skidX={x} dir={burst.foe ? 1 : -1} power={burst.power} k={k} colors={own ? own.concat("#fffaf0") : [pal.chicken.body, pal.chicken.wing, "#fffaf0"]} tint={own ? pal.tint : null} dust={dust} clod={clod} />);
+        var x = burst.foe ? W - IDLE_X - travel - rw * 0.45 : IDLE_X + travel + rw * 0.45;
+        return (<JoustBurst key={"b-" + burst.id} feet={youFeet - 2} skidX={x} dir={burst.foe ? 1 : -1} power={burst.power} k={k} dust={dust} clod={clod} />);
       })()}
       {landed && (
         <div key={"land-" + a.id} aria-hidden style={{ position: "absolute", left: landAt().x, top: landAt().y - 20 * k, width: 130 * k, height: 40 * k, marginLeft: -65 * k, borderRadius: "50%", background: "radial-gradient(ellipse,rgba(161,128,82,0.75) 0%,rgba(161,128,82,0.35) 45%,transparent 70%)", animation: "flashBoom 0.7s ease-out " + (FALL.land - 0.45) + "s both", pointerEvents: "none", zIndex: 5 }} />
       )}
-      {landed && isDown && (<JoustBurst key={"down-" + a.id} landing x={0} y={0} feet={landAt().y} skidX={landAt().x} dir={1} power={1} k={k} colors={[]} dust={dust} clod={clod} />)}
+      {landed && isDown && (<JoustBurst key={"down-" + a.id} landing feet={landAt().y} skidX={landAt().x} dir={1} power={1} k={k} dust={dust} clod={clod} />)}
       {/* the clash raises a ring of dust on the lane */}
       {impact && (<div key={"ring-" + a.id} aria-hidden style={{ position: "absolute", left: clashX - 56 * k, top: railY - 12 * k, width: 112 * k, height: 28 * k, borderRadius: "50%", border: "3px solid rgba(196,160,104,0.7)", background: "radial-gradient(ellipse,rgba(196,160,104,0.35) 0%,rgba(196,160,104,0) 70%)", animation: "dustRing 0.55s ease-out forwards", pointerEvents: "none", zIndex: 4 }} />)}
       {/* PERFECT: a golden burst where the lances meet */}
