@@ -2,7 +2,6 @@
    Every granny has a stable look (hair, glasses, headgear, accessory, rooster colours) derived from her id. */
 
 import * as React from "react";
-import { motion } from "framer-motion";
 import { REDUCED_MOTION } from "./fx";
 import { ART_ON, playerArt, rivalArt, rivalTint, portraitSrc } from "./artSprites";
 import ArtRider from "./ArtRider";
@@ -463,29 +462,3 @@ export function Face(props) {
   );
 }
 
-/* Feather burst (flutters up, then drifts down with a sway) */
-export function Feathers(props) {
-  var parts = useRef(null);
-  if (!parts.current) {
-    parts.current = [];
-    var colors = props.colors || ["#fffbeb", "#ffffff"];
-    for (var i = 0; i < (props.count || 14); i++) {
-      var dir = Math.random() < 0.5 ? -1 : 1;
-      parts.current.push({ x1: dir * (10 + Math.random() * 40), x2: dir * (25 + Math.random() * 70), up: -(20 + Math.random() * 45), down: 30 + Math.random() * 45, rot: dir * (180 + Math.random() * 360), d: 0.9 + Math.random() * 0.7, c: colors[i % colors.length], s: 0.8 + Math.random() * 0.6 });
-    }
-  }
-  if (REDUCED_MOTION) return null;
-  return (
-    <div aria-hidden style={{ position: "absolute", left: props.x, top: props.y, width: 0, height: 0, pointerEvents: "none", zIndex: 6 }}>
-      {parts.current.map(function (f, i) {
-        return (
-          <motion.div key={i}
-            initial={{ x: 0, y: 0, rotate: 0, opacity: 1 }}
-            animate={{ x: [0, f.x1, f.x2], y: [0, f.up, f.down], rotate: f.rot, opacity: [1, 1, 0] }}
-            transition={{ duration: f.d, ease: "easeOut", times: [0, 0.35, 1] }}
-            style={{ position: "absolute", width: 5 * f.s, height: 13 * f.s, marginLeft: -2.5 * f.s, marginTop: -6.5 * f.s, borderRadius: "50% 50% 50% 50% / 70% 70% 30% 30%", background: f.c, border: "1px solid rgba(63,42,29,0.35)" }} />
-        );
-      })}
-    </div>
-  );
-}

@@ -25,8 +25,10 @@ export var MIDS = {
 };
 
 /* the fall, in seconds from the clash: a beat of stillness on contact, then the flight; she lands with the thud (PowerBar
-   plays it 800 ms after the clash) */
-export var FALL = { wait: 0.09, land: 0.8 };
+   takes it from here). It plays in slow motion: it only follows the deciding strike, so no strike ever waits for it */
+export var FALL = { wait: 0.26, land: 1.5 };
+/* a hard hit holds on contact, then rocks her for longer; the lane still clears on the same beat (PowerBar) */
+export function joltTime(power) { return power >= 0.6 ? { wait: 0.12, time: 0.44 } : { wait: 0.08, time: 0.37 }; }
 
 /* --p is how hard the hit was, 0 to 1 */
 export var KEYFRAMES =
@@ -62,12 +64,13 @@ export var KEYFRAMES =
 export function rideMotion(phase, o) {
   var c = o.isYou ? 1 : 1.13, off = o.isYou ? 0 : -0.9;
   function loop(name, secs, lag) { return name + " " + (secs * c).toFixed(2) + "s ease-in-out " + (off - (lag || 0)).toFixed(2) + "s infinite"; }
+  var J = joltTime(o.power || 0), j = " " + J.time + "s ease-out " + J.wait + "s both";
   if (phase === "charge") return { mount: loop("gallop", 0.24), rooster: loop("gallopStretch", 0.24), rider: loop("jostle", 0.24, 0.17), lance: loop("lanceJog", 0.24, 0.1) };
   if (phase === "return") return { mount: loop("trot", 0.3), rider: loop("jostle", 0.3, 0.2) };
   if (phase === "impact") return o.lost
-    ? { power: o.power, rooster: "roosterSquash 0.36s ease-out 0.08s both", rider: "grannyJolt 0.37s ease-out 0.08s both", lance: "lanceFlail 0.37s ease-out 0.08s both" }
+    ? { power: o.power, rooster: "roosterSquash" + j, rider: "grannyJolt" + j, lance: "lanceFlail" + j }
     : { mount: "lunge 0.4s ease-out both", lance: "lanceKick 0.4s ease-out both" };
   var still = { mount: loop("rideShift", 3.4), rooster: loop("rideBreathe", 1.9), rider: loop("rideSit", 1.9, -0.25), lance: loop("lanceSway", 2.7) };
-  if (phase === "finale") still.mount = "cheerHop 0.42s ease-in-out 0.35s 4, " + loop("rideShift", 3.4);
+  if (phase === "finale") still.mount = "cheerHop 0.42s ease-in-out " + (FALL.land - 0.4).toFixed(2) + "s 4, " + loop("rideShift", 3.4);
   return still;
 }

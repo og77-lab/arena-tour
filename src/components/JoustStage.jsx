@@ -6,19 +6,22 @@
    inside the stage only — never the controls below it. Reduced motion: the old flat view, no camera. */
 
 import * as React from "react";
-import { Rider, Feathers } from "./Rider";
+import { Rider } from "./Rider";
+import JoustBurst, { BURST_KEYS, BURST_MS, PLUMAGE } from "./JoustBurst";
 import { REDUCED_MOTION } from "./fx";
 import ArenaBackdrop from "./ArenaBackdrop";
 import { ARENA_GROUND } from "./artSprites";
 import ArtRider, { artFiles, gloveReach } from "./ArtRider";
 import ArtStands from "./ArtStands";
-import { rideMotion, MIDS, KEYFRAMES } from "./riderMotion";
+import { rideMotion, MIDS, KEYFRAMES, FALL } from "./riderMotion";
 import { RIGS } from "./artRigs";
 
 const { useState, useEffect, useRef } = React;
 
 var IDLE_X = 4;
 var FOE_SCALE = 1;           /* both riders on one line, face to face (clearer hits than a far lane) */
+/* slow motion on the deciding hit: the edges darken while she's in the air and clear as she lands */
+var STAGE_KEYS = "@keyframes slowEdges{0%{opacity:0}12%{opacity:1}86%{opacity:1}100%{opacity:0}}";
 var BACKDROP_GROUND = 96;    /* the stands are drawn for a lane at this height, then enlarged to fit */
 
 function Bunting(props) {
@@ -152,6 +155,25 @@ export default function JoustStage(props) {
   }, [setLoss, dzId]);
   useEffect(function () { return function () { if (dzTimer.current) clearTimeout(dzTimer.current); }; }, []);
 
+  /* the feathers and the dust outlive the clash: they stay up until they've settled, whatever the riders do next */
+  var _bu = useState(null), burst = _bu[0], setBurst = _bu[1], buTimer = useRef(null);
+  var hitId = a && phase === "impact" ? a.id : null;
+  useEffect(function () {
+    if (hitId == null || REDUCED_MOTION) return;
+    setBurst({ id: hitId, foe: a.youWon, power: power });
+    if (buTimer.current) clearTimeout(buTimer.current);
+    buTimer.current = setTimeout(function () { buTimer.current = null; setBurst(null); }, BURST_MS);
+  }, [hitId]);
+  useEffect(function () { return function () { if (buTimer.current) clearTimeout(buTimer.current); }; }, []);
+  /* she's down: the crowd holds its breath while she flies and goes up (or groans) when she lands */
+  var _dn = useState(null), downId = _dn[0], setDown = _dn[1], finId = a && phase === "finale" ? a.id : null;
+  useEffect(function () {
+    if (finId == null) return;
+    var t = setTimeout(function () { setDown(finId); }, REDUCED_MOTION ? 0 : FALL.land * 1000 - 450);
+    return function () { clearTimeout(t); };
+  }, [finId]);
+  var isDown = !!a && downId === a.id;
+
   var impact = (phase === "impact" || phase === "finale") && !REDUCED_MOTION;
   var landed = phase === "finale" && !REDUCED_MOTION;
   /* where the loser hits the ground: under the middle of her "fallen" picture */
@@ -160,20 +182,18 @@ export default function JoustStage(props) {
     return { x: a.youWon ? W - IDLE_X - dx - x : IDLE_X + dx + x, y: youFeet - (m ? rh * 0.18 : 0) };
   }
   var loserIsFoe = a && a.youWon;
-  var loserPal = a ? (loserIsFoe ? props.foe : props.you) : null;
   /* the clash point (between the two lances) and where the loser ends up */
   /* the flash and the feathers burst where the glove lands (the loser's chest); between the riders otherwise */
   var clashX = hit ? hit.at.x : W / 2, clashY = hit ? hit.at.y : ((youFeet - rh * 0.58) + (foeFeet - rh * FOE_SCALE * 0.58)) / 2;
-  var featherX = a ? (loserIsFoe ? W - IDLE_X - travel - rw * FOE_SCALE * 0.45 : IDLE_X + travel + rw * 0.45) : 0;
-  var featherY = a ? (loserIsFoe ? foeFeet - rh * FOE_SCALE * 0.55 : youFeet - rh * 0.55) : 0;
 
   /* ── The camera ── in on the charge, a punch on the clash, then back out (fully, for the match's last fall) */
   var cam = { z: 1, x: clashX, y: clashY, t: "transform 0.7s cubic-bezier(.3,.7,.3,1)" };
   if (!REDUCED_MOTION) {
     if (phase === "charge") cam = { z: 1.2, x: clashX, y: clashY, t: "transform 0.45s cubic-bezier(.5,0,.8,.5)" };
-    else if (phase === "impact") cam = { z: a.final ? 1.16 : 1.24 + 0.16 * power, x: clashX, y: clashY, t: "transform 0.12s ease-out" };
-    /* the match is decided: back out to the full frame, so the fall and the celebration are seen whole, never cropped */
-    else if (phase === "finale") cam = { z: 1, x: clashX, y: clashY, t: "transform 0.6s cubic-bezier(.3,.8,.3,1)" };
+    else if (phase === "impact") cam = { z: a.final ? 1.36 : 1.2 + 0.26 * power, turn: hard ? (a.youWon ? 1 : -1) * 1.6 * power : 0, x: clashX, y: clashY, t: "transform 0.12s ease-out" };
+    /* the match is decided: back out to the full frame, so the fall and the celebration are seen whole, never cropped (a hair over
+       full, so the thud's shake doesn't show the edge of the picture) */
+    else if (phase === "finale") cam = { z: 1.035, x: clashX, y: clashY, t: "transform 0.6s cubic-bezier(.3,.6,.3,1)" };
   }
   var camOrigin = cam.x + "px " + cam.y + "px";
   /* parallax: the stands move about half as much as the lane, the foreground half as much again more */
@@ -183,6 +203,8 @@ export default function JoustStage(props) {
   var GROUND_BG = { classic: ["#d9b77e", "#a57c45"], mud: ["#7c5c33", "#4a3519"], heat: ["#f2dcaa", "#d6b073"], green: ["#7cb518", "#4d7c0f"], wind: ["#d9b77e", "#a57c45"] };
   var gb = GROUND_BG[cond] || GROUND_BG.classic;
   var dust = cond === "mud" ? "rgba(74,53,25,0.7)" : cond === "green" ? "rgba(132,204,22,0.4)" : "rgba(196,160,104,0.7)";
+
+  var clod = cond === "green" ? "#4d7c0f" : cond === "mud" ? "#4a3519" : "#a57c45";
 
   function rankHat(pal) { var L = (pal && pal.look) || {}; return L.crown ? "crown" : L.hat === "golden" ? "golden" : null; }
   function riderBox(isYou, st, pal) {
@@ -196,8 +218,8 @@ export default function JoustStage(props) {
         {st.running && !REDUCED_MOTION && [0, 1, 2].map(function (i) {
           return (<div key={"d" + i} aria-hidden style={{ position: "absolute", bottom: 0, [isYou ? "left" : "right"]: rw * (0.2 + i * 0.07), width: (16 + i * 4) * k, height: (10 + i * 2) * k, borderRadius: "50%", background: "radial-gradient(circle," + dust + " 0%,rgba(0,0,0,0) 72%)", animation: "dustTrail 0.5s ease-out " + (i * 0.11) + "s infinite", transform: isYou ? "none" : "scaleX(-1)" }} />);
         })}
-        {st.running && !REDUCED_MOTION && cond === "mud" && [0, 1, 2].map(function (i) {
-          return (<div key={i} aria-hidden style={{ position: "absolute", bottom: 4, [isYou ? "left" : "right"]: rw * (0.25 + i * 0.06), width: 6 * k, height: 6 * k, borderRadius: "50%", background: "#4a3519",
+        {st.running && !REDUCED_MOTION && phase !== "return" && [0, 1, 2].map(function (i) {
+          return (<div key={i} aria-hidden style={{ position: "absolute", bottom: 4, [isYou ? "left" : "right"]: rw * (0.25 + i * 0.06), width: 6 * k, height: 6 * k, borderRadius: "50%", background: clod,
             animation: "mudSplash 0.45s ease-out " + (i * 0.12) + "s infinite", transform: isYou ? "none" : "scaleX(-1)" }} />);
         })}
         {/* speed lines behind a charging rider */}
@@ -219,24 +241,24 @@ export default function JoustStage(props) {
     );
   }
 
-  var shake = impact && a && !REDUCED_MOTION ? (function () { var t = Math.floor(a.id) % 2 ? "B" : ""; return a.perfect ? "zoomPunch" + t + " 0.32s ease-out, stageShakeBig" + t + " 0.42s ease-out" : phase === "finale" ? "stageShakeBig" + t + " 0.45s ease-out 0.35s" : a.final || hard ? "stageShake" + t + " 0.32s ease-out" : "none"; })() : "none";
-  var cheer = phase === "finale" ? (a.youWon ? "party" : "groan") : impact ? (a.youWon ? (a.big ? "big" : "cheer") : "groan") : (!a && v === "won") ? "party" : null;
+  var shake = impact && a && !REDUCED_MOTION ? (function () { var t = Math.floor(a.id) % 2 ? "B" : ""; return a.perfect ? "zoomPunch" + t + " 0.32s ease-out, stageShakeBig" + t + " 0.42s ease-out" : phase === "finale" ? "stageShakeBig" + t + " 0.45s ease-out " + (FALL.land - 0.45) + "s" : a.final || hard ? "stageShake" + t + " 0.32s ease-out" : "none"; })() : "none";
+  var cheer = phase === "finale" || (impact && a.final) ? (!isDown ? "hush" : a.youWon ? "party" : "groan") : impact ? (a.youWon ? (a.big ? "big" : "cheer") : "groan") : (!a && v === "won") ? "party" : null;
 
   return (
     <div ref={ref} style={{ position: "relative", height: H, overflow: "hidden", background: "#bae6fd" }}>
-     <style>{KEYFRAMES}</style>
+     <style>{KEYFRAMES + BURST_KEYS + STAGE_KEYS}</style>
      {/* the camera */}
-     <div style={{ position: "absolute", inset: 0, transform: "scale(" + cam.z + ")", transformOrigin: camOrigin, transition: cam.t, willChange: "transform" }}>{/* its own GPU layer: zooming costs nothing to redraw */}
+     <div style={{ position: "absolute", inset: 0, transform: "scale(" + cam.z + ") rotate(" + (cam.turn || 0) + "deg)", transformOrigin: camOrigin, transition: cam.t, willChange: "transform" }}>{/* its own GPU layer: zooming costs nothing to redraw */}
      {/* everything inside shakes on a big clash */}
      <div style={{ position: "absolute", inset: 0, animation: shake }}>
       {/* The painted arena with its live crowd, sized so its lane starts where ours does, and centred */}
       {props.arenaArt && (function () { var ah = Math.max(H, laneTop / ARENA_GROUND, W / 1.25), aw = ah * 1.25; return (
-        <div aria-hidden style={{ position: "absolute", left: (W - aw) / 2, top: laneTop - ah * ARENA_GROUND, width: aw, height: ah, transform: "scale(" + standZ + ")", transformOrigin: (cam.x - (W - aw) / 2) + "px " + (cam.y - laneTop + ah * ARENA_GROUND) + "px", transition: cam.t, willChange: "transform" }}><ArtStands arena={props.arenaArt} tier={props.tier} width={aw} height={ah} cheer={cheer} fill={props.crowd} /></div>); })()}
+        <div aria-hidden style={{ position: "absolute", left: (W - aw) / 2, top: laneTop - ah * ARENA_GROUND, width: aw, height: ah, transform: "scale(" + standZ + ")", transformOrigin: (cam.x - (W - aw) / 2) + "px " + (cam.y - laneTop + ah * ARENA_GROUND) + "px", transition: cam.t, willChange: "transform" }}><ArtStands arena={props.arenaArt} tier={props.tier} width={aw} height={ah} cheer={cheer} force={phase === "finale" ? 1 : power} fill={props.crowd} /></div>); })()}
       {!props.arenaArt && (<>
       {/* The stands, drawn for a smaller lane and enlarged; further back, so they move less with the camera */}
       <div style={{ position: "absolute", left: 0, top: 0, width: W, height: laneTop, transform: "scale(" + standZ + ")", transformOrigin: camOrigin, transition: cam.t, willChange: "transform" }}>
         <div style={{ position: "absolute", left: 0, top: 0, width: W / bs, height: BACKDROP_GROUND, transform: "scale(" + bs + ")", transformOrigin: "0 0" }}>
-          <ArenaBackdrop W={W / bs} groundTop={BACKDROP_GROUND} tierColor={props.tierColor} tier={props.tier} cond={props.cond} cheerId={a ? a.id : 0} cheer={cheer} />
+          <ArenaBackdrop W={W / bs} groundTop={BACKDROP_GROUND} tierColor={props.tierColor} tier={props.tier} cond={props.cond} cheerId={a ? a.id : 0} cheer={cheer === "hush" ? null : cheer} />
           <Bunting color={props.tierColor || "#f59e0b"} />
         </div>
       </div>
@@ -271,12 +293,14 @@ export default function JoustStage(props) {
       {impact && (
         <div key={"flash-" + a.id} aria-hidden style={{ position: "absolute", left: clashX, top: clashY, width: 90 * k, height: 90 * k, marginLeft: -45 * k, marginTop: -45 * k, borderRadius: "50%", background: "radial-gradient(circle,#fff 0%,rgba(255,255,255,0.7) 30%,transparent 70%)", animation: "flashBoom 0.4s ease-out forwards", pointerEvents: "none", zIndex: 5 }} />
       )}
-      {impact && loserPal && (
-        <Feathers key={"f-" + a.id} x={featherX} y={featherY} count={Math.round(6 + 18 * power)} colors={[loserPal.chicken.body, loserPal.chicken.wing, "#ffffff"]} />
-      )}
+      {burst && (function () {
+        var pal = burst.foe ? props.foe : props.you, rg = RIGS[burst.foe ? props.foeArt : props.youArt], own = art && rg && PLUMAGE[rg.name], x = burst.foe ? W - IDLE_X - travel - rw * 0.45 : IDLE_X + travel + rw * 0.45;
+        return (<JoustBurst key={"b-" + burst.id} x={x} y={youFeet - rh * 0.5} feet={youFeet - 2} skidX={x} dir={burst.foe ? 1 : -1} power={burst.power} k={k} colors={own ? own.concat("#fffaf0") : [pal.chicken.body, pal.chicken.wing, "#fffaf0"]} tint={own ? pal.tint : null} dust={dust} clod={clod} />);
+      })()}
       {landed && (
-        <div key={"land-" + a.id} aria-hidden style={{ position: "absolute", left: landAt().x, top: landAt().y - 20 * k, width: 130 * k, height: 40 * k, marginLeft: -65 * k, borderRadius: "50%", background: "radial-gradient(ellipse,rgba(161,128,82,0.75) 0%,rgba(161,128,82,0.35) 45%,transparent 70%)", animation: "flashBoom 0.7s ease-out 0.35s both", pointerEvents: "none", zIndex: 5 }} />
+        <div key={"land-" + a.id} aria-hidden style={{ position: "absolute", left: landAt().x, top: landAt().y - 20 * k, width: 130 * k, height: 40 * k, marginLeft: -65 * k, borderRadius: "50%", background: "radial-gradient(ellipse,rgba(161,128,82,0.75) 0%,rgba(161,128,82,0.35) 45%,transparent 70%)", animation: "flashBoom 0.7s ease-out " + (FALL.land - 0.45) + "s both", pointerEvents: "none", zIndex: 5 }} />
       )}
+      {landed && isDown && (<JoustBurst key={"down-" + a.id} landing x={0} y={0} feet={landAt().y} skidX={landAt().x} dir={1} power={1} k={k} colors={[]} dust={dust} clod={clod} />)}
       {/* the clash raises a ring of dust on the lane */}
       {impact && (<div key={"ring-" + a.id} aria-hidden style={{ position: "absolute", left: clashX - 56 * k, top: railY - 12 * k, width: 112 * k, height: 28 * k, borderRadius: "50%", border: "3px solid rgba(196,160,104,0.7)", background: "radial-gradient(ellipse,rgba(196,160,104,0.35) 0%,rgba(196,160,104,0) 70%)", animation: "dustRing 0.55s ease-out forwards", pointerEvents: "none", zIndex: 4 }} />)}
       {/* PERFECT: a golden burst where the lances meet */}
@@ -302,7 +326,7 @@ export default function JoustStage(props) {
         for (var j = 0; j < 20; j++) { var an = j / 20 * Math.PI * 2 + 0.13; lines.push(<line key={j} x1={cx + Math.cos(an) * R * 0.16} y1={cy + Math.sin(an) * R * 0.16} x2={cx + Math.cos(an) * R} y2={cy + Math.sin(an) * R} stroke={j % 2 ? "#3f2a1d" : "#fff"} strokeWidth={j % 3 ? 2 : 3.5} strokeLinecap="round" />); }
         return (<div key={"pow-" + a.id} aria-hidden style={{ position: "absolute", inset: 0, zIndex: 9, pointerEvents: "none" }}>
           <svg width={W} height={H} style={{ position: "absolute", inset: 0, transformOrigin: cx + "px " + cy + "px", animation: "actionLines 0.45s ease-out forwards" }}>{lines}</svg>
-          {(a.big || a.perfect || phase === "finale") && (<div style={{ position: "absolute", inset: 0, background: "#fff", animation: "hitFlash 0.18s ease-out forwards" }} />)}
+          {(a.big || a.perfect || phase === "finale") && (<div style={{ position: "absolute", inset: 0, background: "rgba(255,255,255,0.65)", animation: "hitFlash 0.18s ease-out forwards" }} />)}
           <svg width={r1 * 2.4} height={r1 * 2.4} viewBox={(-r1 * 1.2) + " " + (-r1 * 1.2) + " " + (r1 * 2.4) + " " + (r1 * 2.4)} style={{ position: "absolute", left: cx - r1 * 1.2, top: cy - r1 * 1.2, overflow: "visible", animation: "powPop 0.75s ease-out forwards" }}>
             <polygon points={star.join(" ")} fill={a.perfect ? "#fde047" : a.youWon ? "#facc15" : "#fb7185"} stroke="#3f2a1d" strokeWidth={3.5} strokeLinejoin="round" />
             <polygon points={star.join(" ")} fill="none" stroke="#fff" strokeWidth={1.5} strokeLinejoin="round" transform="scale(0.8)" opacity="0.7" />
@@ -310,6 +334,8 @@ export default function JoustStage(props) {
           {a.word && (<div style={{ position: "absolute", left: cx, top: cy, fontFamily: "'Fredoka', 'Nunito', sans-serif", fontSize: (a.perfect ? 30 : a.big ? 27 : 22) * Math.max(1, k * 0.9), fontWeight: 700, letterSpacing: 1, whiteSpace: "nowrap", color: "#fff", textShadow: "-2px -2px 0 #3f2a1d, 2px -2px 0 #3f2a1d, -2px 2px 0 #3f2a1d, 2px 2px 0 #3f2a1d, 0 4px 0 #3f2a1d", animation: "comicPop 0.75s ease-out forwards" }}>{a.word}</div>)}
         </div>);
       })()}
+      {/* slow motion: the edges of the frame darken until she lands */}
+      {impact && a.final && (<div key={"slow-" + a.id} aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 8, background: "radial-gradient(75% 75% at 50% 55%, rgba(20,10,5,0) 45%, rgba(20,10,5,0.62) 100%)", animation: "slowEdges " + FALL.land + "s linear both" }} />)}
       {/* light and depth over the scene: warm sun from above, a soft vignette at the edges */}
       <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 8, background: "radial-gradient(120% 90% at 30% 0%, rgba(255,244,214,0.28) 0%, rgba(255,244,214,0) 55%)", boxShadow: "inset 0 0 34px rgba(40,25,10,0.32)" }} />
     </div>

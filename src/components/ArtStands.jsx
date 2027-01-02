@@ -1,8 +1,9 @@
 /* ═══ ArtStands ═══ The painted ground with a live crowd. A ground is either one complete picture (the Slams and the
    Finals) or the riding surface with the stands laid over it (artSprites.arenaName); the stands are transparent below
    their front rail, at half the height. Then rows of spectators standing behind that rail — the back rows smaller —
-   each row cut into groups that bob on their own beat; on a hit for you the front rows throw their arms up and jump,
-   on a hit against you they sag. The big events add television: a camera crane swinging at the side, a cable camera
+   each row cut into groups that bob on their own beat. They answer the force of a hit (force, 0 to 1): a tap for you lifts
+   only the front row, a hard one throws the whole stand up; a hard one against you makes them start, then sag. On the
+   deciding hit they freeze until the rider lands, then the cameras in the stands go off. The big events add television: a camera crane swinging at the side, a cable camera
    over the lane, press photographers whose flashes go off on a hit, and at a Slam an airship drifting past. */
 
 import * as React from "react";
@@ -44,13 +45,17 @@ var ROW_FILL = [0.4, 0.55, 0.85, 1.25];
 var KEYS = "@keyframes craneSwing{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}" +
   "@keyframes spiderHover{0%,100%{transform:translate(0,0)}25%{transform:translate(-40%,6%)}50%{transform:translate(10%,-4%)}75%{transform:translate(45%,5%)}}" +
   "@keyframes blimpDrift{from{transform:translateX(-30%)}to{transform:translateX(560%)}}" +
+  "@keyframes crowdJump{0%,100%{transform:translateY(0)}40%{transform:translateY(calc(-1 * var(--j)))}}" +
+  "@keyframes crowdGasp{0%{transform:translateY(0)}18%{transform:translateY(calc(-.7 * var(--j)))}45%{transform:translateY(0)}70%{transform:translateY(2px) rotate(-2deg)}100%{transform:translateY(1px)}}" +
+  "@keyframes standFlash{0%,100%{transform:scale(0);opacity:0}8%{transform:scale(1);opacity:1}20%{transform:scale(.8);opacity:1}38%{transform:scale(.3);opacity:0}}" +
   "@keyframes pressFlash{0%,100%{filter:none}10%{filter:brightness(2.2)}25%{filter:none}40%{filter:brightness(1.9)}55%{filter:none}}";
 
 export default function ArtStands(props) {
   var aw = props.width, ah = props.height, G = props.arena || {}, tier = props.tier || 0;
   var kind = G.key ? G.key.replace(/-\d+$/, "") : "";
   var rail = (G.full ? RAIL_FULL : RAIL[kind] || 0.43) * ah;
-  var mood = props.cheer;   /* "cheer" | "big" | "party" | "groan" | null */
+  var mood = props.cheer;   /* "cheer" | "big" | "party" | "groan" | "hush" | null */
+  var force = props.force == null ? 1 : props.force, soft = force < 0.5 && mood !== "party", jump = (4 + 9 * force).toFixed(1) + "px";
   var happy = mood === "cheer" || mood === "big" || mood === "party";
   var fill = props.fill == null ? 1 : props.fill;
   /* a row is there or not, never a strip on its own: the front row first, then the middle, then the back as the
@@ -92,28 +97,34 @@ export default function ArtStands(props) {
             var ci = Math.floor(seat(G.key || "", r, "c" + i) * CASTS.length), tries = 0;
             while ((ci === prev || used[ci]) && tries++ < CASTS.length) ci = (ci + 1) % CASTS.length;
             prev = ci; used[ci] = 1;
-            var anim = still ? "none"
-              : happy ? "crowdCheer " + (0.42 + ((i * 7 + r) % 4) * 0.05) + "s ease-in-out " + (((i * 3 + r) % 5) * 0.06) + "s " + (mood === "party" ? "infinite" : "3")
-              : mood === "groan" ? "crowdGroan 0.9s ease-out " + (((i + r) % 3) * 0.08) + "s 1 both"
+            var up = happy && !(soft && r < rows.length - 1);
+            var anim = still || mood === "hush" ? "none"
+              : up ? "crowdJump " + (0.42 + ((i * 7 + r) % 4) * 0.05) + "s ease-in-out " + (((i * 3 + r) % 5) * 0.06) + "s " + (mood === "party" ? "infinite" : "3")
+              : mood === "groan" && !soft ? "crowdGasp 0.9s ease-out " + (((i + r) % 3) * 0.08) + "s 1 both"
               : "crowdBob " + (row.beat + (i % 3) * 0.23) + "s ease-in-out " + (-(i * 0.37 + r * 0.5)) + "s infinite";
-            return (<img key={r + "-" + i + (happy ? "h" : "")} src={"/art/layers/crowd-" + CASTS[ci] + (happy ? "-cheer" : "") + ".webp"} alt="" style={Object.assign({}, img, { left: x0 + i * tw, top: tb - th, width: tw, height: th, animation: anim, transformOrigin: "50% 100%" })} />);
+            return (<img key={r + "-" + i + (up ? "h" : "")} src={"/art/layers/crowd-" + CASTS[ci] + (up ? "-cheer" : "") + ".webp"} alt="" style={Object.assign({}, img, { left: x0 + i * tw, top: tb - th, width: tw, height: th, "--j": jump, animation: anim, transformOrigin: "50% 100%" })} />);
           });
         }
         var rw = aw * row.scale, rh = rw * (row.far ? 0.2 : 0.24), bottom = rail - row.up * ah + 2, gw = aw / GROUPS, pad = gw * 0.22;
         var fade = "linear-gradient(90deg, transparent 0, #000 " + (pad * 1.6) + "px, #000 calc(100% - " + (pad * 1.6) + "px), transparent 100%)";
         var src = "/art/layers/" + (happy && row.cheer ? row.cheer : row.file) + ".webp";
         return Array.from({ length: GROUPS }, function (_, g) {
-          var anim = still ? "none"
-            : happy ? "crowdCheer " + (0.42 + ((g * 7 + r) % 4) * 0.05) + "s ease-in-out " + (((g * 3 + r) % 5) * 0.06) + "s " + (mood === "party" ? "infinite" : "3")
-            : mood === "groan" ? "crowdGroan 0.9s ease-out " + (((g + r) % 3) * 0.08) + "s 1 both"
+          var anim = still || mood === "hush" ? "none"
+            : happy ? "crowdJump " + (0.42 + ((g * 7 + r) % 4) * 0.05) + "s ease-in-out " + (((g * 3 + r) % 5) * 0.06) + "s " + (mood === "party" ? "infinite" : "3")
+            : mood === "groan" && !soft ? "crowdGasp 0.9s ease-out " + (((g + r) % 3) * 0.08) + "s 1 both"
             : "crowdBob " + (row.beat + (g % 3) * 0.23) + "s ease-in-out " + (-(g * 0.37 + r * 0.5)) + "s infinite";
           return (
             <div key={r + "-" + g + (happy ? "h" : "")} style={{ position: "absolute", left: g * gw - pad, top: bottom - rh, width: gw + 2 * pad, height: rh,
               backgroundImage: "url(" + src + ")", backgroundSize: rw + "px " + rh + "px", backgroundRepeat: "repeat-x",
-              backgroundPosition: (-(g * gw - pad) + r * rw * 0.31 + (row.far ? rw * 0.47 : 0)) + "px 0", animation: row.far && !happy ? "crowdBob " + row.beat + "s ease-in-out " + (-g * 0.4) + "s infinite" : anim, transformOrigin: "50% 100%",
+              backgroundPosition: (-(g * gw - pad) + r * rw * 0.31 + (row.far ? rw * 0.47 : 0)) + "px 0", "--j": jump, animation: row.far && !happy ? "crowdBob " + row.beat + "s ease-in-out " + (-g * 0.4) + "s infinite" : anim, transformOrigin: "50% 100%",
               WebkitMaskImage: fade, maskImage: fade, filter: row.far ? "brightness(0.95)" : undefined }} />
           );
         });
+      })}
+      {/* cameras going off in the stands, on a hard hit for you and when the loser lands */}
+      {tier >= 3 && !still && happy && !soft && force >= 0.6 && Array.from({ length: mood === "party" ? 14 : 7 }, function (_, i) {
+        var fx = vx + vw * (0.04 + 0.92 * seat(G.key || "", "flash", i)), fy = rail - ah * (0.015 + 0.13 * seat(G.key || "", "flashy", i)), fs = aw * 0.055;
+        return (<span key={"fl" + i} style={{ position: "absolute", left: fx - fs / 2, top: fy - fs / 2, width: fs, height: fs, background: "radial-gradient(circle,#fff 0 24%,rgba(255,255,255,.75) 34%,rgba(255,255,255,0) 70%)", animation: "standFlash 0.9s linear " + (seat(G.key || "", "flasht", i) * 0.8).toFixed(2) + "s " + (mood === "party" ? "infinite" : "1") + " both" }} />);
       })}
       {/* television at the big events: the crane at the side, the cable camera over the lane, the press at the rail */}
       {big && (<img src="/art/grounds/prop-tv-crane.webp" alt="" style={Object.assign({}, img, { right: near ? aw - vx - vw - crane * 0.06 : aw * 0.01, top: rail - crane * 0.75, width: crane, height: crane, transformOrigin: "70% 92%", animation: still ? "none" : "craneSwing 7s ease-in-out infinite" })} />)}

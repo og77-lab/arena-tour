@@ -69,7 +69,7 @@ export default function ArtRider(props) {
     return (<img src={"/art/lance-" + lance + ".webp"} alt="" draggable={false} style={Object.assign({}, img, { left: p[0] * w - lw * gripAt, top: p[1] * h - lh * (SHAFT_Y[lance] || 0.5), width: lw, height: lh, transformOrigin: (gripAt * 100) + "% " + ((SHAFT_Y[lance] || 0.5) * 100) + "%", transform: "rotate(" + tilt + "deg)" })} />);
   }
   /* her dressings move with her and his with him, in the pose of the picture they're drawn over */
-  function hurts(side, file, under) { var ps = file === "hit" ? "knocked" : file; return props.inj && props.inj.length ? (<Hurts art={key} pose={ps} side={side} under={under} name={name} file={file} inj={props.inj} />) : null; }
+  function hurts(side, file, under) { return props.inj && props.inj.length ? (<Hurts side={side} under={under} name={name} file={file} inj={props.inj} />) : null; }
   function mount(file, seat, size) {
     var mw = size * w, mh = mw * 0.625;
     return (<React.Fragment>

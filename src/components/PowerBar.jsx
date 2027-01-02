@@ -3,7 +3,8 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { playStrike, playClash, playBeep, playHeartbeat, playGallop, playCluck, playClang, playImpact } from "../sounds";
+import { playStrike, playClash, playBeep, playHeartbeat, playGallop, playCluck, playClang, playImpact, playWhoosh, playCrowdRoar } from "../sounds";
+import { FALL } from "./riderMotion";
 import { STRIKES_PER_SET } from "../models/constants";
 import { CountUp, vibrate, REDUCED_MOTION, TOUCH } from "./fx";
 import MatchIntro from "./MatchIntro";
@@ -324,7 +325,9 @@ export default function PowerBar(props) {
 
     /* Joust: both riders charge (0ms), lances meet at the clash (400ms), riders trot back (850ms), lane clears (1400ms).
        On the match-deciding strike the clash follows the match result, not this strike: the match loser is unseated
-       (850ms), hits the dirt, and the moment holds before the outro (2700ms). */
+       (850ms), flies in slow motion, hits the dirt (FALL.land after the clash), and the moment holds before the outro. A hard
+       hit holds a little longer (980ms) before they trot back; the lane clears and the next strike opens on the same beat. */
+    var hardHit = Math.abs(sc - osc) >= 12 || (youWon && base >= 99), thud = 400 + FALL.land * 1000;
     var big = Math.max(sc, osc) >= 85 || Math.abs(sc - osc) >= 15;
     var word = tie ? "DEADLOCK!" : youWon
       ? (sc >= 85 ? "BONK!" : big ? "WHAM!" : "TAP!")
@@ -356,9 +359,10 @@ export default function PowerBar(props) {
     }, 400);
     if (result) {
       setTimeout(function () { joustPhase("finale"); playCluck(); }, 850);
-      setTimeout(function () { playImpact(true); vibrate([80, 40, 120]); }, 1200);
+      setTimeout(function () { playImpact(true); vibrate([80, 40, 120]); if (result.w) playCrowdRoar(); }, thud);
+      setTimeout(playWhoosh, 620);
     } else {
-      setTimeout(function () { joustPhase("return"); }, 850);
+      setTimeout(function () { joustPhase("return"); }, hardHit ? 980 : 850);
       setTimeout(function () { setJoust(function (j) { return j && j.id === id ? null : j; }); }, 1400);
     }
     setTimeout(function () {
@@ -368,8 +372,8 @@ export default function PowerBar(props) {
     setTimeout(function () { setReveal(null); setMyH(nm); setOpH(no); }, 1000);
 
     if (result) {
-      setTimeout(function () { setSets(newSets); }, 1000);
-      setTimeout(function () { setRes(result); setPh("done"); doneAt.current = Date.now(); }, 2700);
+      setTimeout(function () { setSets(newSets); }, thud - 200);
+      setTimeout(function () { setRes(result); setPh("done"); doneAt.current = Date.now(); }, thud + 1500);
       return;
     }
     setTimeout(function () {
