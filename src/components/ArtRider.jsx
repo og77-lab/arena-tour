@@ -26,12 +26,12 @@ var LANCE_LEN = 1.0, LANCE_GRIP = 0.62, LANCE_FROM = 0.255, LANCE_SPAN = 0.49;
 /* where the shaft runs in each lance picture at the grip (share of its height), so it passes through her fist and not
    just above it: the yarn ball and the glove make the pictures taller than the shaft is centred */
 var SHAFT_Y = { broom: 0.476, needle: 0.42, baguette: 0.464, oak: 0.468, bamboo: 0.504 };
-/* riders with pictures between the poses: two more steps of the rooster's run (his "charge" picture is the third), her wind-up
-   before the charge, and the blow landing before she's thrown back. Where each fist and hat sits is measured as in artRigs. */
+/* every rooster runs on three pictures: two steps and his "charge" one */
+var RUN = ["run1", "run2", "charge"];
+/* grannies with pictures between the poses: her wind-up before the charge, and the blow landing before she's thrown back. Where each fist and hat sits is measured as in artRigs. */
 var BETWEEN = {
   floral: { windup: { fist: [0.69, 0.286], head: [0.438, 0.05], tilt: -11 }, recoil: { fist: [0.683, 0.28], head: [0.45, 0.042], tilt: -22, seat: [0.603, 0.534] } }
 };
-var RUN = ["run1", "run2", "charge"];
 /* when each in-between picture gives way, in seconds from the start of its phase */
 var WINDUP = 0.16, RECOIL = 0.25;
 function rigOf(key, pose) { var r = RIGS[key]; return r && r.poses[pose] ? r : null; }
@@ -117,7 +117,7 @@ export default function ArtRider(props) {
   /* On the move (the match only): the whole mount, the rooster alone, the granny in her saddle, and the lance in her fist
      each have their own motion, so she sways on the rooster instead of the picture sliding along in one piece */
   if (props.move) {
-    var mv = props.move, run = B && pose === "charge" && mv.run;
+    var mv = props.move, run = pose === "charge" && mv.run;
     /* the picture that comes first in this phase, if she has one: winding up before the charge, taking the blow before she's thrown */
     var first = !B ? null : mv.windup ? "windup" : mv.struck ? "recoil" : null, I = first && B[first], swap = first === "windup" ? WINDUP : RECOIL;
     var shift = I && I.seat ? [(rig.seat[0] - I.seat[0]) * w, (rig.seat[1] - I.seat[1]) * h] : [0, 0];
@@ -159,9 +159,9 @@ export function artFiles(key, kit, inj) {
   if (!R) return Object.keys(FILE).map(function (p) { return riderSrc(key, p); });
   var name = R.name, out = ["/art/lance-" + artOf((kit && kit.lance) || "broom") + ".webp", "/art/saddle-" + artOf((kit && kit.saddle) || "teacosy") + ".webp"];
   Object.keys(FILE).forEach(function (p) { if (R.poses[p]) out.push("/art/layers/rooster-" + name + "-" + FILE[p] + ".webp", "/art/layers/rider-" + name + "-" + FILE[p] + ".webp"); else out.push(riderSrc(key, p)); });
+  ["run1", "run2"].forEach(function (s) { out.push("/art/layers/rooster-" + name + "-" + s + ".webp"); out = out.concat(roosterFiles(name, s, inj).filter(function (u) { return u.indexOf("hurt-claw-") > 0; })); });
   if (BETWEEN[name]) {
     ["windup", "recoil"].forEach(function (s) { out.push("/art/layers/rider-" + name + "-" + s + ".webp"); (inj || []).forEach(function (x) { if (hasWorn(x.id)) out.push(wornFile(name, s, x.id)); }); });
-    ["run1", "run2"].forEach(function (s) { out.push("/art/layers/rooster-" + name + "-" + s + ".webp"); out = out.concat(roosterFiles(name, s, inj).filter(function (u) { return u.indexOf("hurt-claw-") > 0; })); });
   }
   (inj || []).forEach(function (x) { if (hasWorn(x.id)) Object.keys(FILE).forEach(function (p) { if (R.poses[p]) out.push(wornFile(name, FILE[p], x.id)); }); });
   Object.keys(FILE).forEach(function (p) { if (R.poses[p]) out = out.concat(roosterFiles(name, FILE[p], inj)); });
