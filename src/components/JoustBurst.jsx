@@ -1,10 +1,10 @@
-/* ═══ JoustBurst ═══ What a hit throws in the air: feathers off the loser's rooster that flutter down to the lane, puffs of
-   dust where he skids back, and clods of earth. How many and how far goes by the power of the hit. Mounted once per hit
-   and left up after the riders trot back, so the feathers have time to settle. Transforms and opacity only. */
+/* ═══ JoustBurst ═══ What a hit throws in the air: puffs of dust where the loser skids back, clods of earth and, on a hard hit, a few
+   small feathers. How much goes by the power of the hit; it must never cover the riders. Mounted once per hit and left up
+   after they trot back, so it can settle. Transforms and opacity only. */
 
 import * as React from "react";
 
-export var BURST_MS = 2300;
+export var BURST_MS = 1300;
 /* each painted rooster's own feathers: body, neck, tail */
 export var PLUMAGE = {
   "player": ["#0f6b7a", "#f4681c", "#1d4ed8"], "floral": ["#0f6b7a", "#f4681c", "#1d4ed8"], "player-kitchen": ["#e7dcc8", "#4b4b50", "#14443f"],
@@ -17,8 +17,8 @@ export var PLUMAGE = {
 
 export var BURST_KEYS =
   "@keyframes featherX{from{transform:translateX(0)}to{transform:translateX(var(--x))}}" +
-  "@keyframes featherY{0%{transform:translateY(0);opacity:1;animation-timing-function:cubic-bezier(.1,.7,.4,1)}28%{transform:translateY(var(--u));opacity:1;animation-timing-function:cubic-bezier(.45,.1,.75,.75)}88%{opacity:1}100%{transform:translateY(var(--d));opacity:0}}" +
-  "@keyframes featherSway{from{transform:translateX(-6px) rotate(var(--r0))}to{transform:translateX(6px) rotate(var(--r1))}}" +
+  "@keyframes featherY{0%{transform:translateY(0);opacity:.85;animation-timing-function:cubic-bezier(.1,.7,.4,1)}28%{transform:translateY(var(--u));opacity:.85;animation-timing-function:cubic-bezier(.45,.1,.75,.75)}55%{opacity:.8}100%{transform:translateY(var(--d));opacity:0}}" +
+  "@keyframes featherSway{from{transform:translateX(-3px) rotate(var(--r0))}to{transform:translateX(3px) rotate(var(--r1))}}" +
   "@keyframes puffOut{0%{transform:translate(0,0) scale(.35);opacity:.95}100%{transform:translate(var(--x),var(--u)) scale(1.5);opacity:0}}" +
   "@keyframes clodFly{0%{transform:translate(0,0)}100%{transform:translate(var(--x),0)}}" +
   "@keyframes clodArc{0%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.7,.5,1);opacity:1}45%{transform:translateY(var(--u));animation-timing-function:cubic-bezier(.5,0,.8,.4)}90%{opacity:1}100%{transform:translateY(0);opacity:0}}";
@@ -28,7 +28,8 @@ export default function JoustBurst(props) {
   var made = React.useRef(null), p = props.power, k = props.k, dir = props.dir;
   if (!made.current) {
     var R = Math.random, fall = props.feet - props.y, f = [], u = [], c = [], i;
-    for (i = 0; i < (props.landing ? 0 : Math.round(5 + 15 * p)); i++) f.push({ x: (dir * (R() * 1.25 - 0.3) * (45 + 75 * p)) * k, u: -(18 + R() * (30 + 55 * p)) * k, d: fall - R() * 14 * k, r0: R() * 360, turn: (R() < 0.5 ? -1 : 1) * (35 + R() * 60), t: 1.15 + R() * 1.05, s: (0.75 + R() * 0.65) * k, sway: 0.34 + R() * 0.24, c: props.colors[i % props.colors.length] });
+    /* a hint of feathers, never a cloud: none on a light hit, five at most, small, close to him and soon gone */
+    for (i = 0; i < (props.landing || p < 0.6 ? 0 : Math.round(1 + 4 * p)); i++) f.push({ x: dir * (8 + R() * 44) * k, u: -(6 + R() * 16) * k, d: fall * (0.45 + R() * 0.4), r0: R() * 360, turn: (R() < 0.5 ? -1 : 1) * (30 + R() * 40), t: 0.8 + R() * 0.35, s: (0.4 + R() * 0.14) * k, sway: 0.4 + R() * 0.2, c: props.colors[i % props.colors.length] });
     for (i = 0; i < Math.round((props.landing ? 7 : 3) + 6 * p); i++) u.push({ x: props.landing ? (i % 2 ? 1 : -1) * (14 + R() * 50) * k : dir * (R() * 1.3 - 0.35) * 46 * k, u: -(4 + R() * 16) * k, s: (16 + R() * 16) * (0.7 + 0.5 * p) * k, wait: R() * (props.landing ? 0.05 : 0.14), t: 0.55 + R() * 0.4, at: (R() - 0.5) * 46 * k });
     for (i = 0; i < Math.round(8 * p); i++) c.push({ x: (dir * 0.5 + R() - 0.5) * 90 * k, u: -(14 + R() * 38) * k, s: (3 + R() * 4) * k, t: 0.5 + R() * 0.3 });
     made.current = { f: f, u: u, c: c };
@@ -46,10 +47,9 @@ export default function JoustBurst(props) {
             <span key={i} style={Object.assign({}, at, { "--x": q.x + "px", animation: "featherX " + q.t + "s cubic-bezier(.1,.75,.35,1) both" })}>
               <span style={Object.assign({}, at, { "--u": q.u + "px", "--d": q.d + "px", animation: "featherY " + q.t + "s linear both" })}>
                 <svg width={9 * q.s} height={24 * q.s} viewBox="0 0 18 48" style={{ display: "block", overflow: "visible", "--r0": q.r0 + "deg", "--r1": q.r0 + q.turn + "deg", transformOrigin: "50% 60%", animation: "featherSway " + q.sway + "s ease-in-out infinite alternate" }}>
-                  <path d="M13 1C19 9 19 19 16 26L13.5 25L14.5 30C13 34 11 37 9 39L6 35L7 33L3.5 31C1 22 4 9 13 1Z" fill={q.c} stroke="#3f2a1d" strokeWidth="1.5" strokeLinejoin="round" />
+                  <path d="M13 1C19 9 19 19 16 26L13.5 25L14.5 30C13 34 11 37 9 39L6 35L7 33L3.5 31C1 22 4 9 13 1Z" fill={q.c} stroke="#3f2a1d" strokeOpacity="0.45" strokeWidth="1.5" strokeLinejoin="round" />
                   <path d="M13 1C6 10 3 21 5 31C6 20 8 10 13 1Z" fill="#fff" opacity="0.35" />
                   <path d="M12 7C10 18 9 30 8 47" fill="none" stroke="#fffaf0" strokeWidth="1.7" strokeLinecap="round" />
-                  <path d="M9 38L8 47" fill="none" stroke="#3f2a1d" strokeWidth="2" strokeLinecap="round" />
                 </svg>
               </span>
             </span>
