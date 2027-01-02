@@ -51,7 +51,7 @@ function Tilt(props) {
   );
 }
 
-/* action: null | { id, phase: "charge"|"impact"|"return"|"finale", youWon, big, word, gap, final }   verdict: null | "won" | "lost"
+/* action: null | { id, phase: "charge"|"impact"|"return"|"finale", youWon, big, gap, final }   verdict: null | "won" | "lost"
    "finale" follows the match-deciding impact ("final"): the loser flies out of the saddle and stays down, the winner
    celebrates. "gap" is the difference between the two scores: the wider it is, the harder the hit looks. */
 export default function JoustStage(props) {
@@ -316,25 +316,8 @@ export default function JoustStage(props) {
      </div>
      </div>
 
-      {/* the comic beat of the hit, outside the camera, on the point where the glove lands (the camera zooms about that
-          very point, so it stays put): speed lines bursting out from around the riders, a blink of light on a big one, and the word on a jagged
-          star. The star hangs over the gap between the two heads, clear of the face that takes the blow */}
-      {impact && (function () {
-        var fit = Math.min(1, H / 310), r1 = (32 + 16 * power) * Math.max(1, k * 0.9) * fit, r2 = r1 * 0.58, n = 13, star = [], lines = [], R = Math.max(W, H);
-        var heads = clashY - (clashY - (youFeet - rh * 0.95)) * cam.z, lean = a.youWon ? -1 : 1;
-        var cx = Math.max(r1 * 1.3, Math.min(W - r1 * 1.3, clashX + lean * rw * 0.3 * cam.z)), cy = Math.max(78 + r1 * 0.72, heads - r1 * 0.55) /* clear of the score panel on a short stage */;
-        for (var i = 0; i < n * 2; i++) { var ang = i / (n * 2) * Math.PI * 2 + (a.id % 7) * 0.2, rr = i % 2 ? r2 : r1 * (0.85 + ((i * 37) % 10) / 40); star.push((Math.cos(ang) * rr).toFixed(1) + "," + (Math.sin(ang) * rr).toFixed(1)); }
-        for (var j = 0; j < 20; j++) { var an = j / 20 * Math.PI * 2 + 0.13; lines.push(<line key={j} x1={clashX + Math.cos(an) * R * 0.36} y1={clashY + Math.sin(an) * R * 0.36} x2={clashX + Math.cos(an) * R} y2={clashY + Math.sin(an) * R} stroke={j % 2 ? "#3f2a1d" : "#fff"} strokeWidth={j % 3 ? 2 : 3.5} strokeLinecap="round" />); }
-        return (<div key={"pow-" + a.id} aria-hidden style={{ position: "absolute", inset: 0, zIndex: 9, pointerEvents: "none" }}>
-          <svg width={W} height={H} style={{ position: "absolute", inset: 0, transformOrigin: clashX + "px " + clashY + "px", animation: "actionLines 0.45s ease-out forwards" }}>{lines}</svg>
-          {(a.big || a.perfect || phase === "finale") && (<div style={{ position: "absolute", inset: 0, background: "rgba(255,255,255,0.3)", animation: "hitFlash 0.12s ease-out forwards" }} />)}
-          <svg width={r1 * 2.4} height={r1 * 2.4} viewBox={(-r1 * 1.2) + " " + (-r1 * 1.2) + " " + (r1 * 2.4) + " " + (r1 * 2.4)} style={{ position: "absolute", left: cx - r1 * 1.2, top: cy - r1 * 1.2, overflow: "visible", animation: "powPop 0.75s ease-out forwards" }}>
-            <polygon points={star.join(" ")} fill={a.perfect ? "#fde047" : a.youWon ? "#facc15" : "#fb7185"} stroke="#3f2a1d" strokeWidth={3.5} strokeLinejoin="round" />
-            <polygon points={star.join(" ")} fill="none" stroke="#fff" strokeWidth={1.5} strokeLinejoin="round" transform="scale(0.8)" opacity="0.7" />
-          </svg>
-          {a.word && (<div style={{ position: "absolute", left: cx, top: cy, fontFamily: "'Fredoka', 'Nunito', sans-serif", fontSize: (a.perfect ? 30 : a.big ? 27 : 22) * Math.max(1, k * 0.9) * fit, fontWeight: 700, letterSpacing: 1, whiteSpace: "nowrap", color: "#fff", textShadow: "-2px -2px 0 #3f2a1d, 2px -2px 0 #3f2a1d, -2px 2px 0 #3f2a1d, 2px 2px 0 #3f2a1d, 0 4px 0 #3f2a1d", animation: "comicPop 0.75s ease-out forwards" }}>{a.word}</div>)}
-        </div>);
-      })()}
+      {/* a blink of light on a big hit, and nothing else over the riders: the blow itself is the show, the score panel has the words */}
+      {impact && (a.big || a.perfect) && (<div key={"blink-" + a.id} aria-hidden style={{ position: "absolute", inset: 0, zIndex: 9, pointerEvents: "none", background: "rgba(255,255,255,0.3)", animation: "hitFlash 0.12s ease-out forwards" }} />)}
       {/* slow motion: the edges of the frame darken until she lands */}
       {impact && a.final && (<div key={"slow-" + a.id} aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", zIndex: 8, background: "radial-gradient(75% 75% at 50% 55%, rgba(20,10,5,0) 45%, rgba(20,10,5,0.62) 100%)", animation: "slowEdges " + FALL.land + "s linear both" }} />)}
       {/* light and depth over the scene: warm sun from above, a soft vignette at the edges */}

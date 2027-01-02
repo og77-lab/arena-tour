@@ -329,21 +329,17 @@ export default function PowerBar(props) {
        hit holds a little longer (980ms) before they trot back; the lane clears and the next strike opens on the same beat. */
     var hardHit = Math.abs(sc - osc) >= 12 || (youWon && base >= 99), thud = 400 + FALL.land * 1000;
     var big = Math.max(sc, osc) >= 85 || Math.abs(sc - osc) >= 15;
-    var word = tie ? "DEADLOCK!" : youWon
-      ? (sc >= 85 ? "BONK!" : big ? "WHAM!" : "TAP!")
-      : (sc < 60 ? "WHIFF!" : big ? "OOF!" : "BLOCKED!");
     if (tie) big = false;
     var joustWon = youWon;
-    if (result) { joustWon = result.w; big = true; word = result.w ? "KNOCKOUT!" : "UNSEATED!"; }
+    if (result) { joustWon = result.w; big = true; }
     function joustPhase(phase) { setJoust(function (j) { return j && j.id === id ? Object.assign({}, j, { phase: phase }) : j; }); }
 
     setPh("hitstop");
     setMarks(marks.concat([{ pos: pos, sc: sc, opos: oPos }]));
     setReveal({ id: id, you: sc, opp: osc, youWon: youWon, tie: tie, label: strikeLabel(Math.round(base)), set: setNum, strike: nm.length, stamped: false, why: why });
     var perfect = !result && youWon && base >= 99;
-    if (perfect) word = "PERFECT!";
     /* a set that ends here (not the match) leaves its loser dizzy on the stage */
-    setJoust({ id: id, phase: "charge", youWon: joustWon, big: big, word: word, perfect: perfect, gap: Math.abs(sc - osc), final: !!result, setLoss: setDone && !result ? (avMy > avOp ? "foe" : "you") : null });
+    setJoust({ id: id, phase: "charge", youWon: joustWon, big: big, perfect: perfect, gap: Math.abs(sc - osc), final: !!result, setLoss: setDone && !result ? (avMy > avOp ? "foe" : "you") : null });
     playStrike(sc);
     playGallop();
     vibrate(12);
